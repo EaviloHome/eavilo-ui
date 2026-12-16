@@ -60,7 +60,9 @@ try {
   if (fromRegistry) {
     const url = new URL(installed.resolved)
     assert.equal(url.origin, 'https://registry.npmjs.org')
-    assert.equal(url.pathname, '/' + pkg.name + '/-/eavilo-ui-' + pkg.version + '.tgz')
+    // npm removes the scope from its tarball filename, unlike npm pack.
+    const filename = pkg.name.split('/').pop() + '-' + pkg.version + '.tgz'
+    assert.equal(url.pathname, '/' + pkg.name + '/-/' + filename)
     console.log('Verified public npm download', installed.resolved, installed.integrity)
   }
   await put(
