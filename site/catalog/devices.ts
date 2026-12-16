@@ -9,8 +9,8 @@ export const devices: Entry[] = [
       'Mark a device in a 3D view and distinguish off, on and selected states.',
     ],
     usage: [
-      '标记采用绝对定位。容器负责投影和坐标更新。点击只通知调用方，选中与通电分别设置。',
-      'The pin uses absolute positioning. The container handles projection and positioning. Selection and power are independent.',
+      '标记采用绝对定位，容器负责投影和坐标。暖色图标表示开启，外圈表示选中。两种状态独立，点击标记只通知调用方。',
+      'The container projects and positions each pin. A warm icon indicates power and an outer ring indicates selection. Clicking only notifies the caller.',
     ],
     props: [
       p.deviceId,
@@ -41,10 +41,13 @@ export const devices: Entry[] = [
   {
     name: 'DeviceBadge',
     title: ['二维设备标记', '2D device badge'],
-    summary: ['在 SVG 平面图上显示带圆形底色的设备符号。', 'Draw a device symbol on an SVG floor plan.'],
+    summary: [
+      '在 SVG 平面图上显示玻璃质感的设备图标。',
+      'Place glass device markers on an SVG floor plan.',
+    ],
     usage: [
-      '在 svg 中使用 transform 定位。size 小于 17 时显示为圆点。缩放、命中与选择交给画布处理。',
-      'Place it inside svg and position with transform. Sizes below 17 use a dot. The canvas handles scaling, hit testing and selection.',
+      '用 transform 定位。暖色图标表示开启，独立的外圈表示选中。size 小于 17 时显示为圆点。缩放和选择交给画布处理。',
+      'Position with transform. Warm icons indicate power and the outer ring indicates selection. Sizes below 17 use a dot. The canvas handles scaling and selection.',
     ],
     props: [
       p.icon,
@@ -171,8 +174,8 @@ export const devices: Entry[] = [
       'Set a target temperature in steps with plus and minus buttons.',
     ],
     usage: [
-      '示例采用摄氏度。传入有效的初始值、正步长和上下限，达到边界后对应按钮会禁用。',
-      'The example uses Celsius. Supply a valid initial value, positive step and bounds. Buttons disable at the limits.',
+      '设置正步长和温度范围，到达边界后对应按钮会禁用。数值变化时沿调节方向轻弹，开启减少动态效果后直接更新。',
+      'Set a positive step and temperature range. Buttons disable at the limits. The number bounces up or down on changes and updates directly with reduced motion.',
     ],
     props: [
       ['value', 'number', null, '当前温度。', 'Current temperature.'],

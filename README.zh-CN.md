@@ -2,7 +2,7 @@
 
 [npm](https://www.npmjs.com/package/@eavilo/ui) · [组件总览](https://ui.eavilo.com/?lang=zh#/components) · [快速开始](https://ui.eavilo.com/?lang=zh#/guide) · [中文组件手册](docs/组件用法.md) · [下载版本](https://github.com/EaviloHome/eavilo-ui/releases) · [English](README.md)
 
-Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深色 React 组件库。当前源码包含 **48 个组件、64 个交互示例**，支持简体中文与英文。展示和复制的 TSX 代码与实际运行的示例共用一份源码。
+Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深色 React 组件库。当前源码包含 **48 个组件、65 个交互示例**，支持简体中文与英文。展示和复制的 TSX 代码与实际运行的示例共用一份源码。
 
 [![组件总览](docs/images/overview-zh.png)](https://ui.eavilo.com/?lang=zh#/components)
 
@@ -10,6 +10,8 @@ Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深�
 
 本地预览使用 `npm run dev`。在「选择器 → 原位展开」试用 `placement="replace"`，也可以点顶栏的当前语言测试 `Language`。普通下拉使用默认的 `placement="below"`。原生表单保留 `option` 子元素与 `onChange` 接口。语言名称、代码和 HTML 语言标记在 `src/languages.ts` 中维护，新增语言时还要补齐应用文案。
 
+- [平面图中的标记](https://ui.eavilo.com/?lang=zh#/components/device-badge/plan)用外圈标注当前选择，暖色代表通电。选中设备后可单独切换电源。
+- [窗帘开合度](https://ui.eavilo.com/?lang=zh#/components/range-field)演示滑块按住放大、松开回弹的透明玻璃效果。
 - [住宅中的设备标记](https://ui.eavilo.com/?lang=zh#/components/device-pin/home)可以独立切换设备选中和通电状态。住宅背景为静态渲染图。
 - [智能家居](https://ui.eavilo.com/?lang=zh#/group/devices)提供温控、灯光色调、场景、读数和设备列表。
 - [尺寸输入](https://ui.eavilo.com/?lang=zh#/components/num)演示单位换算、范围限制和键盘编辑。
@@ -21,7 +23,7 @@ Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深�
 
 ## 在项目中使用
 
-在支持 CSS 和 ES 模块的 React 19、React DOM 19 项目中运行以下命令，即可从 npm 公开仓库安装组件库。
+在支持 CSS 和 ES 模块的 React 19、React DOM 19 项目中，可从[快速开始](https://ui.eavilo.com/?lang=zh#/guide)复制组件站对应版本的安装命令。以下命令安装 npm 仓库中标记为 `latest` 的版本。
 
 ```sh
 npm install @eavilo/ui

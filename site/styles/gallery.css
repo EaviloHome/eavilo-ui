@@ -161,6 +161,14 @@
   padding: 0;
   gap: 10px;
 }
+.doc-stage[data-demo='failed'] .doc-preview {
+  display: grid;
+  place-items: center;
+}
+.doc-stage .dialog-actions {
+  margin-block-start: 0;
+  justify-content: center;
+}
 
 .doc-stage .hint {
   max-width: 24em;
@@ -183,7 +191,7 @@
   border-right: 1px solid var(--line);
   padding: 20px 26px;
   gap: 20px;
-  border-radius: var(--r3) 0 0 var(--r3);
+  border-radius: var(--r5) 0 0 var(--r5);
 }
 .as-list .doc-card-caption p {
   color: var(--muted);
@@ -194,7 +202,7 @@
 .as-list .doc-stage {
   grid-area: stage;
   min-height: 114px;
-  border-radius: 0 var(--r3) var(--r3) 0;
+  border-radius: 0 var(--r5) var(--r5) 0;
 }
 .doc-empty {
   display: flex;

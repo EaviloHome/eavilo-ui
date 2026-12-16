@@ -1,5 +1,5 @@
 import type { ReactNode, ButtonHTMLAttributes, Ref } from 'react'
-import { Check, ChevronDown, Languages, type LucideIcon } from 'lucide-react'
+import { ChevronDown, Languages, type LucideIcon } from 'lucide-react'
 import { setLocale, useLocale } from '../locale.js'
 import { languages } from '../languages.js'
 import { Select } from './Select.js'
@@ -32,7 +32,7 @@ export function Icon({
       className={'icon ' + className}
       {...props}
     >
-      <Glyph size={size} strokeWidth={1.65} absoluteStrokeWidth aria-hidden />
+      <Glyph size={size} aria-hidden />
       {children}
     </button>
   )
@@ -74,7 +74,7 @@ export function Toggle({
       className="switch"
       onClick={() => onChange(!checked)}
     >
-      <span>{checked && <Check size={10} strokeWidth={3} />}</span>
+      <span aria-hidden />
     </button>
   )
 }

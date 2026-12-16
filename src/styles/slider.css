@@ -1,0 +1,113 @@
+/* The native thumb keeps a fixed hit box. Only its glass surface scales,
+   so grabbing near an endpoint never changes the value under the pointer. */
+@media not (forced-colors: active) {
+  @supports selector(input::-webkit-slider-thumb) or selector(input::-moz-range-thumb) {
+    input.slider {
+      --slider-fill: var(--amber);
+      --slider-rest: #ffffff38;
+      --slider-direction: to right;
+      --thumb-w: 28px;
+      --thumb-h: 18px;
+      --track-h: 8px;
+      --progress: calc(var(--thumb-w) / 2 + (100% - var(--thumb-w)) * var(--slider-fraction, 0.5));
+      --slider-track: linear-gradient(
+        var(--slider-direction),
+        var(--slider-fill) var(--progress),
+        var(--slider-rest) var(--progress)
+      );
+      --thumb-body: #fcfcfc;
+      --thumb-rim: #ffffffcf;
+      --thumb-shadow: inset 0 1px 1px #fff, 0 1px 3px #0005, 0 3px 9px #0003;
+      --thumb-wash: linear-gradient(155deg, #ffffff66, #ffffff08 40% 68%, #ffffff50);
+      --thumb-scale: 1;
+      --thumb-blur: 0px;
+      --press: cubic-bezier(0.25, 1.48, 0.38, 1);
+      --thumb-motion:
+        transform 300ms var(--press), background-color 170ms ease-out, border-color 170ms ease-out,
+        box-shadow 210ms ease-out;
+      appearance: none;
+      background: transparent;
+      min-height: 32px;
+      border: 0;
+      padding: 0;
+      border-radius: var(--pill);
+      touch-action: pan-y;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input.slider:dir(rtl) {
+      --slider-direction: to left;
+    }
+    @media (pointer: coarse) {
+      input.slider {
+        min-height: 40px;
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      input.slider:enabled:hover {
+        --thumb-scale: 1.09;
+        --thumb-shadow: inset 0 1px 1px #fff, 0 0 0 3px #ffffff18, 0 3px 10px #0006;
+      }
+    }
+    input.slider:enabled:is(:active, [data-pressing]) {
+      --thumb-scale: 1.65;
+      --thumb-blur: 1.5px;
+      --thumb-body: #e9eff523;
+      --thumb-rim: #ffffff9e;
+      --thumb-shadow:
+        inset 0 1px 1px #ffffffc7, inset 0 -1px 2px #ffffff66, inset 0 0 5px #ffffff2e,
+        0 3px 8px #05070b50, 0 1px 2px #05070b30;
+    }
+    .slider::-webkit-slider-runnable-track {
+      height: var(--track-h);
+      border-radius: var(--pill);
+      background: var(--slider-track);
+      box-shadow: inset 0 1px 1px #0002;
+    }
+    .slider::-moz-range-track {
+      height: var(--track-h);
+      border-radius: var(--pill);
+      background: var(--slider-track);
+      box-shadow: inset 0 1px 1px #0002;
+    }
+    .slider::-webkit-slider-thumb {
+      appearance: none;
+      margin-top: calc((var(--track-h) - var(--thumb-h)) / 2);
+      width: var(--thumb-w);
+      height: var(--thumb-h);
+      border: 1px solid var(--thumb-rim);
+      background: var(--thumb-wash) var(--thumb-body);
+      border-radius: var(--pill);
+      box-shadow: var(--thumb-shadow);
+      -webkit-backdrop-filter: blur(var(--thumb-blur)) saturate(140%);
+      backdrop-filter: blur(var(--thumb-blur)) saturate(140%);
+      transform: scale(var(--thumb-scale));
+      transition: var(--thumb-motion);
+    }
+    .slider::-moz-range-thumb {
+      box-sizing: border-box;
+      width: var(--thumb-w);
+      height: var(--thumb-h);
+      border: 1px solid var(--thumb-rim);
+      background: var(--thumb-wash) var(--thumb-body);
+      border-radius: var(--pill);
+      box-shadow: var(--thumb-shadow);
+      backdrop-filter: blur(var(--thumb-blur)) saturate(140%);
+      transform: scale(var(--thumb-scale));
+      transition: var(--thumb-motion);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      input.slider:enabled:is(:hover, :active, [data-pressing]) {
+        --thumb-scale: 1;
+      }
+      input.slider {
+        --thumb-motion: background-color 90ms linear, box-shadow 90ms linear;
+      }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      input.slider:enabled:is(:active, [data-pressing]) {
+        --thumb-body: #fff;
+        --thumb-blur: 0px;
+      }
+    }
+  }
+}

@@ -60,10 +60,13 @@
   align-items: center;
   justify-content: space-between;
   background: var(--glass-input);
-  border-radius: var(--r4);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--r5);
   padding: 8px;
 }
 .thermostat strong {
+  min-inline-size: 4ch;
+  text-align: center;
   font-size: 1.25rem;
   font-weight: 500;
 }
@@ -120,11 +123,8 @@
     background-color: var(--glass-hover);
   }
 }
-.control-power > span:first-child {
-  border-radius: 50%;
-}
-.thermostat {
-  background: var(--glass-input);
-  border: 1px solid var(--glass-line);
-  border-radius: var(--r5);
+@supports (corner-shape: superellipse(1.25)) {
+  .thermostat {
+    corner-shape: superellipse(1.25);
+  }
 }

@@ -11,7 +11,7 @@ export default function Example() {
     [LampFloor, t('落地灯', 'Floor lamp'), true],
   ] as const
   return (
-    <div style={{ position: 'relative', width: 150, height: 30 }}>
+    <div style={{ position: 'relative', width: 160, height: 36 }}>
       {pins.map(([icon, label, on], i) => (
         <DevicePin
           key={i}
@@ -20,7 +20,7 @@ export default function Example() {
           label={label}
           on={on}
           selected={choice === i}
-          style={{ left: i * 60 }}
+          style={{ left: i * 62, width: 36, height: 36 }}
           onClick={() => choose(i)}
         />
       ))}

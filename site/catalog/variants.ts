@@ -23,7 +23,10 @@ const alternatives: Record<string, Alternative[]> = {
       asset: 'examples/grove.webp',
     },
   ],
-  DeviceBadge: [{ file: 'DeviceBadgeSize', title: ['缩放细节', 'Zoom levels'] }],
+  DeviceBadge: [
+    { file: 'DeviceBadgeSize', title: ['缩放细节', 'Zoom levels'] },
+    { file: 'DeviceBadgePlan', title: ['平面图中的标记', 'On a floor plan'], wide: true },
+  ],
   DeviceRow: [{ file: 'DeviceRowOffline', title: ['离线与长名称', 'Offline device'] }],
   Thermostat: [{ file: 'ThermostatStep', title: ['步长与限值', 'Step and limits'] }],
   DeviceGroup: [{ file: 'ClimateGroup', title: ['空调面板', 'Climate control'] }],

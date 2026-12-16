@@ -1,4 +1,10 @@
-import type { ComponentPropsWithRef, MouseEventHandler, ReactNode } from 'react'
+import {
+  useLayoutEffect,
+  useRef,
+  type ComponentPropsWithRef,
+  type MouseEventHandler,
+  type ReactNode,
+} from 'react'
 import { Check, ChevronRight, Minus, Plus, type LucideIcon } from 'lucide-react'
 import { Icon, Toggle } from './Actions.js'
 import { useLocale } from '../locale.js'
@@ -69,6 +75,23 @@ export function Thermostat({
   disabled?: boolean
 }) {
   const { t } = useLocale()
+  const readout = useRef<HTMLElement>(null)
+  const previous = useRef(value)
+  useLayoutEffect(() => {
+    const direction = Math.sign(value - previous.current)
+    previous.current = value
+    if (!direction || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const bounce = readout.current?.animate(
+      [
+        { transform: `translateY(${direction * 3}px) scale(.91)` },
+        { transform: `translateY(${-direction * 4}px) scale(1.12)`, offset: 0.34 },
+        { transform: `translateY(${direction}px) scale(.98)`, offset: 0.7 },
+        { transform: 'none' },
+      ],
+      { duration: 355, easing: 'cubic-bezier(.25, .55, .38, 1)' },
+    )
+    return () => bounce?.cancel()
+  }, [value])
   return (
     <span className="thermostat">
       <Icon
@@ -77,7 +100,9 @@ export function Thermostat({
         disabled={disabled || value <= min}
         onClick={() => onChange(Math.max(min, value - step))}
       />
-      <strong className="numeric">{value}°</strong>
+      <strong className="numeric" ref={readout} aria-live="polite" aria-atomic="true">
+        {value}°
+      </strong>
       <Icon
         icon={Plus}
         label={t('升温', 'Increase temperature')}

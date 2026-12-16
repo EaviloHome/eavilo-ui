@@ -202,7 +202,7 @@ export function Fold({
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
           <path
             d="M5.5 3.5 10 8l-4.5 4.5"
-            strokeWidth="1.6"
+            strokeWidth="var(--icon-stroke, 1.3)"
             strokeLinecap="round"
             strokeLinejoin="round"
             stroke="currentColor"

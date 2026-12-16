@@ -2,7 +2,7 @@
 
 [npm](https://www.npmjs.com/package/@eavilo/ui) · [Live catalog](https://ui.eavilo.com/?lang=en#/components) · [Quick start](https://ui.eavilo.com/?lang=en#/guide) · [API reference](docs/Components.md) · [Releases](https://github.com/EaviloHome/eavilo-ui/releases) · [简体中文](README.zh-CN.md)
 
-A dark React component library for smart homes, floor plans and spatial editors. Try **48 components and 64 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
+A dark React component library for smart homes, floor plans and spatial editors. Try **48 components and 65 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
 
 [![Interactive controls in the Eavilo UI catalog](docs/images/overview-en.png)](https://ui.eavilo.com/?lang=en#/components)
 
@@ -10,6 +10,8 @@ A dark React component library for smart homes, floor plans and spatial editors.
 
 Run `npm run dev` to use the local catalog. Try `placement="replace"` in the Select example or open Language in the header. The default `placement="below"` leaves the button visible. Native forms still accept `option` children and `onChange`. Register locale codes, labels and HTML language tags in `src/languages.ts` and supply translated copy in each application.
 
+- [Floor plan markers](https://ui.eavilo.com/?lang=en#/components/device-badge/plan) separate selection from power. A ring marks the selection and a warm glow shows power.
+- [Curtain position](https://ui.eavilo.com/?lang=en#/components/range-field) shows the glass thumb expanding on press and settling on release.
 - [Device pins in a home](https://ui.eavilo.com/?lang=en#/components/device-pin/home) lets you change the selected device and toggle power against a sample rendering.
 - [Smart home](https://ui.eavilo.com/?lang=en#/group/devices) includes a thermostat, light colors, scenes, readouts and device rows.
 - [Dimensions](https://ui.eavilo.com/?lang=en#/components/num) handles unit conversion, limits and keyboard editing.
@@ -19,7 +21,7 @@ The examples use local state. Your app supplies device communication, data stora
 
 ## Install
 
-Install the public package from npm in a React 19 and React DOM 19 project with support for CSS and ES modules.
+In a React 19 and React DOM 19 project with CSS and ES module support, use the [Quick start](https://ui.eavilo.com/?lang=en#/guide) command for the catalog version. The following command installs the version tagged `latest` on npm.
 
 ```sh
 npm install @eavilo/ui

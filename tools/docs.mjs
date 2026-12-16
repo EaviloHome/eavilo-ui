@@ -63,7 +63,14 @@ async function generate(index) {
     '',
     '```sh\n' + installPackage + '\n```',
     '',
-    t('如需锁定本手册对应的版本，运行 ', 'To pin the version covered by this reference, run ') +
+    t(
+      '如需锁定本手册版本，请先查看[快速开始](' +
+        base +
+        '?lang=zh#/guide)中的发布包。npm 已列出对应版本时也可运行 ',
+      'See [Quick start](' +
+        base +
+        '?lang=en#/guide) for the release archive. Once this version is on npm, you can also run ',
+    ) +
       code(installVersion(version)) +
       t('。', '.'),
     '',

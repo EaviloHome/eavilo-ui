@@ -1,4 +1,4 @@
-import { useImperativeHandle, useRef, type ComponentPropsWithRef, type CSSProperties } from 'react'
+import { useImperativeHandle, useLayoutEffect, useRef, type ComponentPropsWithRef } from 'react'
 import { useIndicator } from './motion.js'
 
 type Native<Tag extends keyof React.JSX.IntrinsicElements> = ComponentPropsWithRef<Tag>
@@ -112,22 +112,54 @@ export { Select, type SelectOption, type SelectProps } from './Select.js'
 export function Checkbox(props: Omit<Native<'input'>, 'type'>) {
   return <input {...props} type="checkbox" />
 }
-export function Slider({ className, style, ...props }: Omit<Native<'input'>, 'type'>) {
-  const min = Number(props.min ?? 0)
-  const max = Number(props.max ?? 100)
-  const fraction = (Number(props.value) - min) / (max - min)
-  // Uncontrolled fields retain native progress, including after a form reset.
-  if (!Number.isFinite(fraction))
-    return <input {...props} type="range" className={className} style={style} />
-  const progress = Math.max(0, Math.min(fraction, 1)) * 100 + '%'
-  return (
-    <input
-      {...props}
-      type="range"
-      className={join('slider', className)}
-      style={{ '--progress': progress, ...style } as CSSProperties}
-    />
-  )
+export function Slider({ className, ref, ...props }: Omit<Native<'input'>, 'type'>) {
+  const input = useRef<HTMLInputElement>(null)
+  useImperativeHandle(ref, () => input.current!, [])
+  useLayoutEffect(() => {
+    const field = input.current!
+    // A quick tap can start and end between two paints. Give the lens time to
+    // appear. Native :active keeps it open for the rest of a longer drag.
+    let timer: number | undefined
+    const release = () => {
+      window.clearTimeout(timer)
+      delete field.dataset.pressing
+    }
+    const press = (event: PointerEvent) => {
+      if (!event.isPrimary || event.button !== 0 || field.matches(':disabled')) return
+      window.clearTimeout(timer)
+      field.dataset.pressing = ''
+      timer = window.setTimeout(release, 155)
+    }
+    field.addEventListener('pointerdown', press)
+    field.addEventListener('pointercancel', release)
+    return () => {
+      release()
+      field.removeEventListener('pointerdown', press)
+      field.removeEventListener('pointercancel', release)
+    }
+  }, [])
+  useLayoutEffect(() => {
+    const field = input.current!
+    // Follow the browser's clamped, step-aligned value. Leave all pointer,
+    // keyboard, form and screen reader behaviour on the native input.
+    const update = () => {
+      const min = Number(field.min) || 0
+      const max = field.max === '' ? 100 : Number(field.max)
+      const fraction = max > min ? (field.valueAsNumber - min) / (max - min) : 0
+      field.style.setProperty('--slider-fraction', String(fraction))
+    }
+    update()
+    if (props.value != null) return
+    const form = field.form
+    const reset = () => queueMicrotask(update)
+    field.addEventListener('input', update)
+    form?.addEventListener('reset', reset)
+    return () => {
+      field.removeEventListener('input', update)
+      form?.removeEventListener('reset', reset)
+    }
+  }, [props.min, props.max, props.step, props.value, props.defaultValue, props.form])
+  return <input {...props} ref={input} type="range" className={join('slider', className)} />
 }
 export function ColorInput(props: Omit<Native<'input'>, 'type'>) {
   return <input {...props} type="color" />

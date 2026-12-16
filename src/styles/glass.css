@@ -127,9 +127,14 @@
   );
   transition: opacity 285ms ease-out;
 }
-/* Keep the reflection and the underlying border on the same physical edge. */
-:where(.btn:not(.plain), .surface, .choice)::after {
-  inset: -1px;
+/* Keep the reflection inside the padding box. A negative inset creates
+   scrollable overflow even when the content fits exactly. */
+:where(.btn:not(.plain), .surface)::after {
+  --glass-outline: linear-gradient(140deg, #ffffff1f, transparent 29% 69%, #ffffff10);
+}
+/* A scrollable menu paints its edge on the frame, not on its moving content. */
+.surface:is(.select-popup, .pop-menu)::after {
+  content: none;
 }
 :where(.icon) {
   --reach: 48px;
@@ -212,14 +217,6 @@ button.switch:enabled:active > span {
     0 2px 6px #0a0a0d29,
     inset 0 1px 1px #fff;
 }
-:where(
-  input:not([type='range'], [type='checkbox'], [type='radio'], [type='color']),
-  select,
-  textarea
-):focus {
-  border-color: var(--focus);
-  box-shadow: 0 0 0 3px #ffdfac1a;
-}
 @media (any-hover: hover) and (any-pointer: fine) {
   .btn:not(.plain, .primary, .light, :disabled):hover,
   .icon:not(:disabled):hover,
@@ -243,13 +240,6 @@ button.switch:enabled:active > span {
       0 0 0 4px #ffffff1a,
       0 4px 8px #0004;
   }
-  :where(
-      input:not([type='range'], [type='checkbox'], [type='radio'], [type='color']),
-      select,
-      textarea
-    ):enabled:hover {
-    border-color: #ffffff90;
-  }
 }
 @media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
   .btn:not(.plain, :disabled, :active, [aria-expanded='true']):hover {
@@ -261,9 +251,6 @@ button.switch:enabled:active > span {
   }
   :is(.btn, .choice, .menu-item):not(:disabled):hover .lucide-arrow-up-right {
     translate: 2px -2px;
-  }
-  :is(.btn, .icon, .menu-item):enabled:hover .lucide-plus {
-    rotate: 12deg;
   }
   .btn:not(:disabled):hover .lucide-pencil-line {
     rotate: -12deg;

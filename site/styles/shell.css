@@ -150,8 +150,7 @@ body {
   display: none;
 }
 .doc-search:focus-within {
-  border-color: var(--accent-border);
-  box-shadow: 0 0 0 2px var(--accent-muted);
+  border-color: var(--focus);
 }
 .doc-search kbd {
   border: 1px solid var(--border);
@@ -460,7 +459,16 @@ body {
   }
 }
 @supports (corner-shape: superellipse(1.25)) {
-  :is(.doc-card, .doc-search, .doc-nav a, .doc-demo, .doc-colors button, .doc-snippet) {
+  :is(
+    .doc-card,
+    .doc-card-caption,
+    .doc-stage,
+    .doc-search,
+    .doc-nav a,
+    .doc-demo,
+    .doc-colors button,
+    .doc-snippet
+  ) {
     corner-shape: superellipse(1.25);
   }
 }

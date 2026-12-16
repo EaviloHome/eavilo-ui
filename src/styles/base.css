@@ -1,6 +1,7 @@
 @import '@fontsource-variable/inter/index.css';
 @import './select.css';
 @import './glass.css';
+@import './slider.css';
 
 :root {
   color-scheme: dark;
@@ -56,6 +57,7 @@
   --r8: 32px;
   --r10: 40px;
   --pill: 999px;
+  --icon-stroke: 1.3;
   --xs: 0.75rem;
   --sm: 0.8125rem;
   --md: 0.875rem;
@@ -143,17 +145,36 @@
 :where(button, .btn):not(:disabled, .static, .icon-row):active {
   scale: 0.96;
 }
-:where(input:not([type='range'], [type='checkbox'], [type='radio'], [type='color']), textarea, select) {
+:where(
+  input:not([type='range'], [type='checkbox'], [type='radio'], [type='color']),
+  textarea,
+  select,
+  .numeric-field > span:last-child
+) {
   appearance: none;
   background: var(--glass-input);
   border: 1px solid var(--field-line);
   transition:
     background-color 145ms ease-out,
-    border-color 150ms ease-out,
-    box-shadow 190ms ease-out;
+    border-color 150ms ease-out;
   border-radius: var(--r3);
   padding: 8px 12px;
   width: 100%;
+  @media (any-hover: hover) and (any-pointer: fine) {
+    &:not(:disabled, :focus-within, :has(input:disabled)):hover {
+      border-color: #ffffff90;
+    }
+  }
+  /* Text entry uses its existing 1px stroke. Composite fields paint it once around the unit. */
+  &:focus-within {
+    border-color: var(--focus);
+    outline: none;
+  }
+  @media (forced-colors: active) {
+    &:focus-within {
+      border-color: Highlight;
+    }
+  }
 }
 :where(input, textarea)::placeholder {
   color: var(--muted);
@@ -165,68 +186,6 @@
 :where(input[type='range']) {
   width: 100%;
   margin: 0;
-}
-@media not (forced-colors: active) {
-  @supports selector(input::-webkit-slider-thumb) or selector(input::-moz-range-thumb) {
-    input.slider {
-      --slider-fill: var(--amber);
-      --slider-rest: #ffffff38;
-      --slider-direction: to right;
-      --slider-track: linear-gradient(
-        var(--slider-direction),
-        var(--slider-fill) var(--progress),
-        var(--slider-rest) var(--progress)
-      );
-      appearance: none;
-      background: transparent;
-      min-height: 26px;
-      border: 0;
-      padding: 0;
-      border-radius: var(--r2);
-    }
-    input.slider:dir(rtl) {
-      --slider-direction: to left;
-    }
-    .slider::-webkit-slider-runnable-track {
-      height: 4px;
-      border-radius: var(--pill);
-      background: var(--slider-track);
-    }
-    .slider::-moz-range-track {
-      height: 4px;
-      border-radius: var(--pill);
-      background: var(--slider-track);
-    }
-    .slider::-webkit-slider-thumb {
-      appearance: none;
-      margin-top: -5px;
-      width: 14px;
-      height: 14px;
-      background: #fff;
-      border-radius: 50%;
-      box-shadow: 0 2px 5px #0006;
-      transition: box-shadow 150ms ease-out;
-    }
-    .slider::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
-      background: #fff;
-      border: 0;
-      border-radius: 50%;
-      box-shadow: 0 2px 5px #0006;
-      transition: box-shadow 150ms ease-out;
-    }
-    .slider:enabled:is(:hover, :active)::-webkit-slider-thumb {
-      box-shadow:
-        0 0 0 6px #ffdfac26,
-        0 2px 6px #0006;
-    }
-    .slider:enabled:is(:hover, :active)::-moz-range-thumb {
-      box-shadow:
-        0 0 0 6px #ffdfac26,
-        0 2px 6px #0006;
-    }
-  }
 }
 :where(select) {
   appearance: auto;
@@ -247,14 +206,16 @@
   display: block;
   flex-shrink: 0;
 }
-:where(button, a) svg.lucide {
-  stroke-width: 1.65;
+/* Keep glyphs optically even when a control becomes active. The stroke
+   applies only to interface icons, never to artwork or plan geometry. */
+:where(svg.lucide) {
+  stroke-width: var(--icon-stroke);
 }
-:where(button, a) svg.lucide > * {
+:where(svg.lucide:is([width='13'], [width='14'], [width='15'])) {
+  stroke-width: calc(var(--icon-stroke) - 0.1);
+}
+:where(svg.lucide) > * {
   vector-effect: non-scaling-stroke;
-}
-:where(button[aria-pressed='true'], a[aria-current='page']) svg.lucide {
-  stroke-width: 2;
 }
 :where(*):not(html):not(body) {
   scrollbar-color: var(--border) transparent;
@@ -318,11 +279,9 @@
   padding-inline-start: 12px;
 }
 .btn.plain {
-  border-radius: var(--r3);
   border-color: transparent;
   background: transparent;
   color: var(--text2);
-  padding-inline: 10px;
 }
 .btn.primary {
   color: var(--accent-text);
@@ -401,7 +360,7 @@
   min-width: 0;
 }
 .pop-menu {
-  padding: 8px;
+  padding: var(--r2);
   background: color-mix(in srgb, var(--menu-glass) 45%, #202126);
   min-width: 180px;
   max-width: min(350px, calc(100vw - 24px));
@@ -409,10 +368,12 @@
   z-index: 60;
   inset-block-start: calc(100% + 8px);
   max-height: min(72dvh, 640px);
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   transform-origin: 100% 0;
   transition:
     opacity 155ms ease-out,
+    border-color 160ms ease-out,
     transform 250ms var(--ease);
 }
 .pop-menu[inert] {
@@ -441,6 +402,8 @@
   border-radius: var(--r3);
   padding: 8px 10px;
   text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .pop-menu:has(> .language-trigger) {
   min-width: min(202px, calc(100vw - 24px));
@@ -527,7 +490,7 @@
   width: 40px;
   min-width: 40px;
   height: 24px;
-  border-radius: 100px;
+  border-radius: var(--pill);
   background: #ffffff38;
   box-shadow: inset 0 0 0 1px #ffffff4a;
   padding: 3px;
@@ -554,11 +517,26 @@
   background: var(--accent-text);
 }
 @supports (corner-shape: superellipse(1.25)) {
-  :where(.btn.plain, .surface, .dialog, input, textarea, select, .tip, .card, .pop-menu button) {
+  :where(
+    .surface,
+    .dialog,
+    input:not([type='range']),
+    textarea,
+    select,
+    .numeric-field > span:last-child,
+    .tip,
+    .card,
+    .menu-item,
+    .pop-menu :is(button, a):not(.icon, .switch)
+  ),
+  .select-popup::before {
     corner-shape: superellipse(1.25);
   }
 }
 @media (hover: hover) {
+  .surface:is(.select-popup, .pop-menu):hover {
+    border-color: #ffffff54;
+  }
   .btn:not(:disabled, .primary, .light):hover,
   .icon:not(:disabled):hover,
   .pop-menu :where(a, button:not(:disabled, .switch)):hover,

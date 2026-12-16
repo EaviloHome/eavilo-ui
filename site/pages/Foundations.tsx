@@ -14,7 +14,7 @@ const colors = [
   ['text', '主要文字', 'Primary text'],
   ['text2', '次要文字', 'Secondary text'],
   ['muted', '辅助文字', 'Muted text'],
-  ['input', '输入边框', 'Field border'],
+  ['field-line', '输入边框', 'Field border'],
   ['accent', '品牌强调', 'Accent'],
   ['accent-high', '强调悬停', 'Accent hover'],
   ['accent-muted', '强调底色', 'Accent surface'],
@@ -112,8 +112,8 @@ export function Foundations() {
         <h2>{t('圆角', 'Corner radius')}</h2>
         <p>
           {t(
-            '内层半径取外层半径减去内边距，最小为 4 px。圆形标记与胶囊开关保持自身形状。',
-            'Subtract padding from the outer radius for nested surfaces, using a 4 px minimum. Round markers and pill switches retain their shape.',
+            '内层半径取外层半径减去内边距，最小为 4 px。按钮、开关与圆形标记在悬停和选中时保持同一轮廓。',
+            'Subtract padding from the outer radius for nested surfaces, using a 4 px minimum. Buttons, switches and circular markers keep the same outline on hover and selection.',
           )}
         </p>
         <div className="doc-radii">
@@ -129,6 +129,15 @@ export function Foundations() {
       <section>
         <h2>{t('交互节奏', 'Interaction timing')}</h2>
         <dl className="doc-defs">
+          <div>
+            <dt>300 / 355 ms</dt>
+            <dd>
+              {t(
+                '滑块按住时放大变透明，松开时回弹。温度数字沿升降方向轻弹一次。',
+                'The slider thumb grows clear on press and springs back on release. The temperature bounces once in the direction of change.',
+              )}
+            </dd>
+          </div>
           <div>
             <dt>155 / 260 ms</dt>
             <dd>

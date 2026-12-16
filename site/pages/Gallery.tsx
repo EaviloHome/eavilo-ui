@@ -123,7 +123,7 @@ export function Gallery({
       )}
       {n === 0 ? (
         <div className="doc-empty">
-          <SearchX size={32} strokeWidth={1.5} />
+          <SearchX size={32} />
           <h2>{t('没有匹配的组件', 'No components found')}</h2>
           <p>{t('试试“灯光”“按钮”或 “Slider”。', 'Try “light”, “button” or “Slider”.')}</p>
           <Button type="button" onClick={clear}>

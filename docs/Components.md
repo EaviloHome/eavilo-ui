@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 48 components and 16 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 48 components and 17 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-To pin the version covered by this reference, run `npm install --save-exact @eavilo/ui@0.2.0`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.1`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -783,7 +783,7 @@ export default function Example() {
 
 Drag the thumb or use arrow keys to adjust values such as brightness or curtain position.
 
-Read currentTarget.valueAsNumber. The application decides when to preview a change and when to send a command.
+Hold the thumb or track to expand the glass thumb. Release to let it spring back. Use arrow keys for fine adjustments and read currentTarget.valueAsNumber. The app decides when to send commands.
 
 Accepts common `input` attributes and events.
 
@@ -2088,7 +2088,7 @@ export default function Example() {
 
 Mark a device in a 3D view and distinguish off, on and selected states.
 
-The pin uses absolute positioning. The container handles projection and positioning. Selection and power are independent.
+The container projects and positions each pin. A warm icon indicates power and an outer ring indicates selection. Clicking only notifies the caller.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -2122,7 +2122,7 @@ export default function Example() {
     [LampFloor, t('落地灯', 'Floor lamp'), true],
   ] as const
   return (
-    <div style={{ position: 'relative', width: 150, height: 30 }}>
+    <div style={{ position: 'relative', width: 160, height: 36 }}>
       {pins.map(([icon, label, on], i) => (
         <DevicePin
           key={i}
@@ -2131,7 +2131,7 @@ export default function Example() {
           label={label}
           on={on}
           selected={choice === i}
-          style={{ left: i * 60 }}
+          style={{ left: i * 62, width: 36, height: 36 }}
           onClick={() => choose(i)}
         />
       ))}
@@ -2199,9 +2199,9 @@ export default function Example({ image = './examples/grove.webp' }: { image?: s
 
 ### 2D device badge `DeviceBadge`
 
-Draw a device symbol on an SVG floor plan.
+Place glass device markers on an SVG floor plan.
 
-Place it inside svg and position with transform. Sizes below 17 use a dot. The canvas handles scaling, hit testing and selection.
+Position with transform. Warm icons indicate power and the outer ring indicates selection. Sizes below 17 use a dot. The canvas handles scaling and selection.
 
 Accepts common `g` attributes and events.
 
@@ -2228,9 +2228,9 @@ export default function Example() {
   const { t } = useLocale()
   return (
     <svg
-      width={162}
-      height={48}
-      viewBox="0 0 162 48"
+      width={178}
+      height={54}
+      viewBox="0 0 178 54"
       role="img"
       aria-label={t('设备图例', 'Device legend')}
     >
@@ -2238,23 +2238,23 @@ export default function Example() {
         icon={Lightbulb}
         label={t('吸顶灯', 'Light')}
         on
-        size={30}
-        transform="translate(24 24)"
+        size={36}
+        transform="translate(27 27)"
       />
       <DeviceBadge
         icon={AirVent}
         label={t('空调', 'AC')}
         on={false}
-        size={30}
-        transform="translate(81 24)"
+        size={36}
+        transform="translate(89 27)"
       />
       <DeviceBadge
         icon={Blinds}
         label={t('窗帘', 'Curtains')}
         on
         selected
-        size={30}
-        transform="translate(138 24)"
+        size={36}
+        transform="translate(151 27)"
       />
     </svg>
   )
@@ -2296,6 +2296,98 @@ export default function Example() {
         />
       </RangeField>
     </Stack>
+  )
+}
+```
+
+#### On a floor plan
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/device-badge/plan)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/markers.css` · `@eavilo/ui/styles/devices.css`
+
+```tsx
+import { useState } from 'react'
+import { AirVent, Blinds, LampCeiling, LampDesk } from 'lucide-react'
+import { DeviceBadge, PowerRow, Surface, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [selected, select] = useState(0)
+  const [power, set] = useState([true, false, false, true])
+  const devices = [
+    { icon: LampCeiling, label: t('客厅吊灯', 'Living room light'), x: 154, y: 115 },
+    { icon: Blinds, label: t('客厅窗帘', 'Curtains'), x: 97, y: 222 },
+    { icon: AirVent, label: t('卧室空调', 'Bedroom AC'), x: 379, y: 61 },
+    { icon: LampDesk, label: t('床头灯', 'Bedside lamp'), x: 427, y: 202 },
+  ]
+  const current = devices[selected]
+  return (
+    <div style={{ width: '100%', display: 'grid', justifyItems: 'center', gap: 20 }}>
+      <svg
+        viewBox="0 0 480 266"
+        width="100%"
+        style={{ maxWidth: 510 }}
+        role="group"
+        aria-label={t('住宅平面图', 'Floor plan')}
+      >
+        <g aria-hidden fill="#303237" stroke="#65676c" strokeWidth={1.2}>
+          <path d="M9 9H471V257H9Z" fill="#222429" />
+          <rect x={60} y={42} width={177} height={141} rx={8} fill="#2a2c31" />
+          <rect x={24} y={52} width={59} height={127} rx={9} />
+          <path d="M36 52V179M36 94H83M36 136H83" fill="none" />
+          <rect x={122} y={94} width={66} height={42} rx={20} fill="#3b3938" />
+          <rect x={258} y={44} width={14} height={142} rx={3} />
+          <rect x={308} y={25} width={34} height={94} rx={2} />
+          <rect x={349} y={90} width={109} height={88} rx={5} />
+          <path d="M419 90V178M427 90V178" />
+          <rect x={432} y={96} width={20} height={34} rx={5} />
+          <rect x={432} y={138} width={20} height={34} rx={5} />
+          <rect x={413} y={187} width={29} height={29} rx={4} />
+          <path d="M289 181H344A55 55 0 0 1 289 236M193 256V198A58 58 0 0 1 251 256" fill="none" />
+          <path
+            d="M193 257H9V9H471V257H251M289 9V181M289 236V257"
+            fill="none"
+            stroke="#d8d7d6"
+            strokeWidth={7}
+          />
+          <path d="M43 257H151M333 9H426" stroke="#7a8995" strokeWidth={7} />
+          <path d="M43 257H151M333 9H426" stroke="#181b20" strokeWidth={3} />
+        </g>
+        {devices.map(({ icon, label, x, y }, i) => (
+          <DeviceBadge
+            key={i}
+            label={label}
+            icon={icon}
+            on={power[i]}
+            selected={selected === i}
+            size={40}
+            transform={`translate(${x} ${y})`}
+            role="button"
+            tabIndex={0}
+            aria-label={label}
+            aria-pressed={selected === i}
+            style={{ cursor: 'pointer' }}
+            onClick={() => select(i)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault()
+                select(i)
+              }
+            }}
+          />
+        ))}
+      </svg>
+      <Surface style={{ padding: 12, width: '100%', maxWidth: 300 }}>
+        <PowerRow
+          icon={current.icon}
+          label={current.label}
+          checked={power[selected]}
+          value={power[selected] ? t('开启', 'On') : t('关闭', 'Off')}
+          onChange={(on) => set((values) => values.map((v, i) => (i === selected ? on : v)))}
+        />
+      </Surface>
+    </div>
   )
 }
 ```
@@ -2544,7 +2636,7 @@ export default function Example() {
 
 Set a target temperature in steps with plus and minus buttons.
 
-The example uses Celsius. Supply a valid initial value, positive step and bounds. Buttons disable at the limits.
+Set a positive step and temperature range. Buttons disable at the limits. The number bounces up or down on changes and updates directly with reduced motion.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

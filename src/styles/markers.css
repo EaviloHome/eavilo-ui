@@ -1,39 +1,79 @@
-.drawing.paper .badge-disc {
-  stroke: #26343b;
-}
+/* A warm lens communicates power. A separate ring communicates selection.
+   Keep both readable over paper, dark plans and fully lit rooms. */
 .plan-device,
 .pin {
-  color: var(--text);
-}
-.badge-halo {
-  fill: rgb(0 0 0/0.18);
-}
-.badge-disc {
-  fill: var(--pop, #1a1c1c);
-  stroke: var(--muted);
-  stroke-width: 1;
-}
-.plan-device.on .badge-disc {
-  fill: var(--glow, #edce91);
-  stroke: var(--glow, #edce91);
+  --marker-ink: #f4f6fb;
+  --marker-top: #63666f;
+  --marker-middle: #303238;
+  --marker-bottom: #26272b;
+  --marker-ring: #fafbff;
+  color: var(--marker-ink);
 }
 .plan-device.on,
-.plan-device.chosen {
-  color: var(--bg);
+.pin.on {
+  --marker-ink: #ffdfa1;
+  --marker-top: #84664a;
+  --marker-middle: #513c2c;
+  --marker-bottom: #302821;
 }
-.plan-device.chosen .badge-disc {
-  fill: var(--accent);
-  stroke: var(--accent);
+.drawing.paper .plan-device {
+  --marker-ring: #2d333d;
 }
-@media (hover: hover) {
-  .pin:hover,
-  .pin.on:hover,
-  .plan-device:hover .badge-disc {
-    box-shadow: 0 0 0 4px rgb(255 239 202/0.36);
-    stroke: var(--accent);
-  }
+.marker-top,
+.marker-middle,
+.marker-bottom {
+  transition: stop-color 200ms ease-out;
+}
+.marker-top {
+  stop-color: var(--marker-top);
+  stop-opacity: 0.94;
+}
+.marker-middle {
+  stop-color: var(--marker-middle);
+  stop-opacity: 0.84;
+}
+.marker-bottom {
+  stop-color: var(--marker-bottom);
+  stop-opacity: 0.94;
+}
+.badge-halo {
+  fill: #090c151c;
+  stroke: transparent;
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+  transition:
+    stroke 180ms ease,
+    fill 180ms ease;
+}
+.badge-face {
+  transform-origin: 0 0;
+  transition:
+    transform 210ms var(--ease),
+    color 170ms ease-out;
+}
+.badge-disc {
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-width 160ms ease;
+}
+.plan-device.chosen .badge-halo,
+.pin.picked .badge-halo {
+  fill: #0b0c1245;
+  stroke: var(--marker-ring);
+}
+.plan-device[tabindex]:focus-visible {
+  outline: none;
+}
+.plan-device[tabindex]:focus-visible .badge-halo {
+  stroke: var(--focus);
+  stroke-width: 2;
+}
+.plan-device.on .badge-face > .lucide,
+.pin.on .badge-face > .lucide {
+  filter: drop-shadow(0 0 3px #ffc37370);
 }
 .pin {
+  /* The renderer owns transform and the 30px hit target. Animate the face only. */
   position: absolute;
   inset: 0 auto auto 0;
   width: 30px;
@@ -41,58 +81,86 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--pop, #1a1c1c);
-  border: 1px solid var(--muted);
-  box-shadow:
-    0 2px 8px rgb(0 0 0/0.32),
-    0 0 0 4px rgb(0 0 0/0.14);
-}
-.pin.on {
-  background: var(--glow, #edce91);
-  color: var(--bg);
-  border-color: var(--glow, #edce91);
-}
-.pin.picked {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-text);
-}
-
-/* Keep the full button for touch, keyboard focus and 3D hit testing. */
-.pin.compact {
   background: transparent;
-  box-shadow: none;
-  border: 0;
+  isolation: isolate;
   scale: 1;
-  color: var(--text);
 }
-.pin.compact::before {
-  content: '';
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #20232a;
-  border: 2px solid #fafbfcee;
-  box-shadow: 0 2px 7px #05060c80;
-  transition:
-    scale 215ms var(--ease),
-    box-shadow 180ms ease,
-    background-color 140ms ease;
+.pin:not(.compact) {
+  -webkit-backdrop-filter: blur(9px) saturate(118%);
+  backdrop-filter: blur(9px) saturate(118%);
+  box-shadow: 0 3px 8px #06080e45;
 }
-.pin.compact.on::before {
-  background: #ffdc9f;
-  border-color: #3b271c;
+.pin-face {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
-.pin.compact.picked,
-.pin.compact:focus-visible {
+.pin.picked,
+.pin:focus-visible {
   z-index: 1;
 }
-.pin.compact.picked::before {
-  scale: 1.3;
+@media (hover: hover) and (pointer: fine) {
+  .pin:enabled:hover .badge-disc,
+  .plan-device:hover .badge-disc {
+    stroke-width: 1.5;
+  }
+  :where(.pin:enabled:not(.picked), .plan-device:not(.chosen)):hover .badge-halo {
+    stroke: color-mix(in srgb, var(--marker-ring) 46%, transparent);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pin:enabled:hover .badge-face,
+  .plan-device:hover .badge-face {
+    transform: scale(1.07);
+  }
+  .pin:enabled:active .badge-face,
+  .plan-device:active .badge-face {
+    transform: scale(0.94);
+  }
+}
+
+/* A compact projection keeps the same tap target and a smaller glass locator. */
+.pin.compact::before,
+.pin.compact::after {
+  content: '';
+  grid-area: 1 / 1;
+  border-radius: 50%;
+  transition:
+    scale 240ms var(--ease),
+    background-color 170ms ease-out,
+    box-shadow 170ms ease-out;
+}
+.pin.compact::before {
+  width: 16px;
+  height: 16px;
+  background: var(--glass-wash), #202126a6;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  border: 1px solid #ffffffac;
   box-shadow:
-    0 0 0 2px #fff,
-    0 0 0 6px #fff3,
-    0 3px 10px #0006;
+    inset 0 1px 2px #ffffff57,
+    0 2px 6px #090a1273;
+}
+.pin.compact::after {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  background: #f2f2f6e6;
+}
+.pin.compact.on::after {
+  background: #ffdc97;
+  box-shadow: 0 0 5px 1px #ffb04ca8;
+}
+.pin.compact.picked::before {
+  scale: 1.22;
+  box-shadow:
+    inset 0 1px 2px #ffffff57,
+    0 0 0 2px #fffd,
+    0 3px 12px #0009;
+}
+.pin.compact.picked::after {
+  scale: 1.26;
 }
 .pin.compact:not(.picked) .pin-label {
   display: none;
@@ -105,18 +173,20 @@
   width: max-content;
   max-width: min(176px, 54vw);
   min-height: 38px;
-  padding: 8px 13px;
+  padding: 8px 14px;
   border-radius: var(--pill);
   display: flex;
   align-items: center;
   gap: 8px;
   opacity: 0;
   color: var(--text);
-  background: var(--menu-glass);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  border: 1px solid var(--glass-line);
-  box-shadow: var(--glass-floating);
+  background: var(--glass-wash), rgb(22 23 28 / 0.69);
+  -webkit-backdrop-filter: blur(20px) saturate(125%);
+  backdrop-filter: blur(20px) saturate(125%);
+  border: 1px solid #ffffff54;
+  box-shadow:
+    inset 0 1px 1px #ffffff2b,
+    0 6px 18px #080a1238;
   pointer-events: none;
   transition:
     opacity 155ms ease,
@@ -125,22 +195,22 @@
 .pin-label::after {
   content: '';
   width: 1px;
-  height: 22px;
+  height: 20px;
   background: #fffe;
   position: absolute;
   top: 100%;
   left: clamp(10px, calc(50% - var(--pin-shift, 0px)), 100% - 10px);
 }
 .pin[data-label-below] .pin-label {
-  top: calc(100% + 16px);
   bottom: auto;
+  top: calc(100% + 16px);
 }
 .pin[data-label-below] .pin-label::after {
   bottom: 100%;
   top: auto;
 }
 .pin.on .pin-label svg {
-  color: var(--amber);
+  color: var(--marker-ink);
 }
 .pin.picked .pin-label {
   opacity: 1;
@@ -150,12 +220,24 @@
     translate: calc(-50% + var(--pin-shift, 0px)) 6px;
   }
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .pin.compact:enabled:not(.picked):hover::before {
-    scale: 1.24;
+    scale: 1.15;
     box-shadow:
-      0 0 0 3px #ffffffa8,
+      inset 0 1px 2px #ffffff78,
+      0 0 0 2px #ffffff80,
       0 3px 10px #0006;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .marker-top,
+  .marker-middle,
+  .marker-bottom {
+    stop-opacity: 1;
+  }
+  .pin.compact::before,
+  .pin-label {
+    background: var(--menu-glass);
   }
 }
 @media (forced-colors: active) {
@@ -163,7 +245,18 @@
   .pin-label {
     border: 2px solid ButtonText;
   }
+  .pin.compact::after {
+    background: ButtonText;
+  }
   .pin.compact.picked::before {
     outline: 2px solid Highlight;
+  }
+  .badge-disc {
+    fill: Canvas;
+    stroke: ButtonText;
+  }
+  .pin.picked .badge-halo,
+  .plan-device.chosen .badge-halo {
+    stroke: Highlight;
   }
 }
