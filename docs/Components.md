@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 48 components and 17 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 48 components and 19 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.2`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.3`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -61,8 +61,8 @@ createRoot(document.getElementById('root')!).render(<App />)
 | Basics | [Button](#button) · [Icon button](#icon) · [Link button](#link-button) · [Logo](#logo) · [Language](#language) |
 | Forms | [Input](#input) · [Text area](#textarea) · [Select](#select) · [Choice](#choice) · [Checkbox](#checkbox) · [Toggle](#toggle) · [Setting switch](#switch) · [Slider](#slider) · [Number field](#num) · [Text field](#text-field) · [Color input](#color-input) · [Swatches](#swatches) |
 | Layout | [Inline](#inline) · [Stack](#stack) · [Surface](#surface) · [Property row](#row) · [Collapsible section](#fold) |
-| Navigation | [Segments](#segments) · [Segment](#segment) · [Popover](#pop) · [Menu button](#menu-button) · [Menu item](#menu-item) · [Object row](#tree-item) · [Focus panel](#focus-panel) |
-| Feedback | [Dialog](#dialog) · [Dialog actions](#dialog-actions) · [Tooltip](#tips) · [Toast](#toast) · [Hint](#hint) · [Inline error](#inline-error) · [Spinner](#spinner) · [Brand loader](#loader) · [Waiting](#waiting) · [Load failure](#failed) |
+| Navigation | [Segments](#segments) · [Popover](#pop) · [Menu button](#menu-button) · [Menu item](#menu-item) · [Object row](#tree-item) · [Focus panel](#focus-panel) |
+| Feedback | [Rolling number](#rolling-number) · [Dialog](#dialog) · [Dialog actions](#dialog-actions) · [Tooltip](#tips) · [Toast](#toast) · [Hint](#hint) · [Inline error](#inline-error) · [Spinner](#spinner) · [Brand loader](#loader) · [Waiting](#waiting) · [Load failure](#failed) |
 | Smart home | [3D device pin](#device-pin) · [2D device badge](#device-badge) · [Device row](#device-row) · [Scene button](#scene-button) · [Power row](#power-row) · [Value control](#range-field) · [Thermostat](#thermostat) · [Light tones](#tone-picker) · [Device controls](#device-group) |
 
 ## Basics
@@ -781,14 +781,17 @@ export default function Example() {
 
 ### Slider
 
-Drag the thumb or use arrow keys to adjust values such as brightness or curtain position.
+Tap or drag a filled bar for brightness, or use a track with a clear glass thumb.
 
-Press or drag to expand the thumb and see the track through its clear center. Release to let it spring back. The track is empty at the minimum. Use arrow keys for fine adjustments and read currentTarget.valueAsNumber. The app decides when to send commands.
+Use filled for an icon and reading inside the bar. The default glass thumb grows clear on press and springs back on release. Both accept taps, drags and arrow keys. Read currentTarget.valueAsNumber for the numeric value.
 
 Accepts common `input` attributes and events.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `variant` | `'glass' \| 'filled'` | `glass` | Glass thumb or filled bar. |
+| `icon` | `LucideIcon` | — | Icon inside the filled bar. |
+| `formatValue` | `(value: number) => string` | — | Format the filled reading. Appends % by default. |
 | `value` | `string \| number` | — | Controlled value. |
 | `min` | `string \| number` | `0` | Lower bound. |
 | `max` | `string \| number` | `100` | Upper bound. |
@@ -800,11 +803,37 @@ Accepts common `input` attributes and events.
 
 [Live example](https://ui.eavilo.com/?lang=en#/components/slider)
 
-For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+For selective styling, import `@eavilo/ui/styles/base.css`
 
 ```tsx
 import { useState } from 'react'
 import { Sun } from 'lucide-react'
+import { Slider, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [value, set] = useState(68)
+  return (
+    <Slider
+      variant="filled"
+      icon={Sun}
+      aria-label={t('亮度', 'Brightness')}
+      value={value}
+      onChange={(e) => set(e.currentTarget.valueAsNumber)}
+    />
+  )
+}
+```
+
+#### Glass thumb
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/slider/glass)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState } from 'react'
+import { Volume2 } from 'lucide-react'
 import { Inline, Slider, useLocale } from '@eavilo/ui'
 
 export default function Example() {
@@ -812,9 +841,10 @@ export default function Example() {
   const [value, set] = useState(68)
   return (
     <Inline style={{ gap: 12 }}>
-      <Sun size={17} aria-hidden />
+      <Volume2 size={17} aria-hidden />
       <Slider
-        aria-label={t('亮度', 'Brightness')}
+        variant="glass"
+        aria-label={t('音量', 'Volume')}
         value={value}
         min={0}
         max={100}
@@ -972,7 +1002,7 @@ export default function Example() {
 
 Choose a preset material swatch or pick a custom color.
 
-Presets commit immediately. Custom colors commit on blur. Give each preset a unique color value.
+An outline marks the selected color. Presets commit immediately. Custom colors commit on blur. Give each preset a unique value.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -1103,7 +1133,7 @@ export default function Example() {
 
 Apply the shared elevated surface, shadow and radius to panels or toolbars.
 
-Set padding to suit the content. Group toolbar tooltips with data-tools.
+Set padding to suit the content. RollingNumber rolls and settles the zoom digits while the percent sign stays upright. Group toolbar tooltips with data-tools.
 
 Accepts common `div` attributes and events.
 
@@ -1122,7 +1152,7 @@ For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles
 ```tsx
 import { useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
-import { Icon, Inline, Surface, useLocale } from '@eavilo/ui'
+import { Icon, Inline, RollingNumber, Surface, useLocale } from '@eavilo/ui'
 
 export default function Example() {
   const { t } = useLocale()
@@ -1137,7 +1167,7 @@ export default function Example() {
           onClick={() => set(zoom - 10)}
         />
         <output className="numeric" style={{ minWidth: '5ch', textAlign: 'center' }}>
-          {zoom}%
+          <RollingNumber value={zoom} suffix="%" />
         </output>
         <Icon
           icon={Plus}
@@ -1226,14 +1256,17 @@ export default function Example() {
 
 Group mutually exclusive views such as plan, model and split view.
 
-Name the group with aria-label. Store selection in the parent and set active on the selected item.
+Give each option a unique value, a label with text or icons and an optional disabled flag. Name icon-only options with aria-label. Use arrows, Home and End to switch.
 
 Accepts common `div` attributes and events.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `aria-label` | `string` | — | Accessible name of the group. |
-| `children` | `ReactNode` | Required | Provide Segment items in display order. |
+| `options` | `readonly SegmentOption<V>[]` | — | Ordered options accepting native button attributes. |
+| `value` | `V` | — | Selected option value. Required with options. |
+| `onValueChange` | `(value: V) => void` | — | Receives the selection. Required with options. |
+| `children` | `ReactNode` | — | Use Segment children for custom composition. Omit options in this mode. |
 | `className` | `string` | — | Extra class on the root element. |
 
 #### Basic usage
@@ -1245,55 +1278,58 @@ For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles
 ```tsx
 import { useState } from 'react'
 import { Box, PanelsLeftBottom, Columns2 } from 'lucide-react'
-import { Segment, Segments, useLocale } from '@eavilo/ui'
+import { Segments, useLocale } from '@eavilo/ui'
 
 export default function Example() {
   const { t } = useLocale()
   const [mode, setMode] = useState('3D')
   return (
-    <Segments aria-label={t('视图模式', 'View mode')}>
-      <Segment active={mode === '2D'} onClick={() => setMode('2D')}>
-        <PanelsLeftBottom size={15} />
-        2D
-      </Segment>
-      <Segment active={mode === '3D'} onClick={() => setMode('3D')}>
-        <Box size={15} />
-        3D
-      </Segment>
-      <Segment
-        active={mode === 'split'}
-        aria-label={t('分屏', 'Split view')}
-        onClick={() => setMode('split')}
-      >
-        <Columns2 size={15} />
-      </Segment>
-    </Segments>
+    <Segments
+      aria-label={t('视图模式', 'View mode')}
+      value={mode}
+      onValueChange={setMode}
+      options={[
+        {
+          value: '2D',
+          label: (
+            <>
+              <PanelsLeftBottom size={15} />
+              2D
+            </>
+          ),
+        },
+        {
+          value: '3D',
+          label: (
+            <>
+              <Box size={15} />
+              3D
+            </>
+          ),
+        },
+        { value: 'split', label: <Columns2 size={15} />, 'aria-label': t('分屏', 'Split view') },
+      ]}
+    />
   )
 }
 ```
 
+#### Text only
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/segments/text)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
 <a id="segment"></a>
 
-### Segment
-
-Render one selectable item within a segmented control.
-
-Place inside Segments. Add aria-label to icon-only options. Focus with Tab and activate with Space or Enter.
-
-Accepts common `button` attributes and events.
+Existing Segments groups can still take Segment children. Set active on the selected child and use onClick to update selection.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `active` | `boolean` | Required | Mark selected and set aria-pressed. |
+| `active` | `boolean` | Required | Set aria-pressed for the selected option. |
 | `disabled` | `boolean` | `false` | Disable interaction. |
 | `onClick` | `MouseEventHandler` | — | Respond to a click or keyboard activation. |
 | `children` | `ReactNode` | — | Text, icons or both. |
-
-#### Basic usage
-
-[Live example](https://ui.eavilo.com/?lang=en#/components/segment)
-
-For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
 
 ```tsx
 import { useState } from 'react'
@@ -1615,6 +1651,55 @@ export default function Example() {
 ```
 
 ## Feedback
+
+<a id="rolling-number"></a>
+
+### Rolling number `RollingNumber`
+
+Digits roll up on increases and down on decreases, then settle with a small rebound.
+
+Keep units in suffix. Only changed digits move when the format stays the same. The first render and reduced motion show the value immediately.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number` | Required | Current reading. |
+| `suffix` | `string` | — | Stationary unit such as ° or %. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/rolling-number)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState } from 'react'
+import { Minus, Plus } from 'lucide-react'
+import { Icon, Inline, RollingNumber, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [speed, set] = useState(29)
+  return (
+    <Inline data-tools>
+      <Icon
+        icon={Minus}
+        label={t('降低风速', 'Lower fan speed')}
+        disabled={speed === 0}
+        onClick={() => set(speed - 1)}
+      />
+      <output style={{ minWidth: '5ch', textAlign: 'center', fontSize: '1.25rem' }}>
+        <RollingNumber value={speed} suffix="%" />
+      </output>
+      <Icon
+        icon={Plus}
+        label={t('提高风速', 'Raise fan speed')}
+        disabled={speed === 100}
+        onClick={() => set(speed + 1)}
+      />
+    </Inline>
+  )
+}
+```
 
 <a id="dialog"></a>
 
@@ -2557,7 +2642,7 @@ export default function Example() {
 
 Pair an icon, power label, live reading and toggle in one row.
 
-checked controls highlighting. Format the value, units and offline text in the calling view.
+The icon shares its glass disc and power highlight with DeviceRow. Set checked to highlight it. Supply units and offline text in the calling view.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -2636,7 +2721,7 @@ export default function Example() {
 
 Set a target temperature in steps with plus and minus buttons.
 
-Set a positive step and temperature range. Buttons disable at the limits. The number bounces up or down on changes and updates directly with reduced motion.
+Digits roll up or down and rebound as the temperature changes. Set a positive step and a range. Buttons disable at the limits. Reduced motion shows the new reading immediately.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -2684,7 +2769,7 @@ export default function Example() {
 
 Choose one of six light presets including amber, warm and neutral.
 
-The callback returns a lowercase hex color. Device logic decides whether to turn on the light or restore brightness.
+An outline marks the selected color. The callback returns a lowercase hex color. Device logic decides whether to turn on the light or restore brightness.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -2733,14 +2818,14 @@ For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles
 
 ```tsx
 import { useState } from 'react'
-import { LampDesk } from 'lucide-react'
-import { DeviceGroup, PowerRow, RangeField, Slider, TonePicker, useLocale } from '@eavilo/ui'
+import { LampDesk, Sun } from 'lucide-react'
+import { DeviceGroup, PowerRow, Slider, TonePicker, useLocale } from '@eavilo/ui'
 
 export default function Example() {
   const { t } = useLocale()
   const [on, power] = useState(true)
-  const [value, set] = useState(70)
-  const [tone, choose] = useState('#ffefcc')
+  const [value, set] = useState(42)
+  const [tone, choose] = useState('#ffdfac')
   const brightness = t('亮度', 'Brightness')
   const lamp = t('书桌灯', 'Desk lamp')
   return (
@@ -2750,16 +2835,16 @@ export default function Example() {
         icon={LampDesk}
         checked={on}
         onChange={power}
-        value={on ? value + '%' : t('关闭', 'Off')}
+        value={on ? t('书房', 'Study') : t('关闭', 'Off')}
       />
-      <RangeField label={brightness} value={(on ? value : 0) + '%'}>
-        <Slider
-          aria-label={brightness}
-          value={value}
-          disabled={!on}
-          onChange={(e) => set(e.currentTarget.valueAsNumber)}
-        />
-      </RangeField>
+      <Slider
+        variant="filled"
+        icon={Sun}
+        aria-label={brightness}
+        value={on ? value : 0}
+        disabled={!on}
+        onChange={(e) => set(e.currentTarget.valueAsNumber)}
+      />
       <TonePicker value={tone} disabled={!on} onChange={choose} />
     </DeviceGroup>
   )

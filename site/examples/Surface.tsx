@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
-import { Icon, Inline, Surface, useLocale } from '@eavilo/ui'
+import { Icon, Inline, RollingNumber, Surface, useLocale } from '@eavilo/ui'
 
 export default function Example() {
   const { t } = useLocale()
@@ -15,7 +15,7 @@ export default function Example() {
           onClick={() => set(zoom - 10)}
         />
         <output className="numeric" style={{ minWidth: '5ch', textAlign: 'center' }}>
-          {zoom}%
+          <RollingNumber value={zoom} suffix="%" />
         </output>
         <Icon
           icon={Plus}

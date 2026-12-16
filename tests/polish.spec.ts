@@ -148,33 +148,6 @@ test('Power and selection are independent on a plan and use the same disc in 3D'
   )
 })
 
-test('Only a changed temperature bounces, respecting reduced motion', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  const stage = await demo(page, 'thermostat')
-  const readout = stage.locator('strong')
-  await expect(readout).toHaveText('24°')
-  await expect.poll(() => readout.evaluate((el) => el.getAnimations().length)).toBe(0)
-  const step = (index: number) =>
-    stage
-      .getByRole('button')
-      .nth(index)
-      .evaluate(async (button) => {
-        ;(button as HTMLButtonElement).click()
-        await new Promise(requestAnimationFrame)
-        return button
-          .parentElement!.querySelector('strong')!
-          .getAnimations()
-          .map((a) => (a.effect as KeyframeEffect).getKeyframes().length)
-      })
-  expect(await step(1)).toEqual([4])
-  await expect(readout).toHaveText('25°')
-  expect(await step(0)).toEqual([4])
-  await expect(readout).toHaveText('24°')
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  expect(await step(1)).toEqual([])
-  await expect(readout).toHaveText('25°')
-})
-
 test('The slider reveals the track on a tap and a drag, with native endpoints and keys', async ({
   page,
 }) => {

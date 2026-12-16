@@ -1,0 +1,24 @@
+.live-ic {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--muted);
+  transition:
+    color 165ms ease-out,
+    background-color 175ms ease-out,
+    box-shadow 240ms var(--ease);
+}
+.live-ic[data-on='true'] {
+  background-color: color-mix(in srgb, var(--warning) 14%, transparent);
+  color: var(--warning);
+}
+@media (hover: hover) and (pointer: fine) {
+  .device-item:is(:hover, :focus-visible) .live-ic,
+  .control-power:has(.switch:enabled:is(:hover, :focus-visible)) .live-ic {
+    box-shadow: var(--glass-raised);
+    background-color: var(--glass-selection);
+  }
+}

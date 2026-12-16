@@ -2,6 +2,8 @@
 @import './select.css';
 @import './glass.css';
 @import './slider.css';
+@import './filled-slider.css';
+@import './rolling-number.css';
 
 :root {
   color-scheme: dark;
@@ -58,6 +60,7 @@
   --r10: 40px;
   --pill: 999px;
   --icon-stroke: 1.3;
+  --swatch-ring: 0 0 0 2px #29282a, 0 0 0 3.25px var(--text);
   --xs: 0.75rem;
   --sm: 0.8125rem;
   --md: 0.875rem;
@@ -230,6 +233,12 @@
 }
 :where(.numeric, input[type='number'], time, kbd) {
   font-variant-numeric: tabular-nums;
+}
+@media (forced-colors: active) {
+  :is(.tones, .swatches) button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 :where(.ellipsis) {
   overflow: hidden;

@@ -2,6 +2,23 @@ import type { Entry } from './schema.ts'
 import { props as p } from './props.ts'
 export const feedback: Entry[] = [
   {
+    name: 'RollingNumber',
+    title: ['滚动数字', 'Rolling number'],
+    summary: [
+      '数字增大时向上滚动，减小时向下滚动，到达新值后轻轻回弹。',
+      'Digits roll up on increases and down on decreases, then settle with a small rebound.',
+    ],
+    usage: [
+      '把单位传给 suffix。相同位数下只有变化的数字滚动。首屏和减弱动态效果模式直接显示当前值。',
+      'Keep units in suffix. Only changed digits move when the format stays the same. The first render and reduced motion show the value immediately.',
+    ],
+    props: [
+      ['value', 'number', null, '当前读数。', 'Current reading.'],
+      ['suffix', 'string', '—', '固定单位，例如 ° 或 %。', 'Stationary unit such as ° or %.'],
+    ],
+    keywords: '数字 滚动 弹跳 读数 温度 缩放 counter digits odometer',
+  },
+  {
     name: 'Dialog',
     title: ['对话框', 'Dialog'],
     summary: [

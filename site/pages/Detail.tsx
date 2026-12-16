@@ -2,18 +2,25 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowRight, ChevronRight, Code2, RotateCcw } from 'lucide-react'
 import { Button, Icon, useLocale } from '@eavilo/ui'
 import { componentPath, components, exampleStyles } from '../catalog'
-import { variants, examplePath } from '../catalog/variants'
+import { variants, examplePath, type ExampleApi } from '../catalog/variants'
 import { groups, type Item } from '../catalog/schema'
 import { groupPath } from '../navigation'
 import { example } from '../examples'
 import { Stage } from './Gallery'
 import { CodeBlock, CopyCode } from '../Code'
-function Props({ item }: { item: Item }) {
+function Props({ item, nested = false }: { item: ExampleApi; nested?: boolean }) {
   const { t } = useLocale()
   const attrs = item.name === 'Tips'
   return (
     <section className="doc-api">
-      <h2>{attrs ? t('触发元素属性', 'Trigger attributes') : t('参数与事件', 'Props and events')}</h2>
+      <h2>
+        {nested
+          ? t('自定义子项', 'Custom children') + ' · ' + item.name
+          : attrs
+            ? t('触发元素属性', 'Trigger attributes')
+            : t('参数与事件', 'Props and events')}
+      </h2>
+      {nested && <p>{t(...item.usage)}</p>}
       {item.native && (
         <p>
           {t('同时支持原生元素 ', 'Supports native ')}
@@ -65,7 +72,8 @@ export function Detail({ item, variant }: { item: Item; variant: number }) {
   const { source, alternate, image } = example(item, variant)
   const cases = variants(item)
   const title = t(...item.title)
-  const statement = 'import { ' + item.name + " } from '@eavilo/ui'"
+  const imports = [item.name, alternate?.api?.name].filter(Boolean).join(', ')
+  const statement = 'import { ' + imports + " } from '@eavilo/ui'"
   return (
     <article className="doc-article doc-detail">
       <nav className="doc-trail" aria-label={t('当前位置', 'Breadcrumbs')}>
@@ -142,6 +150,7 @@ export function Detail({ item, variant }: { item: Item; variant: number }) {
       )}
       <p className="doc-usage">{t(...item.usage)}</p>
       <Props item={item} />
+      {alternate?.api && <Props item={alternate.api} nested />}
       <div className="doc-style-note">
         <h2>{t('样式引入', 'Styles')}</h2>
         <p>

@@ -15,6 +15,10 @@ import {
 } from '../site/catalog/guide.ts'
 const sorted = (items) => [...items].sort()
 const read = (path) => readFileSync(path, 'utf8')
+const documentedApis = components.flatMap((item) => [
+  item,
+  ...variants(item).flatMap((v) => (v.api ? [v.api] : [])),
+])
 
 test('Public guides use npm and the package includes its runtime dependencies and license terms', () => {
   const pkg = JSON.parse(read('package.json'))
@@ -57,7 +61,10 @@ test('Public guides use npm and the package includes its runtime dependencies an
 test('Each public component has a catalog entry and runnable source. Helpers have a guide.', () => {
   const names = components.map((entry) => entry.name)
   const runtime = Object.keys(ui)
-  assert.deepEqual(sorted(names), sorted(runtime.filter((k) => /^[A-Z]/.test(k))))
+  assert.deepEqual(
+    sorted(documentedApis.map((entry) => entry.name)),
+    sorted(runtime.filter((k) => /^[A-Z]/.test(k))),
+  )
   assert.deepEqual(
     sorted(localeApi.map(([name]) => name.split('(')[0])),
     sorted(runtime.filter((k) => /^[a-z]/.test(k))),
@@ -88,6 +95,10 @@ test('English and Chinese guides contain every exact example with working styles
       urls.add(url)
       assert.ok(text.includes(" from '@eavilo/ui'"), path)
       assert.match(text, new RegExp('<' + item.name + '(\\s|/|>)'))
+      if (alt?.api) {
+        assert.match(text, new RegExp('<' + alt.api.name + '(\\s|/|>)'))
+        assert.ok(alt.api.usage.every((line, i) => docs[i].includes(line)))
+      }
       if (alt?.asset) assert.ok(existsSync('public/' + alt.asset))
       assert.doesNotMatch(text, /\b(?:fetch|eval|XMLHttpRequest|WebSocket)\s*\(/)
       for (const sheet of exampleStyles(item, text)) {
@@ -113,7 +124,7 @@ test('Prop rows match compiled declarations and all mandatory component props ar
   const checker = program.getTypeChecker()
   const source = program.getSourceFile(target)
   const exports = checker.getExportsOfModule(checker.getSymbolAtLocation(source))
-  for (const item of components) {
+  for (const item of documentedApis) {
     const symbol = exports.find((s) => s.name === item.name)
     const signature = checker.getTypeOfSymbolAtLocation(symbol, source).getCallSignatures()[0]
     const [param] = signature.getParameters()

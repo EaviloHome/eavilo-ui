@@ -54,6 +54,40 @@ test('Control semantics expose checked, expanded and validation states', () => {
     assert.match(html(name, { type: 'text' }), new RegExp('type="' + type + '"'))
   }
 })
+test('Segments accepts one option list and still renders composed children', () => {
+  const content = html('Segments', {
+    value: 'floor',
+    onValueChange: noop,
+    options: [
+      { value: 'floor', label: 'Floor', 'data-tip': 'Plan' },
+      { value: 'model', label: 'Model', disabled: true },
+    ],
+  })
+  assert.equal((content.match(/<button /g) || []).length, 2)
+  assert.match(content, /<button [^>]*aria-pressed="true"[^>]*data-tip="Plan"[^>]*>Floor/)
+  assert.match(content, /<button [^>]*aria-pressed="false"[^>]*disabled=""[^>]*>Model/)
+  const child = element(ui.Segment, { active: true }, 'Mine')
+  assert.match(html('Segments', { children: child }), /aria-pressed="true">Mine/)
+})
+test('Filled sliders preserve native fields and number units are read exactly once', () => {
+  const filled = html('Slider', {
+    variant: 'filled',
+    icon: Lightbulb,
+    formatValue: (n) => n + ' lx',
+    name: 'light',
+    defaultValue: 42,
+    'aria-label': 'Lamp',
+  })
+  assert.match(filled, /class="filled-slider mist"/)
+  const input = filled.match(/<input [^>]*>/)?.[0] ?? ''
+  for (const attr of ['aria-valuetext="42 lx"', 'name="light"', 'type="range"', 'value="42"'])
+    assert.ok(input.includes(attr))
+  assert.match(filled, /<output [^>]*>42 lx<\/output>/)
+  assert.doesNotMatch(html('Slider', { defaultValue: 40 }), /filled-slider|aria-valuetext/)
+  const text = html('RollingNumber', { value: 22.5, suffix: '°' })
+  assert.equal(text.replace(/<[^>]+>/g, ''), '22.5°')
+  assert.doesNotMatch(text, /data-from/)
+})
 test('Dimension conversion and representational device state remain separate', () => {
   assert.match(html('Num', { label: 'Height', value: 2.85, change: noop }), /value="2850"/)
   assert.match(html('Num', { label: 'Rotation', unit: '°', value: 30, change: noop }), /value="30"/)

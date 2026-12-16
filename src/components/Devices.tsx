@@ -1,19 +1,21 @@
-import {
-  useLayoutEffect,
-  useRef,
-  type ComponentPropsWithRef,
-  type MouseEventHandler,
-  type ReactNode,
-} from 'react'
+import type { ComponentPropsWithRef, MouseEventHandler, ReactNode } from 'react'
 import { Check, ChevronRight, Minus, Plus, type LucideIcon } from 'lucide-react'
 import { Icon, Toggle } from './Actions.js'
+import { RollingNumber } from './RollingNumber.js'
 import { useLocale } from '../locale.js'
 
 export function DeviceGroup({ className, ...props }: ComponentPropsWithRef<'fieldset'>) {
   return <fieldset className={'device-controls' + (className ? ' ' + className : '')} {...props} />
 }
+function DeviceIcon({ icon: Glyph, on }: { icon: LucideIcon; on: boolean }) {
+  return (
+    <span className="live-ic mist" data-on={on} aria-hidden="true">
+      <Glyph size={20} />
+    </span>
+  )
+}
 export function PowerRow({
-  icon: IconGlyph,
+  icon,
   label,
   value,
   checked,
@@ -29,9 +31,7 @@ export function PowerRow({
 }) {
   return (
     <div className="control-power">
-      <span className={checked ? 'enabled' : ''}>
-        <IconGlyph size={20} />
-      </span>
+      <DeviceIcon icon={icon} on={checked} />
       <span>
         {label}
         <small>{value}</small>
@@ -75,23 +75,6 @@ export function Thermostat({
   disabled?: boolean
 }) {
   const { t } = useLocale()
-  const readout = useRef<HTMLElement>(null)
-  const previous = useRef(value)
-  useLayoutEffect(() => {
-    const direction = Math.sign(value - previous.current)
-    previous.current = value
-    if (!direction || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const bounce = readout.current?.animate(
-      [
-        { transform: `translateY(${direction * 3}px) scale(.91)` },
-        { transform: `translateY(${-direction * 4}px) scale(1.12)`, offset: 0.34 },
-        { transform: `translateY(${direction}px) scale(.98)`, offset: 0.7 },
-        { transform: 'none' },
-      ],
-      { duration: 355, easing: 'cubic-bezier(.25, .55, .38, 1)' },
-    )
-    return () => bounce?.cancel()
-  }, [value])
   return (
     <span className="thermostat">
       <Icon
@@ -100,8 +83,8 @@ export function Thermostat({
         disabled={disabled || value <= min}
         onClick={() => onChange(Math.max(min, value - step))}
       />
-      <strong className="numeric" ref={readout} aria-live="polite" aria-atomic="true">
-        {value}°
+      <strong className="numeric" aria-live="polite" aria-atomic="true">
+        <RollingNumber value={value} suffix="°" />
       </strong>
       <Icon
         icon={Plus}
@@ -144,9 +127,7 @@ export function TonePicker({
           aria-pressed={value === c}
           disabled={disabled}
           onClick={() => onChange(c)}
-        >
-          {value === c && <Check size={15} />}
-        </button>
+        />
       ))}
     </div>
   )
@@ -178,7 +159,7 @@ export function SceneButton({
 }
 export function DeviceRow({
   deviceId,
-  icon: Glyph,
+  icon,
   label,
   location: where,
   value,
@@ -200,9 +181,7 @@ export function DeviceRow({
   return (
     <div className={'device-row card ' + (checked ? 'active' : '')}>
       <button type="button" data-device={deviceId} className="device-item static" onClick={onInspect}>
-        <span className="live-ic mist">
-          <Glyph size={20} />
-        </span>
+        <DeviceIcon icon={icon} on={checked} />
         <span className="device-name">
           <strong className="ellipsis">{label}</strong>
           <span className="ellipsis">

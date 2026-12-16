@@ -1,0 +1,47 @@
+.rolling-number {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.34;
+  white-space: nowrap;
+}
+.roll-window {
+  position: relative;
+  overflow-y: clip;
+}
+.roll-strip {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .roll-window:has([data-from]) {
+    mask-image: linear-gradient(to bottom, transparent, #000 12% 88%, transparent);
+  }
+  .roll-window:has([data-from]) .roll-value {
+    display: inline-block;
+    clip-path: inset(50%);
+  }
+  .roll-window:has([data-from]) .roll-strip {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    pointer-events: none;
+  }
+  .roll-strip > span {
+    position: relative;
+  }
+  .roll-strip [data-digit]::after {
+    content: attr(data-digit);
+  }
+  .roll-strip[data-from]::before,
+  .roll-strip > [data-from]::before {
+    content: attr(data-from);
+    position: absolute;
+    inset-inline-end: 0;
+    bottom: 100%;
+  }
+  .roll-strip[data-direction='-1']::before,
+  .roll-strip > [data-direction='-1']::before {
+    top: 100%;
+    bottom: auto;
+  }
+}

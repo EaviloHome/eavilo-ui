@@ -1,3 +1,5 @@
+@import './device-icon.css';
+
 .device-controls {
   margin: 0;
   padding: 0;
@@ -8,30 +10,17 @@
 }
 .control-power {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
-}
-.control-power > span:first-child {
-  display: grid;
-  place-items: center;
-  background: var(--mist);
-  color: var(--muted);
-  border-radius: 50%;
-  transition:
-    background-color 175ms ease,
-    color 165ms ease;
-  width: 40px;
-  height: 40px;
-}
-.control-power span.enabled:first-child {
-  color: var(--warning);
-  background: color-mix(in srgb, var(--warning) 13%, transparent);
 }
 .control-power > span:nth-child(2) {
   display: grid;
-  gap: 1px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  gap: 3px;
   flex: 1;
-  font-weight: 550;
+  font-size: var(--md);
+  font-weight: 560;
 }
 .control-power small {
   font-size: var(--xs);
@@ -79,21 +68,11 @@
 }
 .tones button {
   border-radius: 100%;
-  width: 26px;
+  width: clamp(24px, 10.5%, 34px);
   aspect-ratio: 1;
   color: var(--bg);
   display: grid;
   place-items: center;
-}
-.tones button[aria-pressed='true'] {
-  box-shadow:
-    0 0 0 2px var(--elevated),
-    0 0 0 3px var(--text);
-}
-
-.device-controls .control-power > span:nth-child(2) {
-  overflow-wrap: anywhere;
-  min-width: 0;
 }
 .tones button,
 .swatches button {
@@ -102,11 +81,8 @@
     translate 220ms var(--ease),
     box-shadow 160ms ease-out;
 }
-.tones button[aria-pressed='true'],
-.swatches button[aria-pressed='true'] {
-  box-shadow:
-    0 0 0 2px #29282a,
-    0 0 0 3.25px var(--text);
+.tones button[aria-pressed='true'] {
+  box-shadow: var(--swatch-ring);
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .tones button:enabled:not(:active):hover,

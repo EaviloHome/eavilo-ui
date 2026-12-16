@@ -8,6 +8,7 @@ export type Page =
   | { page: 'component'; item: Item; variant: number }
 export function readPage(hash: string): Page {
   const path = hash.replace(/^#\/?/, '').replace(/\/$/, '')
+  if (path === 'components/segment') return readPage('#/components/segments/text')
   if (!path || path === 'components') return { page: 'index' }
   if (path === 'guide' || path === 'foundations') return { page: path }
   const [kind, id] = path.split('/')

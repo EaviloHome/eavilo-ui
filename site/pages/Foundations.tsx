@@ -133,8 +133,8 @@ export function Foundations() {
             <dt>300 / 355 ms</dt>
             <dd>
               {t(
-                '滑块按住时放大变透明，松开时回弹。温度数字沿升降方向轻弹一次。',
-                'The slider thumb grows clear on press and springs back on release. The temperature bounces once in the direction of change.',
+                '亮度条支持点按定位和拖动。开合度滑块按住时放大变透明。温度与缩放数字沿变化方向滚动，落位后轻弹。',
+                'Tap or drag to set brightness. The curtain slider grows clear on press. Temperature and zoom digits roll in the direction of change and settle with a small rebound.',
               )}
             </dd>
           </div>

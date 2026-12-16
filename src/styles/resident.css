@@ -1,3 +1,5 @@
+@import './device-icon.css';
+
 .scene-action {
   min-height: 50px;
   display: flex;
@@ -51,19 +53,6 @@
   opacity: 0;
   color: var(--muted);
 }
-.live-ic {
-  border-radius: 50%;
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-}
-.device-row.active .live-ic {
-  background-color: color-mix(in srgb, var(--warning) 14%, transparent);
-  color: var(--warning);
-}
 .device-name {
   display: grid;
   min-width: 0;
@@ -97,12 +86,11 @@
   inset: -10px -3px;
   content: '';
 }
+.devices-panel .control-power .switch::before {
+  /* Keep the full touch target inside the right edge of the power row. */
+  inset-inline: -6px 0;
+}
 @media (hover: hover) {
-  .device-item:hover .live-ic,
-  .device-item:focus-visible .live-ic {
-    box-shadow: var(--glass-raised);
-    background-color: var(--glass-selection);
-  }
   .device-item:hover > svg,
   .device-item:focus-visible > svg {
     opacity: 1;

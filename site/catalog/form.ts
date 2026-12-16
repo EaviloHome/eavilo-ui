@@ -224,14 +224,23 @@ export const form: Entry[] = [
     name: 'Slider',
     title: ['滑块', 'Slider'],
     summary: [
-      '拖动滑块或使用方向键调整亮度、开合度等连续数值。',
-      'Drag the thumb or use arrow keys to adjust values such as brightness or curtain position.',
+      '点按或拖动填充条调节亮度，也可以使用带透明滑块的轨道。',
+      'Tap or drag a filled bar for brightness, or use a track with a clear glass thumb.',
     ],
     usage: [
-      '按住滑块或轨道，滑块放大，中央透明，松开后回弹。进度按实际比例填充，最小值时轨道完全留空。方向键可微调，通过 currentTarget.valueAsNumber 读取数值。业务层决定何时提交设备指令。',
-      'Press or drag to expand the thumb and see the track through its clear center. Release to let it spring back. The track is empty at the minimum. Use arrow keys for fine adjustments and read currentTarget.valueAsNumber. The app decides when to send commands.',
+      '亮度使用 filled，图标和读数直接显示在进度条内。开合度沿用默认的 glass，按住时滑块放大、中央透明，松开后回弹。两种样式均可点按、拖动或用键盘微调。用 currentTarget.valueAsNumber 读取数值。',
+      'Use filled for an icon and reading inside the bar. The default glass thumb grows clear on press and springs back on release. Both accept taps, drags and arrow keys. Read currentTarget.valueAsNumber for the numeric value.',
     ],
     props: [
+      ['variant', "'glass' | 'filled'", 'glass', '透明滑块或填充条。', 'Glass thumb or filled bar.'],
+      ['icon', 'LucideIcon', '—', '填充条内的图标。', 'Icon inside the filled bar.'],
+      [
+        'formatValue',
+        '(value: number) => string',
+        '—',
+        '格式化填充条读数，默认在数值后加 %。',
+        'Format the filled reading. Appends % by default.',
+      ],
       ['value', 'string | number', '—', '受控数值。', 'Controlled value.'],
       ['min', 'string | number', '0', '下限。', 'Lower bound.'],
       ['max', 'string | number', '100', '上限。', 'Upper bound.'],
@@ -330,8 +339,8 @@ export const form: Entry[] = [
       'Choose a preset material swatch or pick a custom color.',
     ],
     usage: [
-      '预设色点击后立即提交。自选色在失焦时提交。传入自定义列表时，每个颜色值保持唯一。',
-      'Presets commit immediately. Custom colors commit on blur. Give each preset a unique color value.',
+      '预设色用外圈标记当前选择，点击后立即提交。自选色在失焦时提交。每个预设色值保持唯一。',
+      'An outline marks the selected color. Presets commit immediately. Custom colors commit on blur. Give each preset a unique value.',
     ],
     props: [
       ['color', 'string', null, '选中的十六进制色值。', 'Selected hexadecimal value.'],

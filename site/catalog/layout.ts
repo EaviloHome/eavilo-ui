@@ -49,8 +49,8 @@ export const layout: Entry[] = [
       'Apply the shared elevated surface, shadow and radius to panels or toolbars.',
     ],
     usage: [
-      '容器内边距由使用方按内容设置。工具条上的图标可共享 data-tools 提示组。',
-      'Set padding to suit the content. Group toolbar tooltips with data-tools.',
+      '容器内边距由使用方设置。缩放读数使用 RollingNumber，数字滚动后回弹，百分号保持原位。工具条图标共用 data-tools 提示组。',
+      'Set padding to suit the content. RollingNumber rolls and settles the zoom digits while the percent sign stays upright. Group toolbar tooltips with data-tools.',
     ],
     props: [p.children, p.className, p.style],
     keywords: '面板 容器 背景 卡片 阴影 panel card toolbar',

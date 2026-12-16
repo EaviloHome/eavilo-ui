@@ -2,7 +2,6 @@ import { useEffect, useId, useState, type ReactNode } from 'react'
 import { Toggle } from './Actions.js'
 import { ColorInput, Input } from './Primitives.js'
 import { useLocale } from '../locale.js'
-import { Check } from 'lucide-react'
 import { usePresence } from './motion.js'
 const palette = [
   '#e9e3d9',
@@ -158,9 +157,7 @@ export function Swatches({
           aria-label={t('颜色 ', 'Color ') + c}
           style={{ backgroundColor: c }}
           onClick={() => change(c)}
-        >
-          {value === c && <Check size={14} />}
-        </button>
+        />
       ))}
       <label>
         <ColorInput

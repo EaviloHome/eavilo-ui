@@ -133,8 +133,8 @@ export const devices: Entry[] = [
       'Pair an icon, power label, live reading and toggle in one row.',
     ],
     usage: [
-      'checked 决定高亮状态。value 只负责文字展示，单位和离线文案由调用方提供。',
-      'checked controls highlighting. Format the value, units and offline text in the calling view.',
+      '图标与设备列表项共用相同的玻璃底座和通电高亮。checked 决定高亮状态，单位和离线文案由调用方提供。',
+      'The icon shares its glass disc and power highlight with DeviceRow. Set checked to highlight it. Supply units and offline text in the calling view.',
     ],
     props: [
       p.icon,
@@ -174,8 +174,8 @@ export const devices: Entry[] = [
       'Set a target temperature in steps with plus and minus buttons.',
     ],
     usage: [
-      '设置正步长和温度范围，到达边界后对应按钮会禁用。数值变化时沿调节方向轻弹，开启减少动态效果后直接更新。',
-      'Set a positive step and temperature range. Buttons disable at the limits. The number bounces up or down on changes and updates directly with reduced motion.',
+      '升温时数字向上滚动，降温时向下滚动，落位后轻弹。设置正步长和温度范围，到达边界后对应按钮会禁用。减弱动态效果时直接显示新值。',
+      'Digits roll up or down and rebound as the temperature changes. Set a positive step and a range. Buttons disable at the limits. Reduced motion shows the new reading immediately.',
     ],
     props: [
       ['value', 'number', null, '当前温度。', 'Current temperature.'],
@@ -202,8 +202,8 @@ export const devices: Entry[] = [
       'Choose one of six light presets including amber, warm and neutral.',
     ],
     usage: [
-      '回调返回小写十六进制颜色值。选色后是否同时开灯和恢复亮度，由设备逻辑决定。',
-      'The callback returns a lowercase hex color. Device logic decides whether to turn on the light or restore brightness.',
+      '当前色调用外圈标记。回调返回小写十六进制颜色值。选色后是否同时开灯和恢复亮度，由设备逻辑决定。',
+      'An outline marks the selected color. The callback returns a lowercase hex color. Device logic decides whether to turn on the light or restore brightness.',
     ],
     props: [
       p.color,

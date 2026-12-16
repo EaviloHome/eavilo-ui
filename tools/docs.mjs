@@ -87,6 +87,24 @@ async function generate(index) {
     t('| 分类 | 组件 |', '| Category | Components |'),
     '| --- | --- |',
   )
+  function propTable(props) {
+    add(
+      t('| 名称 | 类型 | 默认值 | 说明 |', '| Prop | Type | Default | Description |'),
+      '| --- | --- | --- | --- |',
+    )
+    for (const [name, type, initial, z, e] of props)
+      add(
+        '| ' +
+          code(name) +
+          ' | ' +
+          code(type) +
+          ' | ' +
+          (initial === null ? t('必填', 'Required') : initial === '—' ? '—' : code(initial)) +
+          ' | ' +
+          t(z, e) +
+          ' |',
+      )
+  }
   for (const { group, items } of sections) {
     add(
       '| ' +
@@ -127,22 +145,7 @@ async function generate(index) {
           ),
           '',
         )
-      add(
-        t('| 名称 | 类型 | 默认值 | 说明 |', '| Prop | Type | Default | Description |'),
-        '| --- | --- | --- | --- |',
-      )
-      for (const [name, type, initial, z, e] of item.props)
-        add(
-          '| ' +
-            code(name) +
-            ' | ' +
-            code(type) +
-            ' | ' +
-            (initial === null ? t('必填', 'Required') : initial === '—' ? '—' : code(initial)) +
-            ' | ' +
-            t(z, e) +
-            ' |',
-        )
+      propTable(item.props)
       const demos = [null, ...variants(item)]
       for (const [n, demo] of demos.entries()) {
         const title = demo ? demo.title[index] : t('基础用法', 'Basic usage')
@@ -161,6 +164,11 @@ async function generate(index) {
           t('按需加载样式时使用 ', 'For selective styling, import ') + sheets,
           '',
         )
+        if (demo?.api) {
+          add('<a id="' + demo.api.name.toLowerCase() + '"></a>', '', demo.api.usage[index], '')
+          propTable(demo.api.props)
+          add('')
+        }
         if (demo?.asset)
           add(
             t(

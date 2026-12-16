@@ -52,7 +52,9 @@ try {
       const path = 'site/' + (alt ? 'variants/' + alt.file : 'examples/' + item.name) + '.tsx'
       const expected = (await readFile(path, 'utf8')).trim()
       assert.equal(await page.locator('#example-source pre code').textContent(), expected)
-      await expect(page.locator('.doc-api tbody tr')).toHaveCount(item.props.length)
+      await expect(page.locator('.doc-api tbody tr')).toHaveCount(
+        item.props.length + (alt?.api?.props.length ?? 0),
+      )
       assert.ok(await imagesReady())
       if (alt?.asset) {
         const link = page.locator('a[download]')
