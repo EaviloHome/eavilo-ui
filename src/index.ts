@@ -1,5 +1,6 @@
 export * from './components/Actions.js'
 export * from './components/Brand.js'
+export * from './components/ColorPicker.js'
 export * from './components/Devices.js'
 export * from './components/Feedback.js'
 export * from './components/Fields.js'

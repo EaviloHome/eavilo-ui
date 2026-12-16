@@ -360,6 +360,31 @@ export const form: Entry[] = [
     native: 'input',
   },
   {
+    name: 'ColorPicker',
+    title: ['彩光选择器', 'Color picker'],
+    summary: [
+      '拖动色相和饱和度滑块，或通过系统取色器和十六进制输入框指定颜色。',
+      'Adjust hue and saturation, open the system color picker or enter a hex color.',
+    ],
+    usage: [
+      '传入 #rrggbb。输入六位色值时可省略 #，按回车或移开焦点提交，Esc 或无效输入会恢复原值。滑块保留原色的 HSV 明度。灰色记住上次选择的色相，纯黑增加饱和度时从最大明度开始。',
+      'Pass #rrggbb. Type six hex digits with or without #. Enter or blur commits the color. Escape or invalid input restores the previous value. The sliders preserve HSV value and remember hue through gray. Increasing saturation from black starts at full value.',
+    ],
+    props: [
+      p.color,
+      [
+        'onChange',
+        '(color: string) => void',
+        null,
+        '返回小写的 #rrggbb。',
+        'Receive a lowercase #rrggbb string.',
+      ],
+      p.disabled,
+    ],
+    keywords: '灯光 色相 饱和度 RGB HSV hex color picker hue saturation',
+    styles: ['fields'],
+  },
+  {
     name: 'Swatches',
     title: ['材质色板', 'Swatches'],
     summary: [

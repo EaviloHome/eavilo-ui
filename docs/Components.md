@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 48 components and 20 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 49 components and 21 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.4`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.5`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -59,7 +59,7 @@ createRoot(document.getElementById('root')!).render(<App />)
 | Category | Components |
 | --- | --- |
 | Basics | [Button](#button) · [Icon button](#icon) · [Link button](#link-button) · [Logo](#logo) · [Language](#language) |
-| Forms | [Input](#input) · [Text area](#textarea) · [Select](#select) · [Choice](#choice) · [Checkbox](#checkbox) · [Toggle](#toggle) · [Setting switch](#switch) · [Slider](#slider) · [Number field](#num) · [Text field](#text-field) · [Color input](#color-input) · [Swatches](#swatches) |
+| Forms | [Input](#input) · [Text area](#textarea) · [Select](#select) · [Choice](#choice) · [Checkbox](#checkbox) · [Toggle](#toggle) · [Setting switch](#switch) · [Slider](#slider) · [Number field](#num) · [Text field](#text-field) · [Color input](#color-input) · [Color picker](#color-picker) · [Swatches](#swatches) |
 | Layout | [Inline](#inline) · [Stack](#stack) · [Surface](#surface) · [Property row](#row) · [Collapsible section](#fold) |
 | Navigation | [Segments](#segments) · [Popover](#pop) · [Menu button](#menu-button) · [Menu item](#menu-item) · [Object row](#tree-item) · [Focus panel](#focus-panel) |
 | Feedback | [Rolling number](#rolling-number) · [Dialog](#dialog) · [Dialog actions](#dialog-actions) · [Tooltip](#tips) · [Toast](#toast) · [Hint](#hint) · [Inline error](#inline-error) · [Spinner](#spinner) · [Brand loader](#loader) · [Waiting](#waiting) · [Load failure](#failed) |
@@ -1053,6 +1053,43 @@ export default function Example() {
       />
       <output className="numeric">{value.toUpperCase()}</output>
     </Inline>
+  )
+}
+```
+
+<a id="color-picker"></a>
+
+### Color picker `ColorPicker`
+
+Adjust hue and saturation, open the system color picker or enter a hex color.
+
+Pass #rrggbb. Type six hex digits with or without #. Enter or blur commits the color. Escape or invalid input restores the previous value. The sliders preserve HSV value and remember hue through gray. Increasing saturation from black starts at full value.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | Required | Current hexadecimal color. |
+| `onChange` | `(color: string) => void` | Required | Receive a lowercase #rrggbb string. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/color-picker)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/fields.css`
+
+```tsx
+import { useState } from 'react'
+import { ColorPicker, Stack, Switch, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [color, setColor] = useState('#ff8000')
+  const [disabled, setDisabled] = useState(false)
+  return (
+    <Stack>
+      <ColorPicker value={color} onChange={setColor} disabled={disabled} />
+      <Switch label={t('禁用', 'Disabled')} on={disabled} change={setDisabled} />
+    </Stack>
   )
 }
 ```
@@ -2572,9 +2609,9 @@ export default function Example() {
 
 ### Device row `DeviceRow`
 
-Show a device name, room, reading and an independent switch.
+Show a device name, room and reading with an optional switch.
 
-Click the main area for details. disabled only locks the switch so the device remains inspectable offline. Long names truncate.
+Select the device name for details. Pass onChange to show a separate switch. The disabled prop affects only that switch. Omit onChange for sensors and other read-only devices to open details from anywhere on the row. Long names truncate.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -2583,8 +2620,8 @@ Click the main area for details. disabled only locks the switch so the device re
 | `label` | `string` | Required | Name shown to the user. |
 | `location` | `string` | Required | Room containing the device. |
 | `value` | `string` | Required | Readable state or measurement. |
-| `checked` | `boolean` | Required | Current switch state. |
-| `onChange` | `(next: boolean) => void` | Required | Receive the next switch state. |
+| `checked` | `boolean` | Required | Highlight the icon and set the switch state. The highlight also works without a switch. |
+| `onChange` | `(next: boolean) => void` | — | Receive the next switch state. Omit to hide the switch. |
 | `onInspect` | `MouseEventHandler<HTMLButtonElement>` | Required | Open details. Store e.currentTarget to restore focus. |
 | `disabled` | `boolean` | `false` | Disable only the switch. |
 
@@ -2666,6 +2703,43 @@ export default function Example() {
       {open && (
         <Dialog title={label} onClose={() => set(false)}>
           <p>{t('设备离线，暂时无法操作。', 'The device is offline. Controls are unavailable.')}</p>
+        </Dialog>
+      )}
+    </>
+  )
+}
+```
+
+#### Details only
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/device-row/inspect)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/resident.css`
+
+```tsx
+import { useState } from 'react'
+import { Thermometer } from 'lucide-react'
+import { DeviceRow, Dialog, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [open, setOpen] = useState(false)
+  const label = t('温湿度传感器', 'Climate sensor')
+  const room = t('卧室', 'Bedroom')
+  return (
+    <>
+      <DeviceRow
+        deviceId="bedroom-climate"
+        icon={Thermometer}
+        label={label}
+        location={room}
+        value="23.5 °C · 48%"
+        checked
+        onInspect={() => setOpen(true)}
+      />
+      {open && (
+        <Dialog title={label} subtitle={room} onClose={() => setOpen(false)}>
+          <p>{t('温度 23.5 °C，相对湿度 48%。', 'Temperature 23.5 °C, relative humidity 48%.')}</p>
         </Dialog>
       )}
     </>

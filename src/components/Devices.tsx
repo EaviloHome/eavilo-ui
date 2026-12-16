@@ -174,7 +174,7 @@ export function DeviceRow({
   location: string
   value: string
   checked: boolean
-  onChange: (checked: boolean) => void
+  onChange?: (checked: boolean) => void
   onInspect: MouseEventHandler<HTMLButtonElement>
   disabled?: boolean
 }) {
@@ -190,7 +190,14 @@ export function DeviceRow({
         </span>
         <ChevronRight size={14} />
       </button>
-      <Toggle label={where + ' · ' + label} checked={checked} onChange={onChange} disabled={disabled} />
+      {onChange && (
+        <Toggle
+          label={where + ' · ' + label}
+          checked={checked}
+          onChange={onChange}
+          disabled={disabled}
+        />
+      )}
     </div>
   )
 }

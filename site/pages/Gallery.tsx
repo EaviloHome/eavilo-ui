@@ -17,6 +17,7 @@ const wide = new Set([
   'Switch',
   'Num',
   'TextField',
+  'ColorPicker',
   'Swatches',
   'Stack',
   'Fold',

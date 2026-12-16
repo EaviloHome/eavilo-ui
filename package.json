@@ -1,6 +1,6 @@
 {
   "name": "@eavilo/ui",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "type": "module",
   "description": "React components and interactive controls for smart homes and spatial editors",
   "license": "MIT",

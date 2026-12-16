@@ -159,3 +159,21 @@ test('Brand progress is bounded, resettable and separate from the looping image'
   assert.match(waiting, /<img [^>]*wordmark\.svg" alt="" aria-hidden="true"/)
   assert.doesNotMatch(waiting, /progressbar/)
 })
+
+test('ColorPicker preserves the supplied color and disables every control as a group', () => {
+  for (const [value, hue, saturation] of [
+    ['#ff0000', 0, 100],
+    ['#408040', 120, 50],
+    ['#0000BB', 240, 100],
+    ['#808080', 0, 0],
+    ['#000000', 0, 0],
+  ]) {
+    const markup = html('ColorPicker', { value, onChange: noop, disabled: true })
+    const inputs = markup.match(/<input [^>]*>/g)
+    assert.equal(inputs.length, 4)
+    assert.ok(inputs.every((input) => input.includes('disabled')))
+    assert.ok(inputs[0].includes('value="' + value.toLowerCase() + '"'))
+    assert.ok(inputs[2].includes('value="' + hue + '"'))
+    assert.ok(inputs[3].includes('value="' + saturation + '"'))
+  }
+})

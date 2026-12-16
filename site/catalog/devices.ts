@@ -65,12 +65,12 @@ export const devices: Entry[] = [
     name: 'DeviceRow',
     title: ['设备列表项', 'Device row'],
     summary: [
-      '展示设备名称、房间、读数和独立的开关。',
-      'Show a device name, room, reading and an independent switch.',
+      '展示设备名称、房间和读数，可选配独立开关。',
+      'Show a device name, room and reading with an optional switch.',
     ],
     usage: [
-      '点击设备主体触发详情回调。disabled 只禁用开关，离线时仍然可以查看。长名称自动截断。',
-      'Click the main area for details. disabled only locks the switch so the device remains inspectable offline. Long names truncate.',
+      '点击设备名称查看详情。传入 onChange 时右侧显示独立开关，disabled 只禁用开关。传感器等只需查看读数的设备可省略 onChange，点击整行即可查看详情。长名称自动截断。',
+      'Select the device name for details. Pass onChange to show a separate switch. The disabled prop affects only that switch. Omit onChange for sensors and other read-only devices to open details from anywhere on the row. Long names truncate.',
     ],
     props: [
       p.deviceId,
@@ -78,8 +78,20 @@ export const devices: Entry[] = [
       p.label,
       ['location', 'string', null, '所在房间。', 'Room containing the device.'],
       ['value', 'string', null, '状态或读数。', 'Readable state or measurement.'],
-      p.checked,
-      p.changeBool,
+      [
+        'checked',
+        'boolean',
+        null,
+        '控制图标高亮和开关状态。隐藏开关时仍生效。',
+        'Highlight the icon and set the switch state. The highlight also works without a switch.',
+      ],
+      [
+        'onChange',
+        '(next: boolean) => void',
+        '—',
+        '接收新的开关状态。省略时隐藏开关。',
+        'Receive the next switch state. Omit to hide the switch.',
+      ],
       [
         'onInspect',
         'MouseEventHandler<HTMLButtonElement>',
@@ -89,7 +101,8 @@ export const devices: Entry[] = [
       ],
       ['disabled', 'boolean', 'false', '仅禁用开关。', 'Disable only the switch.'],
     ],
-    keywords: '智能家居 住户 列表 详情 开关 设备 智能灯 list row',
+    keywords:
+      '智能家居 住户 列表 详情 开关 设备 智能灯 传感器 无开关 只读 list row inspect sensor read-only',
     styles: ['resident'],
   },
   {
