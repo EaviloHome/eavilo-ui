@@ -2,8 +2,8 @@
 
 The [MIT license](LICENSE.md) covers the Eavilo UI source code, documentation and example code. Separate terms apply to the following visual assets, including their copies in the website, offline catalog, screenshots and release packages.
 
-- `src/assets/logo.svg` and `src/assets/mark.svg`
-- `src/assets/loader.svg` and `public/favicon.svg`
+- `src/assets/logo.svg`, `src/assets/mark.svg` and `src/assets/wordmark.svg`
+- `src/assets/loader.svg`, `src/assets/loader-still.svg`, the progress paths in `src/components/truss.ts` and `public/favicon.svg`
 - `public/examples/grove.webp`
 
 You may display and redistribute these assets as part of Eavilo UI components, examples and their documentation, including when the components are used in a commercial application. This permission does not grant rights to the Eavilo name or trademarks. Use your own branding for your project. Do not present your project as an official Eavilo product or imply endorsement.

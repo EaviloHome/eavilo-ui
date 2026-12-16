@@ -224,15 +224,43 @@ export const form: Entry[] = [
     name: 'Slider',
     title: ['滑块', 'Slider'],
     summary: [
-      '点按或拖动填充条调节亮度，也可以使用带透明滑块的轨道。',
-      'Tap or drag a filled bar for brightness, or use a track with a clear glass thumb.',
+      '用透明滑块或填充条调节数值，可设置高度、纯色背景和静态或流动渐变。',
+      'Adjust a value with a glass thumb or a filled bar. Choose a height and a solid, gradient or animated background.',
     ],
     usage: [
-      '亮度使用 filled，图标和读数直接显示在进度条内。开合度沿用默认的 glass，按住时滑块放大、中央透明，松开后回弹。两种样式均可点按、拖动或用键盘微调。用 currentTarget.valueAsNumber 读取数值。',
-      'Use filled for an icon and reading inside the bar. The default glass thumb grows clear on press and springs back on release. Both accept taps, drags and arrow keys. Read currentTarget.valueAsNumber for the numeric value.',
+      '点按、拖动或用方向键调节，通过 currentTarget.valueAsNumber 读取数值。默认的 glass 按住时放大，松开后回弹。filled 在条内显示图标和读数，建议搭配深色底和浅色填充。需要反转配色时，在父元素上设置 --slider-text 和 --slider-fill-text，分别调整底色和填充区域上的文字与图标颜色。',
+      'Tap, drag or use the arrow keys. Read currentTarget.valueAsNumber for the numeric value. The glass thumb expands on press and springs back on release. For filled, pair a dark track with a light fill. To reverse the contrast, set --slider-text and --slider-fill-text on a parent for the icon and reading over each surface.',
     ],
     props: [
       ['variant', "'glass' | 'filled'", 'glass', '透明滑块或填充条。', 'Glass thumb or filled bar.'],
+      [
+        'height',
+        'number | string',
+        '8px / 52px',
+        '设置 glass 轨道或 filled 整条高度。数字按 px 处理，也可传 CSS 长度。glass 保留最小操作区域。',
+        'Height of the glass track or the entire filled bar, in pixels or a CSS length. Glass keeps a minimum hit area.',
+      ],
+      [
+        'background',
+        'string',
+        '—',
+        '整条轨道的 CSS 背景。设置后，glass 仅用滑块位置指示数值。',
+        'CSS background for the whole track. With a custom background, glass shows the value by thumb position alone.',
+      ],
+      [
+        'fillBackground',
+        'string',
+        '—',
+        'filled 已选区域的 CSS 背景，支持纯色或渐变。',
+        'CSS background for the selected portion of a filled bar, such as a color or gradient.',
+      ],
+      [
+        'animated',
+        'boolean',
+        'false',
+        '让渐变背景水平流动。禁用控件、减少动态效果或强制颜色模式下保持静止。',
+        'Pan the gradient horizontally. Motion stops when disabled or when reduced motion or forced colors are active.',
+      ],
       ['icon', 'LucideIcon', '—', '填充条内的图标。', 'Icon inside the filled bar.'],
       [
         'formatValue',
@@ -254,7 +282,7 @@ export const form: Entry[] = [
         'Read the current value from the event.',
       ],
     ],
-    keywords: '范围 进度条 拖动 亮度 百分比 range brightness',
+    keywords: '范围 进度条 拖动 亮度 百分比 动画 填充 range brightness',
     native: 'input',
   },
   {

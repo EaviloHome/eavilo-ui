@@ -4,17 +4,26 @@ import {
   useRef,
   useState,
   type ComponentPropsWithRef,
+  type CSSProperties,
 } from 'react'
 import type { LucideIcon } from 'lucide-react'
 
-export type SliderProps = Omit<ComponentPropsWithRef<'input'>, 'type'> & {
+export type SliderProps = Omit<ComponentPropsWithRef<'input'>, 'type' | 'height'> & {
   variant?: 'glass' | 'filled'
+  height?: number | string
+  background?: CSSProperties['background']
+  fillBackground?: CSSProperties['background']
+  animated?: boolean
   icon?: LucideIcon
   formatValue?: (value: number) => string
 }
 
 export function Slider({
   variant = 'glass',
+  height,
+  background,
+  fillBackground,
+  animated = false,
   icon: Glyph,
   formatValue,
   className,
@@ -99,10 +108,17 @@ export function Slider({
     }
   }, [filled, props.min, props.max, props.step, props.value, props.defaultValue, props.form])
   const text = filled ? (formatValue ? formatValue(reading) : reading + '%') : undefined
+  const surfaceStyle = {
+    '--slider-height': typeof height === 'number' ? height + 'px' : height,
+    '--slider-background': background,
+    '--slider-fill-background': fillBackground,
+  } as CSSProperties
   const control = (
     <input
       aria-valuetext={text}
       {...props}
+      style={filled ? props.style : { ...surfaceStyle, ...props.style }}
+      data-animated={(!filled && animated && !!background) || undefined}
       ref={input}
       type="range"
       className={['slider', className].filter(Boolean).join(' ')}
@@ -110,7 +126,7 @@ export function Slider({
   )
   if (!filled) return control
   return (
-    <span className="filled-slider mist">
+    <span className="filled-slider mist" style={surfaceStyle} data-animated={animated || undefined}>
       {control}
       <span className="level-reading" aria-hidden="true">
         {Glyph && <Glyph size={18} />}

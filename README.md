@@ -2,7 +2,7 @@
 
 [npm](https://www.npmjs.com/package/@eavilo/ui) · [Live catalog](https://ui.eavilo.com/?lang=en#/components) · [Quick start](https://ui.eavilo.com/?lang=en#/guide) · [API reference](docs/Components.md) · [Releases](https://github.com/EaviloHome/eavilo-ui/releases) · [简体中文](README.zh-CN.md)
 
-A dark React component library for smart homes, floor plans and spatial editors. Try **48 components and 67 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
+A dark React component library for smart homes, floor plans and spatial editors. Try **48 components and 68 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
 
 [![Interactive controls in the Eavilo UI catalog](docs/images/overview-en.png)](https://ui.eavilo.com/?lang=en#/components)
 
@@ -11,6 +11,8 @@ A dark React component library for smart homes, floor plans and spatial editors.
 Run `npm run dev` to use the local catalog. Try `placement="replace"` in the Select example or open Language in the header. The default `placement="below"` leaves the button visible. Native forms still accept `option` children and `onChange`. Register locale codes, labels and HTML language tags in `src/languages.ts` and supply translated copy in each application.
 
 - [Floor plan markers](https://ui.eavilo.com/?lang=en#/components/device-badge/plan) show selection with a dark icon on a flat white disc. Warm icons on other devices indicate power.
+- [Slider backgrounds](https://ui.eavilo.com/?lang=en#/components/slider/background) support solid colors, gradients and motion. Use `height` for the glass track or the entire filled bar.
+- [Loader](https://ui.eavilo.com/?lang=en#/components/loader) takes a percentage from 0 to 100 with `progress`. Omit it to loop. Both Loader and [Waiting](https://ui.eavilo.com/?lang=en#/components/waiting) accept `fullLogo` to show the stationary Eavilo wordmark.
 - [Lighting controls](https://ui.eavilo.com/?lang=en#/components/device-group) use `Slider variant="filled"`. Tap or drag to set brightness. The icon and reading adapt to the fill. Rings mark selected tones and material swatches.
 - [Rolling numbers](https://ui.eavilo.com/?lang=en#/components/rolling-number) show temperature and zoom changes. Digits roll and settle independently of their units.
 - [Segments](https://ui.eavilo.com/?lang=en#/components/segments) accepts `options`, `value` and `onValueChange`. Existing `Segment` children remain supported.

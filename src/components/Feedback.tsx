@@ -14,10 +14,10 @@ export function InlineError({
   return <Tag className={className ? 'error ' + className : 'error'} role="alert" {...rest} />
 }
 
-export function Waiting({ src }: { src?: string }) {
+export function Waiting({ src, fullLogo = false }: { src?: string; fullLogo?: boolean }) {
   return (
     <div className="waiting" role="status">
-      <Loader src={src} />
+      <Loader src={src} fullLogo={fullLogo} />
     </div>
   )
 }

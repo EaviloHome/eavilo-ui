@@ -130,3 +130,32 @@ test('Select preserves native form props and supports a controlled list with an 
   assert.match(html('Select', { ...props, options: [] }), /<button [^>]*disabled/)
   assert.match(html('Language', { compact: true }), /data-placement="replace".*aria-haspopup="listbox"/)
 })
+
+test('Brand progress is bounded, resettable and separate from the looping image', () => {
+  const at = (progress) => html('Loader', { progress, size: 60, alt: 'Import' })
+  const initial = at(0)
+  assert.equal(at(-12), initial)
+  assert.equal(at(NaN), initial)
+  assert.equal(at(101), at(100))
+  assert.match(initial, /<svg width="60" height="60".*role="progressbar".*aria-label="Import"/)
+  assert.match(initial, /aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"/)
+  assert.match(initial, /stroke-width="1.25"/)
+  assert.match(at(55.5), /aria-valuenow="55.5"/)
+  assert.doesNotMatch(at(100), /clipPath|stroke-width|<img/)
+  assert.match(html('Loader', { progress: 12, alt: '' }), /aria-hidden="true"/)
+  const pair = render(
+    element('div', null, ...[40, 70].map((progress) => element(ui.Loader, { progress }))),
+  )
+  const cuts = [...pair.matchAll(/<clipPath id="([^"]+)"/g)].map(([, id]) => id)
+  assert.equal(new Set(cuts).size, 8)
+  for (const id of cuts) assert.ok(pair.includes('clip-path="url(#' + id + ')"'))
+
+  const loop = html('Loader', {})
+  assert.match(loop, /<img [^>]*loader\.svg" width="42" height="42"/)
+  assert.doesNotMatch(loop, /wordmark|progressbar/)
+  const waiting = html('Waiting', { src: '/custom.svg', fullLogo: true })
+  assert.match(waiting, /role="status"/)
+  assert.match(waiting, /<img src="\/custom.svg"/)
+  assert.match(waiting, /<img [^>]*wordmark\.svg" alt="" aria-hidden="true"/)
+  assert.doesNotMatch(waiting, /progressbar/)
+})

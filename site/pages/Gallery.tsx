@@ -31,6 +31,7 @@ const wide = new Set([
   'MenuItem',
   'Hint',
   'Failed',
+  'Loader',
   'Waiting',
   'FocusPanel',
 ])

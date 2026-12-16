@@ -7,12 +7,12 @@
   display: block;
   inline-size: 100%;
   min-width: 0;
-  height: 52px;
+  height: var(--slider-height, 52px);
   isolation: isolate;
   overflow: clip;
   border-radius: var(--r4);
-  color: var(--text);
-  background: var(--glass-wash), rgb(226 231 249 / 0.136);
+  color: var(--slider-text, var(--text));
+  background: var(--slider-background, var(--glass-wash), var(--slider-base, rgb(226 231 249 / 0.136)));
   transition:
     background-color 160ms ease-out,
     box-shadow 210ms var(--ease);
@@ -78,8 +78,8 @@
   content: attr(data-reading);
 }
 .level-fill {
-  background: linear-gradient(108deg, #f7b76d, var(--amber) 75%);
-  color: #402b1a;
+  background: var(--slider-fill-background, linear-gradient(108deg, #f7b76d, var(--amber) 75%));
+  color: var(--slider-fill-text, #402b1a);
   clip-path: var(--fill-clip);
   transition: clip-path 190ms var(--ease);
 }
@@ -95,7 +95,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .filled-slider:has(.slider:enabled:hover) {
-    background-color: rgb(226 231 249 / 0.19);
+    --slider-base: rgb(226 231 249 / 0.19);
     box-shadow: var(--glass-raised);
   }
 }

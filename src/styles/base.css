@@ -209,6 +209,21 @@
   display: block;
   flex-shrink: 0;
 }
+.loader-logo {
+  display: inline-grid;
+  grid-template-columns: 116fr 13.54fr 310.15fr;
+  max-width: 100%;
+  align-items: center;
+  vertical-align: middle;
+}
+.loader-logo > * {
+  width: 100%;
+  height: auto;
+  min-width: 0;
+}
+.loader-logo > :last-child {
+  grid-column: 3;
+}
 /* Keep glyphs optically even when a control becomes active. The stroke
    applies only to interface icons, never to artwork or plan geometry. */
 :where(svg.lucide) {

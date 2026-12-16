@@ -1,5 +1,13 @@
-import type { Entry } from './schema.ts'
+import type { Entry, Prop } from './schema.ts'
 import { props as p } from './props.ts'
+const fullLogo: Prop = [
+  'fullLogo',
+  'boolean',
+  'false',
+  '在图形右侧显示静止的 Eavilo 字标。',
+  'Show the stationary Eavilo wordmark to the right of the symbol.',
+]
+
 export const feedback: Entry[] = [
   {
     name: 'RollingNumber',
@@ -170,40 +178,63 @@ export const feedback: Entry[] = [
     name: 'Loader',
     title: ['品牌加载动画', 'Brand loader'],
     summary: [
-      '以 Eavilo 标志展示载入过程，支持减少动态效果。',
-      'Use the Eavilo symbol during loading with support for reduced motion.',
+      '用实际进度控制 Eavilo 标志的填充过程。进度未知时可循环播放。',
+      'Build the Eavilo symbol as a task advances, or loop the animation when progress is unknown.',
     ],
     usage: [
-      '设置 size 保持布局稳定。如果页面已有文字说明，可传空 alt 避免重复播报。',
-      'Reserve space using size. Pass an empty alt when a visible message already describes the loading state.',
+      '将任务百分比传给 progress。0% 显示轮廓，100% 显示实心标志，可以回退或归零。省略 progress 时循环播放。开启减少动态效果后，受控图形仍按进度更新，循环动画显示静态标志。',
+      'Pass the task percentage to progress. The outline at 0% fills to a solid symbol at 100%. You can seek back or reset to zero. Omit progress to loop. With reduced motion, the symbol follows the supplied value and the built-in loop shows a still logo.',
     ],
     props: [
-      ['size', 'number', '42', '图像宽高，单位为 px。', 'Image width and height in pixels.'],
-      ['src', 'string', 'loader.svg', '可替换内置动画。', 'Override the packaged asset.'],
+      [
+        'progress',
+        'number',
+        '—',
+        '按 0–100 限制百分比，支持小数。',
+        'Task percentage, clamped to 0–100. Fractions are supported.',
+      ],
+      fullLogo,
+      [
+        'size',
+        'number',
+        '42',
+        '图形高度，单位为 px。完整 Logo 按比例加宽。',
+        'Symbol height in pixels. The full logo widens proportionally.',
+      ],
+      [
+        'src',
+        'string',
+        'loader.svg',
+        '仅在省略 progress 时可替换循环图形。',
+        'Custom image for looping mode only. Omit progress to use it.',
+      ],
       [
         'alt',
         'string',
         '自动 / Auto',
-        '默认根据语言显示加载说明。',
-        'Defaults to a localized loading label.',
+        '默认使用当前语言的加载说明。纯装饰图形可传空字符串。',
+        'Localized loading label. Pass an empty string for decorative artwork.',
       ],
     ],
-    keywords: '动画 品牌 加载 svg loading',
-    native: 'img',
+    keywords: '动画 品牌 加载 进度 百分比 字标 svg loading progress logo',
+    native: 'svg / img',
   },
   {
     name: 'Waiting',
     title: ['等待状态', 'Waiting'],
     summary: [
-      '在整页内容返回前居中显示品牌加载图形。',
-      'Center the loading symbol while a page is waiting for data.',
+      '进度未知时，在页面中央循环播放品牌动画，可选完整 Logo。',
+      'Center the looping symbol or full logo on the page while the wait time is unknown.',
     ],
     usage: [
-      '组件默认预留 70dvh。组件站缩小了预览容器，在局部区域优先使用 Spinner 或 Loader。',
-      'The component reserves 70dvh. The catalog reduces the preview height. For small areas use Spinner or Loader.',
+      '组件默认预留 70dvh，组件站缩小了预览容器。需要显示具体百分比时，使用带 progress 的 Loader。',
+      'The component reserves 70dvh. The catalog reduces the preview height. Use Loader with progress when you know the percentage.',
     ],
-    props: [['src', 'string', 'loader.svg', '自定义加载图形地址。', 'Alternative loading image.']],
-    keywords: '等待 加载 页面 loading pending page',
+    props: [
+      fullLogo,
+      ['src', 'string', 'loader.svg', '自定义加载图形地址。', 'Alternative loading image.'],
+    ],
+    keywords: '等待 加载 页面 字标 loading pending page logo',
     styles: ['feedback'],
   },
   {

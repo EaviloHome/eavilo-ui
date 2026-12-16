@@ -90,9 +90,12 @@ try {
     await cp(join(root, 'site', path), join(scratch, 'src', path), { recursive: true })
   await put(
     'src/main.tsx',
-    bootstrap
-      .replace('Button, Language', 'Button, Logo, Loader, Language')
-      .replace('<Language />', '<Language /><Logo width={100}/><Loader />'),
+    bootstrap.replace('Button, Language', 'Button, Logo, Loader, Waiting, Slider, Language').replace(
+      '<Language />',
+      `<Language /><Logo width={100}/><Loader />
+         <Loader progress={37.5} fullLogo /><Waiting fullLogo />
+         <Slider variant="filled" height={60} background="#234744" fillBackground="var(--aqua)" aria-label="Light" />`,
+    ),
   )
   await put(
     'index.html',
@@ -131,7 +134,14 @@ try {
   await page.getByRole('button', { name: '语言 · 简体中文', exact: true }).click()
   await page.getByRole('option', { name: 'English', exact: true }).click()
   await page.getByRole('button', { name: 'Save draft' }).waitFor()
-  assert.equal(await page.locator('img').count(), 2)
+  assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'), '37.5')
+  assert.equal(await page.locator('.loader-logo').count(), 2)
+  assert.equal(await page.locator('img').count(), 5)
+  assert.equal(await page.locator('.filled-slider').evaluate((el) => el.offsetHeight), 60)
+  assert.equal(
+    await page.locator('.level-fill').evaluate((el) => getComputedStyle(el).backgroundColor),
+    'rgb(134, 217, 211)',
+  )
   await page.evaluate(() => Promise.all(Array.from(document.images, (image) => image.decode())))
   assert.deepEqual(errors, [])
   console.log(

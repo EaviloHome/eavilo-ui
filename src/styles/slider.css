@@ -8,7 +8,7 @@
       --slider-direction: to right;
       --thumb-w: 28px;
       --thumb-h: 18px;
-      --track-h: 8px;
+      --track-h: var(--slider-height, 8px);
       /* The entire rail represents the value. Adding half a thumb here
          leaves a visible strip of progress at zero through the clear lens. */
       --progress: calc(100% * var(--slider-fraction, 0.5));
@@ -28,6 +28,7 @@
         box-shadow 210ms ease-out;
       appearance: none;
       background: transparent;
+      height: var(--slider-height, auto);
       min-height: 32px;
       border: 0;
       padding: 0;
@@ -60,13 +61,13 @@
     .slider::-webkit-slider-runnable-track {
       height: var(--track-h);
       border-radius: var(--pill);
-      background: var(--slider-track);
+      background: var(--slider-background, var(--slider-track));
       box-shadow: inset 0 1px 1px #0002;
     }
     .slider::-moz-range-track {
       height: var(--track-h);
       border-radius: var(--pill);
-      background: var(--slider-track);
+      background: var(--slider-background, var(--slider-track));
       box-shadow: inset 0 1px 1px #0002;
     }
     .slider::-webkit-slider-thumb {
@@ -105,5 +106,40 @@
         --thumb-body: #fff;
       }
     }
+  }
+}
+
+/* The native track sits inside the input's shadow tree. Animate a percentage
+   it can inherit, leaving the range thumb and the fill clip independent. */
+@property --slider-offset {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  input.slider[data-animated]:enabled,
+  .filled-slider[data-animated]:has(:enabled) {
+    animation: slider-flow 4s ease-in-out infinite alternate;
+  }
+  .filled-slider[data-animated]:has(:enabled),
+  .filled-slider[data-animated]:has(:enabled) .level-fill {
+    background-size: 200% 100%;
+    background-position: var(--slider-offset) 50%;
+  }
+  input.slider[data-animated]:enabled::-webkit-slider-runnable-track {
+    background-size: 200% 100%;
+    background-position: var(--slider-offset) 50%;
+  }
+  input.slider[data-animated]:enabled::-moz-range-track {
+    background-size: 200% 100%;
+    background-position: var(--slider-offset) 50%;
+  }
+}
+@keyframes slider-flow {
+  from {
+    --slider-offset: 0%;
+  }
+  to {
+    --slider-offset: 100%;
   }
 }

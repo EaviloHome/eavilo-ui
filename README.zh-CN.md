@@ -2,7 +2,7 @@
 
 [npm](https://www.npmjs.com/package/@eavilo/ui) · [组件总览](https://ui.eavilo.com/?lang=zh#/components) · [快速开始](https://ui.eavilo.com/?lang=zh#/guide) · [中文组件手册](docs/组件用法.md) · [下载版本](https://github.com/EaviloHome/eavilo-ui/releases) · [English](README.md)
 
-Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深色 React 组件库。当前源码包含 **48 个组件、67 个交互示例**，支持简体中文与英文。展示和复制的 TSX 代码与实际运行的示例共用一份源码。
+Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深色 React 组件库。当前源码包含 **48 个组件、68 个交互示例**，支持简体中文与英文。展示和复制的 TSX 代码与实际运行的示例共用一份源码。
 
 [![组件总览](docs/images/overview-zh.png)](https://ui.eavilo.com/?lang=zh#/components)
 
@@ -11,6 +11,8 @@ Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深�
 本地预览使用 `npm run dev`。在「选择器 → 原位展开」试用 `placement="replace"`，也可以点顶栏的当前语言测试 `Language`。普通下拉使用默认的 `placement="below"`。原生表单保留 `option` 子元素与 `onChange` 接口。语言名称、代码和 HTML 语言标记在 `src/languages.ts` 中维护，新增语言时还要补齐应用文案。
 
 - [平面图中的标记](https://ui.eavilo.com/?lang=zh#/components/device-badge/plan)以白底深色图标表示选中，其余标记用暖色图标提示通电。选中设备后可单独切换电源。
+- [滑块背景](https://ui.eavilo.com/?lang=zh#/components/slider/background)可切换纯色、渐变和流动渐变。用 `height` 设置玻璃滑块的轨道高度或填充条的整体高度。
+- [品牌加载动画](https://ui.eavilo.com/?lang=zh#/components/loader)通过 `progress` 接收 0–100 的百分比。省略时循环播放。它和[等待状态](https://ui.eavilo.com/?lang=zh#/components/waiting)都能通过 `fullLogo` 显示静止的 Eavilo 字标。
 - [灯光控制](https://ui.eavilo.com/?lang=zh#/components/device-group)使用 `Slider variant="filled"`，在亮度条上点按或拖动，图标和读数随背景颜色调整。灯光色调和材质色板通过外圈标出选择。
 - [滚动数字](https://ui.eavilo.com/?lang=zh#/components/rolling-number)用于温度和浮层缩放百分比。单位留在原处，变化的数字滚入后回弹。
 - [分段选择](https://ui.eavilo.com/?lang=zh#/components/segments)通过 `options`、`value` 和 `onValueChange` 管理一组选择。原有 `Segment` 子项仍可使用。

@@ -35,7 +35,10 @@ const alternatives: Record<string, Alternative[]> = {
       },
     },
   ],
-  Slider: [{ file: 'SliderGlass', title: ['透明滑块', 'Glass thumb'] }],
+  Slider: [
+    { file: 'SliderGlass', title: ['透明滑块', 'Glass thumb'] },
+    { file: 'SliderBackground', title: ['背景与高度', 'Background and height'] },
+  ],
   Logo: [{ file: 'LogoMark', title: ['图形标记', 'Symbol'] }],
   Input: [{ file: 'InputPassword', title: ['密码可见性', 'Reveal password'] }],
   Language: [{ file: 'LanguageCompact', title: ['图标入口', 'Compact trigger'] }],

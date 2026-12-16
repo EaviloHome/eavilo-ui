@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 48 components and 19 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 48 components and 20 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.3`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.4`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -781,15 +781,19 @@ export default function Example() {
 
 ### Slider
 
-Tap or drag a filled bar for brightness, or use a track with a clear glass thumb.
+Adjust a value with a glass thumb or a filled bar. Choose a height and a solid, gradient or animated background.
 
-Use filled for an icon and reading inside the bar. The default glass thumb grows clear on press and springs back on release. Both accept taps, drags and arrow keys. Read currentTarget.valueAsNumber for the numeric value.
+Tap, drag or use the arrow keys. Read currentTarget.valueAsNumber for the numeric value. The glass thumb expands on press and springs back on release. For filled, pair a dark track with a light fill. To reverse the contrast, set --slider-text and --slider-fill-text on a parent for the icon and reading over each surface.
 
 Accepts common `input` attributes and events.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `variant` | `'glass' \| 'filled'` | `glass` | Glass thumb or filled bar. |
+| `height` | `number \| string` | `8px / 52px` | Height of the glass track or the entire filled bar, in pixels or a CSS length. Glass keeps a minimum hit area. |
+| `background` | `string` | — | CSS background for the whole track. With a custom background, glass shows the value by thumb position alone. |
+| `fillBackground` | `string` | — | CSS background for the selected portion of a filled bar, such as a color or gradient. |
+| `animated` | `boolean` | `false` | Pan the gradient horizontally. Motion stops when disabled or when reduced motion or forced colors are active. |
 | `icon` | `LucideIcon` | — | Icon inside the filled bar. |
 | `formatValue` | `(value: number) => string` | — | Format the filled reading. Appends % by default. |
 | `value` | `string \| number` | — | Controlled value. |
@@ -854,6 +858,63 @@ export default function Example() {
         {value}%
       </output>
     </Inline>
+  )
+}
+```
+
+#### Background and height
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/slider/background)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState } from 'react'
+import { Sun } from 'lucide-react'
+import { Segments, Slider, Stack, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [mode, setMode] = useState('flow')
+  const [value, setValue] = useState(64)
+  const light =
+    mode === 'solid'
+      ? 'var(--aqua)'
+      : 'linear-gradient(105deg, var(--blue), var(--aqua), var(--lime3), var(--amber))'
+  const dark = mode === 'solid' ? '#234744' : 'linear-gradient(105deg, #263758, #255754, #574125)'
+  return (
+    <Stack>
+      <Segments
+        style={{ alignSelf: 'center' }}
+        aria-label={t('背景效果', 'Background effect')}
+        value={mode}
+        onValueChange={setMode}
+        options={[
+          { value: 'solid', label: t('纯色', 'Solid') },
+          { value: 'gradient', label: t('渐变', 'Gradient') },
+          { value: 'flow', label: t('流动', 'Flow') },
+        ]}
+      />
+      <Slider
+        aria-label={t('亮度（透明滑块）', 'Brightness (glass)')}
+        height="0.75rem"
+        background={light}
+        animated={mode === 'flow'}
+        value={value}
+        onChange={(e) => setValue(e.currentTarget.valueAsNumber)}
+      />
+      <Slider
+        aria-label={t('亮度（填充条）', 'Brightness (filled)')}
+        variant="filled"
+        icon={Sun}
+        height={60}
+        background={dark}
+        fillBackground={light}
+        animated={mode === 'flow'}
+        value={value}
+        onChange={(e) => setValue(e.currentTarget.valueAsNumber)}
+      />
+    </Stack>
   )
 }
 ```
@@ -2075,29 +2136,50 @@ export default function Example() {
 
 ### Brand loader `Loader`
 
-Use the Eavilo symbol during loading with support for reduced motion.
+Build the Eavilo symbol as a task advances, or loop the animation when progress is unknown.
 
-Reserve space using size. Pass an empty alt when a visible message already describes the loading state.
+Pass the task percentage to progress. The outline at 0% fills to a solid symbol at 100%. You can seek back or reset to zero. Omit progress to loop. With reduced motion, the symbol follows the supplied value and the built-in loop shows a still logo.
 
-Accepts common `img` attributes and events.
+Accepts common `svg / img` attributes and events.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `size` | `number` | `42` | Image width and height in pixels. |
-| `src` | `string` | `loader.svg` | Override the packaged asset. |
-| `alt` | `string` | `自动 / Auto` | Defaults to a localized loading label. |
+| `progress` | `number` | — | Task percentage, clamped to 0–100. Fractions are supported. |
+| `fullLogo` | `boolean` | `false` | Show the stationary Eavilo wordmark to the right of the symbol. |
+| `size` | `number` | `42` | Symbol height in pixels. The full logo widens proportionally. |
+| `src` | `string` | `loader.svg` | Custom image for looping mode only. Omit progress to use it. |
+| `alt` | `string` | `自动 / Auto` | Localized loading label. Pass an empty string for decorative artwork. |
 
 #### Basic usage
 
 [Live example](https://ui.eavilo.com/?lang=en#/components/loader)
 
-For selective styling, import `@eavilo/ui/styles/base.css`
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/fields.css` · `@eavilo/ui/styles/devices.css`
 
 ```tsx
-import { Loader } from '@eavilo/ui'
+import { useState } from 'react'
+import { Loader, RangeField, Slider, Stack, Switch, useLocale } from '@eavilo/ui'
 
 export default function Example() {
-  return <Loader size={48} />
+  const { t } = useLocale()
+  const [progress, setProgress] = useState(58)
+  const [fullLogo, setFullLogo] = useState(true)
+  const label = t('加载进度', 'Loading progress')
+  return (
+    <Stack>
+      <div style={{ display: 'grid', placeItems: 'center', height: 56 }}>
+        <Loader size={56} progress={progress} fullLogo={fullLogo} alt={label} />
+      </div>
+      <RangeField label={label} value={progress + '%'}>
+        <Slider
+          aria-label={label}
+          value={progress}
+          onChange={(e) => setProgress(e.currentTarget.valueAsNumber)}
+        />
+      </RangeField>
+      <Switch label={t('完整 Logo', 'Full logo')} on={fullLogo} change={setFullLogo} />
+    </Stack>
+  )
 }
 ```
 
@@ -2105,25 +2187,34 @@ export default function Example() {
 
 ### Waiting
 
-Center the loading symbol while a page is waiting for data.
+Center the looping symbol or full logo on the page while the wait time is unknown.
 
-The component reserves 70dvh. The catalog reduces the preview height. For small areas use Spinner or Loader.
+The component reserves 70dvh. The catalog reduces the preview height. Use Loader with progress when you know the percentage.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `fullLogo` | `boolean` | `false` | Show the stationary Eavilo wordmark to the right of the symbol. |
 | `src` | `string` | `loader.svg` | Alternative loading image. |
 
 #### Basic usage
 
 [Live example](https://ui.eavilo.com/?lang=en#/components/waiting)
 
-For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/feedback.css`
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/fields.css` · `@eavilo/ui/styles/feedback.css`
 
 ```tsx
-import { Waiting } from '@eavilo/ui'
+import { useState } from 'react'
+import { Stack, Switch, Waiting, useLocale } from '@eavilo/ui'
 
 export default function Example() {
-  return <Waiting />
+  const { t } = useLocale()
+  const [fullLogo, setFullLogo] = useState(false)
+  return (
+    <Stack>
+      <Waiting fullLogo={fullLogo} />
+      <Switch label={t('完整 Logo', 'Full logo')} on={fullLogo} change={setFullLogo} />
+    </Stack>
+  )
 }
 ```
 
