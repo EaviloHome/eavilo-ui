@@ -34,7 +34,7 @@ const fits = async (page: Page) => {
   const overflow = await page.evaluate(() =>
     Array.from(
       document.querySelectorAll<HTMLElement>(
-        'html,.doc-card,.doc-preview,.doc-demo,.doc-header,.doc-table-frame,.doc-colors,.doc-cases,.doc-filters',
+        'html,.doc-card,.doc-preview,.doc-demo,.doc-header,.doc-table-frame,.doc-colors,.doc-cases,.doc-filters,.doc-install pre',
       ),
     )
       .filter((el) => el.scrollWidth > el.clientWidth + 2)
@@ -43,18 +43,20 @@ const fits = async (page: Page) => {
   expect(overflow).toEqual([])
 }
 
-test('Quick start shows npm installation, exact version and source links in both languages', async ({
+test('Quick start shows the matching release archive, npm commands and source in both languages', async ({
   page,
 }) => {
   for (const lang of ['zh', 'en']) {
     await page.goto('/?lang=' + lang + '#/guide')
     await expect(page.locator('.doc-version')).toHaveAttribute('href', releaseUrl(version))
-    await expect(page.locator('.doc-guide pre code').first()).toHaveText(installPackage)
+    const command = `npm install --save-exact ${repositoryUrl}/releases/download/v${version}/eavilo-ui-${version}.tgz`
+    await expect(page.locator('.doc-guide pre code').first()).toHaveText(command)
     const targets = await page
       .locator('.doc-guide a')
       .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
     for (const link of [repositoryUrl, releaseUrl(version), npmUrl]) expect(targets).toContain(link)
     await page.locator('.doc-disclosure summary').click()
+    await expect(page.locator('.doc-disclosure pre code').first()).toHaveText(installPackage)
     await expect(page.locator('.doc-disclosure')).toContainText(installVersion(version))
     await expect(page.locator('.doc-disclosure')).toContainText('git clone ' + repositoryUrl)
     await fits(page)

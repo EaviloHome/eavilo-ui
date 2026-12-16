@@ -259,6 +259,10 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.doc-install pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .doc-disclosure {
   margin-top: 16px;
 }

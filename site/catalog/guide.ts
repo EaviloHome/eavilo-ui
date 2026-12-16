@@ -1,5 +1,7 @@
 export const repositoryUrl = 'https://github.com/EaviloHome/eavilo-ui'
 export const releaseUrl = (version: string) => repositoryUrl + '/releases/tag/v' + version
+export const installRelease = (version: string) =>
+  `npm install --save-exact ${repositoryUrl}/releases/download/v${version}/eavilo-ui-${version}.tgz`
 export const npmUrl = 'https://www.npmjs.com/package/@eavilo/ui'
 export const installPackage = 'npm install @eavilo/ui'
 export const installVersion = (version: string) => 'npm install --save-exact @eavilo/ui@' + version

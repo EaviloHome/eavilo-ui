@@ -8,6 +8,7 @@ import {
   buildPackage,
   importStyle,
   installPackage,
+  installRelease,
   localeApi,
   repositoryUrl,
   releaseUrl,
@@ -24,15 +25,19 @@ export function Guide() {
           'Use Eavilo UI components, shared interactions and the dark theme in a React project.',
         )}
       </p>
-      <section>
+      <section className="doc-install">
         <h2>{t('安装组件库', 'Install the library')}</h2>
         <p>
           {t(
-            '在使用 React 19 和 React DOM 19 的项目中运行以下命令。npm 会同时安装组件库所需的图标和字体。',
-            'Run this in your React 19 and React DOM 19 project. npm also installs the icons and fonts used by the components.',
+            `在 React 19 和 React DOM 19 项目中运行以下命令，从 GitHub Release 安装本站使用的 v${version}。npm 会同时安装图标和字体。`,
+            `Run this in your React 19 and React DOM 19 project to install v${version} from GitHub Releases. npm also installs the icons and fonts.`,
           )}
         </p>
-        <CodeBlock text={installPackage} language="Shell" />
+        <CodeBlock
+          text={installRelease(version)}
+          language="Shell"
+          label={`GitHub Release · v${version}`}
+        />
         <p>
           <a href={npmUrl} target="_blank" rel="noopener noreferrer">
             {t('npm 包', 'npm package')}
@@ -47,11 +52,20 @@ export function Guide() {
           </a>
         </p>
         <details className="doc-disclosure">
-          <summary>{t('安装指定版本或运行源码', 'Pin a version or run the source')}</summary>
+          <summary>
+            {t('从 npm 仓库安装或运行源码', 'Install from the npm registry or run the source')}
+          </summary>
           <p>
             {t(
-              '如果希望使用与当前组件站一致的版本，可执行以下命令。',
-              'To use the exact version shown in this catalog, run this command instead.',
+              '以下命令安装 npm 中标记为 latest 的版本，可能与本站版本不同。',
+              'This installs the version tagged latest on npm, which may differ from this catalog.',
+            )}
+          </p>
+          <CodeBlock text={installPackage} language="Shell" />
+          <p>
+            {t(
+              `如需锁定版本，请先确认 npm 已列出 v${version}，再运行以下命令。`,
+              `To pin this release, first check that npm lists v${version}, then run this command.`,
             )}
           </p>
           <CodeBlock text={installVersion(version)} language="Shell" />
