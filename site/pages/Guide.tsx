@@ -2,8 +2,8 @@ import { useLocale } from '@eavilo/ui'
 import { ArrowRight } from 'lucide-react'
 import { version } from '../../package.json'
 import {
-  archiveName,
-  archiveUrl,
+  npmUrl,
+  installVersion,
   bootstrap,
   buildPackage,
   importStyle,
@@ -28,12 +28,16 @@ export function Guide() {
         <h2>{t('安装组件库', 'Install the library')}</h2>
         <p>
           {t(
-            '在使用 React 19 和 React DOM 19 的项目目录中运行以下命令。npm 会从 GitHub Releases 安装指定版本的组件库，并安装配套的 Lucide 图标。',
-            'Run this in a project with React 19 and React DOM 19. npm installs the versioned component package from GitHub Releases along with its Lucide icons.',
+            '在使用 React 19 和 React DOM 19 的项目中运行以下命令。npm 会同时安装组件库所需的图标和字体。',
+            'Run this in your React 19 and React DOM 19 project. npm also installs the icons and fonts used by the components.',
           )}
         </p>
-        <CodeBlock text={installPackage(version)} language="Shell" />
+        <CodeBlock text={installPackage} language="Shell" />
         <p>
+          <a href={npmUrl} target="_blank" rel="noopener noreferrer">
+            {t('npm 包', 'npm package')}
+          </a>
+          {' · '}
           <a href={repositoryUrl} target="_blank" rel="noopener noreferrer">
             {t('GitHub 源码', 'GitHub source')}
           </a>
@@ -41,21 +45,16 @@ export function Guide() {
           <a href={releaseUrl(version)} target="_blank" rel="noopener noreferrer">
             {t('版本说明', 'Release notes')}
           </a>
-          {' · '}
-          <a href={archiveUrl(version)}>{t('下载安装包', 'Download package')}</a>
         </p>
         <details className="doc-disclosure">
-          <summary>{t('从本地文件安装或运行源码', 'Install a local archive or run the source')}</summary>
+          <summary>{t('安装指定版本或运行源码', 'Pin a version or run the source')}</summary>
           <p>
             {t(
-              '已下载 .tgz 文件时，把它放在目标项目根目录，再执行以下命令。',
-              'To install a downloaded .tgz file, place it in your project root and run this command.',
+              '如果希望使用与当前组件站一致的版本，可执行以下命令。',
+              'To use the exact version shown in this catalog, run this command instead.',
             )}
           </p>
-          <CodeBlock
-            text={'npm install lucide-react@^1.92.0 ./' + archiveName(version)}
-            language="Shell"
-          />
+          <CodeBlock text={installVersion(version)} language="Shell" />
           <p>
             {t(
               '如需修改组件或运行示例站，请使用 Node.js 24 或更新版本。',

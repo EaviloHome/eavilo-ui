@@ -6,11 +6,17 @@ import ts from 'typescript'
 import * as ui from '../dist/index.js'
 import { components, sections, findItems, exampleStyles } from '../site/catalog/index.ts'
 import { variants, examplePath } from '../site/catalog/variants.ts'
-import { archiveUrl, installPackage, localeApi, repositoryUrl } from '../site/catalog/guide.ts'
+import {
+  npmUrl,
+  installPackage,
+  installVersion,
+  localeApi,
+  repositoryUrl,
+} from '../site/catalog/guide.ts'
 const sorted = (items) => [...items].sort()
 const read = (path) => readFileSync(path, 'utf8')
 
-test('Public guides point to the exact release and bundle includes the license and asset terms', () => {
+test('Public guides use npm and the package includes its runtime dependencies and license terms', () => {
   const pkg = JSON.parse(read('package.json'))
   const dist = JSON.parse(read('dist/package.json'))
   assert.equal(dist.version, pkg.version)
@@ -18,12 +24,31 @@ test('Public guides point to the exact release and bundle includes the license a
   assert.equal(dist.homepage, 'https://ui.eavilo.com/')
   assert.equal(dist.repository.url, 'git+' + repositoryUrl + '.git')
   assert.equal(dist.license, 'MIT')
+  assert.equal(pkg.private, true)
+  assert.equal(dist.private, undefined)
+  assert.equal(dist.publishConfig.access, 'public')
+  assert.deepEqual(dist.dependencies, pkg.dependencies)
+  assert.ok(dist.dependencies['lucide-react'])
+  assert.deepEqual(Object.keys(dist.peerDependencies).sort(), ['react', 'react-dom'])
+  assert.equal(installPackage, 'npm install ' + dist.name)
+  assert.equal(npmUrl, 'https://www.npmjs.com/package/' + dist.name)
+  assert.equal(
+    installVersion(dist.version),
+    'npm install --save-exact ' + dist.name + '@' + dist.version,
+  )
   for (const file of ['LICENSE.md', 'BRANDING.md']) assert.equal(read('dist/' + file), read(file))
   for (const doc of ['README.md', 'README.zh-CN.md', 'docs/组件用法.md', 'docs/Components.md']) {
     const content = read(doc)
-    assert.ok(content.includes(installPackage(pkg.version)), 'Check install URL in ' + doc)
-    assert.ok(content.includes(archiveUrl(pkg.version)))
+    assert.ok(content.includes('\n' + installPackage + '\n'), 'Check install command in ' + doc)
+    assert.ok(content.includes(npmUrl))
+    assert.doesNotMatch(content, /npm install .*releases\/download/)
+    if (doc.startsWith('README')) {
+      const published = read('dist/' + doc)
+      assert.doesNotMatch(published, /\]\((?!https:\/\/|http:\/\/127\.0\.0\.1:4315\/)/)
+      assert.ok(published.includes(repositoryUrl + '/blob/v' + dist.version + '/'))
+    }
     if (doc.startsWith('docs/')) {
+      assert.ok(content.includes(installVersion(dist.version)))
       assert.doesNotMatch(content, /localhost|127\.0\.0\.1/)
       assert.ok(content.includes(pkg.homepage + '?lang='))
     }

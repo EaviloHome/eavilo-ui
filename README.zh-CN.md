@@ -1,6 +1,6 @@
 # Eavilo UI
 
-[组件总览](https://ui.eavilo.com/?lang=zh#/components) · [快速开始](https://ui.eavilo.com/?lang=zh#/guide) · [中文组件手册](docs/组件用法.md) · [下载版本](https://github.com/EaviloHome/eavilo-ui/releases) · [English](README.md)
+[npm](https://www.npmjs.com/package/@eavilo/ui) · [组件总览](https://ui.eavilo.com/?lang=zh#/components) · [快速开始](https://ui.eavilo.com/?lang=zh#/guide) · [中文组件手册](docs/组件用法.md) · [下载版本](https://github.com/EaviloHome/eavilo-ui/releases) · [English](README.md)
 
 Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深色 React 组件库。在线目录提供 **48 个组件、62 个交互示例**，支持简体中文与英文。展示和复制的 TSX 代码与实际运行的示例共用一份源码。
 
@@ -19,13 +19,13 @@ Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深�
 
 ## 在项目中使用
 
-在支持 CSS 和 ES 模块的 React 19、React DOM 19 项目中运行以下命令。npm 从 GitHub Releases 下载固定版本的组件包，安装后使用 `@eavilo/ui` 引用。无需登录 GitHub 或 npm。
+在支持 CSS 和 ES 模块的 React 19、React DOM 19 项目中运行以下命令，即可从 npm 公开仓库安装组件库。
 
 ```sh
-npm install lucide-react@^1.92.0 https://github.com/EaviloHome/eavilo-ui/releases/download/v0.1.0/eavilo-ui-0.1.0.tgz
+npm install @eavilo/ui
 ```
 
-安装包包含 ESM、TypeScript 声明、样式、品牌资源和两份 Markdown 手册。可以直接尝试下面的灯光开关。
+安装包包含 ES 模块、TypeScript 声明、样式、品牌资源和两份 Markdown 手册。npm 会自动安装 Lucide 图标和 Inter 字体。安装完成后可以直接尝试下面的灯光开关。
 
 ```tsx
 import { useState } from 'react'
@@ -71,6 +71,7 @@ npm run dev
 | `npm run docs` | 从组件目录和可运行示例生成中英文 Markdown 手册 |
 | `npm run e2e` | 检查键盘、触屏、无障碍和中英文布局 |
 | `npm run verify:package` | 在空项目中安装组件包，编译示例并验证页面 |
+| `npm run verify:registry` | 从 npm 安装已发布的版本，编译全部示例并验证浏览器渲染 |
 | `npm run verify:portable` | 在断网环境验证单文件组件站 |
 
 组件维护、测试环境和部署方式见[贡献指南](CONTRIBUTING.md)。

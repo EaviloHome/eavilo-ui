@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 import { components, sections } from '../site/catalog'
-import { installPackage, releaseUrl, repositoryUrl, archiveUrl } from '../site/catalog/guide'
+import { installPackage, installVersion, releaseUrl, repositoryUrl, npmUrl } from '../site/catalog/guide'
 import { examplePath, variants } from '../site/catalog/variants'
 
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
@@ -43,19 +43,19 @@ const fits = async (page: Page) => {
   expect(overflow).toEqual([])
 }
 
-test('Quick start exposes a public versioned install command and GitHub links in both languages', async ({
+test('Quick start shows npm installation, exact version and source links in both languages', async ({
   page,
 }) => {
   for (const lang of ['zh', 'en']) {
     await page.goto('/?lang=' + lang + '#/guide')
     await expect(page.locator('.doc-version')).toHaveAttribute('href', releaseUrl(version))
-    await expect(page.locator('.doc-guide pre code').first()).toHaveText(installPackage(version))
+    await expect(page.locator('.doc-guide pre code').first()).toHaveText(installPackage)
     const targets = await page
       .locator('.doc-guide a')
       .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
-    for (const link of [repositoryUrl, releaseUrl(version), archiveUrl(version)])
-      expect(targets).toContain(link)
+    for (const link of [repositoryUrl, releaseUrl(version), npmUrl]) expect(targets).toContain(link)
     await page.locator('.doc-disclosure summary').click()
+    await expect(page.locator('.doc-disclosure')).toContainText(installVersion(version))
     await expect(page.locator('.doc-disclosure')).toContainText('git clone ' + repositoryUrl)
     await fits(page)
   }

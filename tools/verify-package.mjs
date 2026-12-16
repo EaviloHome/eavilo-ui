@@ -10,6 +10,7 @@ import { bootstrap } from '../site/catalog/guide.ts'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
 const scratch = await mkdtemp(join(tmpdir(), 'eavilo-ui-consumer-'))
+const fromRegistry = process.argv.includes('--registry')
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const options = {
   cwd: scratch,
@@ -21,12 +22,13 @@ const put = (file, content) => writeFile(join(scratch, file), content)
 const run = (cmd, args) => execFileSync(cmd, args, options)
 let server, browser
 try {
-  const archive = run(npm, ['pack', join(root, 'dist'), '--silent', '--ignore-scripts']).trim()
-  assert.equal(archive, 'eavilo-ui-' + pkg.version + '.tgz')
+  const archive = fromRegistry
+    ? null
+    : run(npm, ['pack', join(root, 'dist'), '--silent', '--ignore-scripts']).trim()
+  if (!fromRegistry) assert.equal(archive, 'eavilo-ui-' + pkg.version + '.tgz')
   const deps = [
     'react',
     'react-dom',
-    'lucide-react',
     'typescript',
     '@types/react',
     '@types/react-dom',
@@ -40,16 +42,27 @@ try {
       name: 'ui-consumer-test',
       private: true,
       type: 'module',
-      dependencies: { ...versions, '@eavilo/ui': 'file:./' + archive },
+      dependencies: versions,
     }),
   )
   run(npm, [
     'install',
+    fromRegistry ? pkg.name + '@' + pkg.version : './' + archive,
+    ...(fromRegistry ? ['--registry=https://registry.npmjs.org/'] : []),
     '--ignore-scripts',
     '--no-audit',
     '--no-fund',
     ...(process.argv.includes('--offline') ? ['--offline'] : []),
   ])
+  const lock = JSON.parse(await readFile(join(scratch, 'package-lock.json'), 'utf8'))
+  const installed = lock.packages['node_modules/' + pkg.name]
+  assert.equal(installed.version, pkg.version)
+  if (fromRegistry) {
+    const url = new URL(installed.resolved)
+    assert.equal(url.origin, 'https://registry.npmjs.org')
+    assert.equal(url.pathname, '/' + pkg.name + '/-/eavilo-ui-' + pkg.version + '.tgz')
+    console.log('Verified public npm download', installed.resolved, installed.integrity)
+  }
   await put(
     'tsconfig.json',
     JSON.stringify({

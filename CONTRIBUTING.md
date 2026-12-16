@@ -27,10 +27,18 @@ Run `npm run format` to format source files. Explain the user-visible change and
 
 The Pages workflow checks the source on pushes to `main` and deploys the contents of `site-dist/`. The custom domain is managed in the repository's GitHub Pages settings. The source tree has no deploy credentials.
 
-Maintainers update the package version and both README install links together, rebuild the reference guides and verify a clean installation. Attach the tarball produced by `npm pack ./dist` and `portable/Eavilo-UI.html` to the corresponding GitHub Release. Keep earlier versions installable.
+The workspace stays private. Publish only the built `@eavilo/ui` package from a clean checkout of the release commit. Use the same version on npm and the corresponding GitHub tag.
+
+1. Bump the version in `package.json` and `package-lock.json`. Run `npm run docs` to refresh the pinned example in both references.
+2. Run `npm ci`, `npm run build`, `npm test`, `npm run e2e`, `npm run verify:package` and `npm run verify:portable`.
+3. Run `npm pack ./dist` and inspect the resulting files with `npm publish ./eavilo-ui-<version>.tgz --access public --dry-run`. Replace `<version>` with the version from the manifest.
+4. Publish that tarball with `npm publish ./eavilo-ui-<version>.tgz --access public`. Run `npm run verify:registry` with no credentials to check the public install.
+5. Attach the same tarball and `portable/Eavilo-UI.html` to the matching GitHub Release. Keep earlier versions installable.
 
 ## 简体中文
 
 使用 Node.js 24 或更新版本。依次执行 `npm ci` 和 `npm run dev` 启动组件站。新增组件时，在 `src/components` 编写实现，从 `src/index.ts` 导出，在 `site/catalog` 登记中英文用法、参数与所需样式。基础示例放在 `site/examples`，其他状态放在 `site/variants`。执行 `npm run docs`、`npm test` 和 `npm run build` 同步手册并检查结果。
 
 界面改动请说明使用场景，附上改动前后的截图，检查中英文、键盘、触屏、窄屏与减少动态效果设置。演示数据不包含个人信息或真实设备凭证。
+
+发布时先更新组件库版本与锁文件，再执行 `npm run docs` 同步手册中的固定版本命令。构建和验证通过后，仅发布 `npm pack ./dist` 生成的压缩包。npm 与 GitHub Release 使用相同版本、相同压缩包。发布后执行 `npm run verify:registry`，验证外部项目可以直接从 npm 安装。

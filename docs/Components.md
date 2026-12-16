@@ -10,11 +10,13 @@ Browse 48 components and 14 additional examples. Open a name for props or choose
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
-Install the release package in a React 19 project.
+Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your React 19 and React DOM 19 project. Icons and fonts are included as dependencies.
 
 ```sh
-npm install lucide-react@^1.92.0 https://github.com/EaviloHome/eavilo-ui/releases/download/v0.1.0/eavilo-ui-0.1.0.tgz
+npm install @eavilo/ui
 ```
+
+To pin the version covered by this reference, run `npm install --save-exact @eavilo/ui@0.1.1`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'

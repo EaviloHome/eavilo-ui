@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { sections, components, exampleStyles } from '../site/catalog/index.ts'
 import { groups } from '../site/catalog/schema.ts'
 import { examplePath, variants } from '../site/catalog/variants.ts'
-import { bootstrap, installPackage, localeApi } from '../site/catalog/guide.ts'
+import { bootstrap, installPackage, installVersion, npmUrl, localeApi } from '../site/catalog/guide.ts'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 const { homepage: base, version } = JSON.parse(await readFile('package.json', 'utf8'))
@@ -54,9 +54,18 @@ async function generate(index) {
       'Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.',
     ),
     '',
-    t('在 React 19 项目中安装已发布的组件包。', 'Install the release package in a React 19 project.'),
+    t(
+      '在 React 19 和 React DOM 19 项目中从 [npm](' + npmUrl + ') 安装组件库。图标和字体随包安装。',
+      'Install the library from [npm](' +
+        npmUrl +
+        ') in your React 19 and React DOM 19 project. Icons and fonts are included as dependencies.',
+    ),
     '',
-    '```sh\n' + installPackage(version) + '\n```',
+    '```sh\n' + installPackage + '\n```',
+    '',
+    t('如需锁定本手册对应的版本，运行 ', 'To pin the version covered by this reference, run ') +
+      code(installVersion(version)) +
+      t('。', '.'),
     '',
     block(bootstrap),
     '',

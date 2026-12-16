@@ -1,6 +1,6 @@
 # Eavilo UI
 
-[Live catalog](https://ui.eavilo.com/?lang=en#/components) · [Quick start](https://ui.eavilo.com/?lang=en#/guide) · [API reference](docs/Components.md) · [Releases](https://github.com/EaviloHome/eavilo-ui/releases) · [简体中文](README.zh-CN.md)
+[npm](https://www.npmjs.com/package/@eavilo/ui) · [Live catalog](https://ui.eavilo.com/?lang=en#/components) · [Quick start](https://ui.eavilo.com/?lang=en#/guide) · [API reference](docs/Components.md) · [Releases](https://github.com/EaviloHome/eavilo-ui/releases) · [简体中文](README.zh-CN.md)
 
 A dark React component library for smart homes, floor plans and spatial editors. Try **48 components and 62 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
 
@@ -17,13 +17,13 @@ The examples use local state. Your app supplies device communication, data stora
 
 ## Install
 
-In an existing React 19 and React DOM 19 project with a bundler that supports CSS and ES modules, install the versioned package from GitHub Releases.
+Install the public package from npm in a React 19 and React DOM 19 project with support for CSS and ES modules.
 
 ```sh
-npm install lucide-react@^1.92.0 https://github.com/EaviloHome/eavilo-ui/releases/download/v0.1.0/eavilo-ui-0.1.0.tgz
+npm install @eavilo/ui
 ```
 
-The archive includes ESM, TypeScript declarations, CSS, brand assets and both reference guides. Import the library as `@eavilo/ui`. The release URL is the package source. No npm registry account or GitHub sign-in is required for installation.
+The package includes ES modules, TypeScript declarations, CSS, brand assets and both reference guides. npm installs the Lucide icons and Inter font automatically. You can use the components without an Eavilo account.
 
 ## A working light switch
 
@@ -71,6 +71,7 @@ Open [the local catalog](http://127.0.0.1:4315/?lang=en#/components). The projec
 | `npm run docs` | Both Markdown references, generated from the catalog and live examples |
 | `npm run e2e` | Browser tests, including keyboard, touch, accessibility and both languages |
 | `npm run verify:package` | A separate consuming app with strict TSX type checks and a browser smoke test |
+| `npm run verify:registry` | A clean install of the published npm version, checked against the current examples |
 | `npm run verify:portable` | Offline tests of the single-file catalog |
 
 See [Contributing](CONTRIBUTING.md) for the component structure, browser setup and publishing process.

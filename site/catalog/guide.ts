@@ -1,10 +1,8 @@
 export const repositoryUrl = 'https://github.com/EaviloHome/eavilo-ui'
 export const releaseUrl = (version: string) => repositoryUrl + '/releases/tag/v' + version
-export const archiveName = (version: string) => 'eavilo-ui-' + version + '.tgz'
-export const archiveUrl = (version: string) =>
-  repositoryUrl + '/releases/download/v' + version + '/' + archiveName(version)
-export const installPackage = (version: string) =>
-  'npm install lucide-react@^1.92.0 ' + archiveUrl(version)
+export const npmUrl = 'https://www.npmjs.com/package/@eavilo/ui'
+export const installPackage = 'npm install @eavilo/ui'
+export const installVersion = (version: string) => 'npm install --save-exact @eavilo/ui@' + version
 export const buildPackage = `git clone https://github.com/EaviloHome/eavilo-ui.git
 cd eavilo-ui
 npm ci
