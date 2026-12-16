@@ -178,7 +178,7 @@ test('The slider reveals the track on a tap and a drag, with native endpoints an
   expect(Number(await property('--thumb-scale'))).toBeGreaterThan(1.5)
   await expect.poll(() => property('--thumb-blur')).toBe('0px')
   await page.mouse.down()
-  await expect.poll(() => slider.getAttribute('data-pressing')).toBeNull()
+  await expect(slider).toHaveAttribute('data-pressing', '')
   expect(Number(await property('--thumb-scale'))).toBeGreaterThan(1.5)
   expect(await property('--thumb-blur')).toBe('1.5px')
   await page.mouse.move(box.x + box.width - 1, y, { steps: 5 })
@@ -187,6 +187,7 @@ test('The slider reveals the track on a tap and a drag, with native endpoints an
   await page.mouse.move(box.x + 1, y, { steps: 5 })
   await page.mouse.up()
   await expect(slider).toHaveValue('0')
+  await expect.poll(() => property('--thumb-blur')).toBe('0px')
   expect(await property('--slider-fraction')).toBe('0')
   expect(await slider.boundingBox()).toEqual(box)
   await slider.press('ArrowRight')
@@ -195,4 +196,27 @@ test('The slider reveals the track on a tap and a drag, with native endpoints an
   await page.mouse.down()
   expect(await property('--thumb-scale')).toBe('1')
   await page.mouse.up()
+})
+
+test('A touch drag keeps the glass lens until its own pointer ends or is cancelled', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const slider = (await demo(page, 'range-field')).getByRole('slider')
+  const pointer = { pointerId: 6, pointerType: 'touch', button: 0, isPrimary: true }
+  const scale = () =>
+    slider.evaluate((el) => Number(getComputedStyle(el).getPropertyValue('--thumb-scale')))
+  await slider.dispatchEvent('pointerdown', pointer)
+  // Let the quick-tap animation finish without setting the mouse :active state.
+  await page.waitForTimeout(350)
+  await page.locator('body').dispatchEvent('pointerup', { ...pointer, pointerId: 7 })
+  expect(await scale()).toBeGreaterThan(1.5)
+  await page.locator('body').dispatchEvent('pointerup', pointer)
+  expect(await scale()).toBe(1)
+  await slider.dispatchEvent('pointerdown', pointer)
+  await slider.dispatchEvent('pointercancel', pointer)
+  expect(await scale()).toBe(1)
+  await slider.dispatchEvent('pointerdown', pointer)
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  expect(await scale()).toBe(1)
 })

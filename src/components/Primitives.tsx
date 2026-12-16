@@ -117,27 +117,42 @@ export function Slider({ className, ref, ...props }: Omit<Native<'input'>, 'type
   useImperativeHandle(ref, () => input.current!, [])
   useLayoutEffect(() => {
     const field = input.current!
-    // A quick tap can start and end between two paints. Give the lens time to
-    // appear. Native :active keeps it open for the rest of a longer drag.
+    // A native range may never match :active during a touch drag. Observe
+    // its pointer without taking capture away from the browser's thumb.
+    const view = field.ownerDocument.defaultView!
+    let gesture: AbortController | undefined
     let timer: number | undefined
-    const release = () => {
-      window.clearTimeout(timer)
+    const reset = () => {
+      gesture?.abort()
+      view.clearTimeout(timer)
       delete field.dataset.pressing
     }
     const press = (event: PointerEvent) => {
       if (!event.isPrimary || event.button !== 0 || field.matches(':disabled')) return
-      window.clearTimeout(timer)
+      reset()
+      gesture = new AbortController()
+      const { signal } = gesture
+      const start = performance.now()
       field.dataset.pressing = ''
-      timer = window.setTimeout(release, 155)
+      const finish = (end: PointerEvent) => {
+        if (end.pointerId !== event.pointerId) return
+        gesture?.abort()
+        // Keep quick taps visible for at least one expansion. A long drag
+        // releases immediately, as does cancellation during a vertical scroll.
+        const remaining = 155 - (performance.now() - start)
+        if (end.type === 'pointerup' && remaining > 0) timer = view.setTimeout(reset, remaining)
+        else reset()
+      }
+      view.addEventListener('pointerup', finish, { capture: true, signal })
+      view.addEventListener('pointercancel', finish, { capture: true, signal })
+      view.addEventListener('blur', reset, { signal })
     }
     field.addEventListener('pointerdown', press)
-    field.addEventListener('pointercancel', release)
     return () => {
-      release()
+      reset()
       field.removeEventListener('pointerdown', press)
-      field.removeEventListener('pointercancel', release)
     }
-  }, [])
+  }, [props.disabled])
   useLayoutEffect(() => {
     const field = input.current!
     // Follow the browser's clamped, step-aligned value. Leave all pointer,
