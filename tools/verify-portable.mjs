@@ -70,7 +70,8 @@ try {
   await page.goto(url + '#/foundations')
   await expect(page.locator('.doc-colors')).toBeVisible()
   await page.goto(url + '#/guide')
-  await page.getByRole('button', { name: 'English', exact: true }).click()
+  await page.getByRole('button', { name: '语言 · 简体中文', exact: true }).click()
+  await page.getByRole('option', { name: 'English', exact: true }).click()
   await expect(page.locator('h1')).toHaveText('Quick start')
   assert.deepEqual(errors, [])
   console.log(

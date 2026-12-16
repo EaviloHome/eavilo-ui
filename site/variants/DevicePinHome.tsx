@@ -9,7 +9,7 @@ export default function Example({ image = './examples/grove.webp' }: { image?: s
     { label: t('客厅落地灯', 'Floor lamp'), icon: LampFloor, left: '54%', top: '67%' },
     { label: t('餐厅吊灯', 'Dining light'), icon: LampCeiling, left: '61%', top: '35%' },
     { label: t('卧室风扇', 'Bedroom fan'), icon: Fan, left: '32%', top: '23%' },
-    { label: t('厨房主灯', 'Kitchen light'), icon: Lightbulb, left: '81%', top: '48%' },
+    { label: t('厨房主灯', 'Kitchen light'), icon: Lightbulb, left: '73%', top: '48%' },
   ]
   const current = pins[selected]
   return (
@@ -19,6 +19,7 @@ export default function Example({ image = './examples/grove.webp' }: { image?: s
         {pins.map(({ label, icon, left, top }, i) => (
           <DevicePin
             key={i}
+            compact
             deviceId={'pin-' + i}
             label={label}
             icon={icon}

@@ -223,3 +223,142 @@ test('Field errors stay associated with their inputs and clear when corrected', 
   await expect(input).toHaveAttribute('aria-invalid', 'false')
   await expect(input).not.toHaveAttribute('aria-describedby', /.+/)
 })
+
+test('Replacing a Select keeps its slot, skips disabled items, cancels and commits by keyboard', async ({
+  page,
+}) => {
+  await open(page, 'select/replace')
+  const demo = stage(page)
+  const trigger = demo.getByRole('button', { name: '楼层 · 一层' })
+  const picker = demo.getByRole('listbox')
+  await trigger.focus()
+  const slot = (await trigger.boundingBox())!
+  await page.keyboard.press('ArrowDown')
+  await expect(picker).toBeFocused()
+  await expect(trigger).toHaveCSS('opacity', '0')
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  expect(await trigger.boundingBox()).toEqual(slot)
+  const box = (await picker.boundingBox())!
+  expect(
+    Math.min(Math.abs(slot.y - box.y), Math.abs(slot.y + slot.height - box.y - box.height)),
+  ).toBeLessThan(1)
+  expect(box.x).toBeLessThanOrEqual(slot.x + 1)
+  expect(box.x + box.width).toBeGreaterThanOrEqual(slot.x + slot.width - 1)
+  const ground = picker.getByRole('option', { name: '一层' })
+  const upper = picker.getByRole('option', { name: '二层' })
+  await expect(ground).toHaveAttribute('aria-selected', 'true')
+  await expect(picker.getByRole('option', { name: '屋顶' })).toBeDisabled()
+  await page.keyboard.press('End')
+  await expect(upper).toHaveAttribute('data-pointed', '')
+  await expect(ground).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('ArrowDown')
+  await expect(ground).toHaveAttribute('data-pointed', '')
+  await page.keyboard.press('Escape')
+  await expect(picker).toBeHidden()
+  await expect(trigger).toBeFocused()
+  await expect(trigger).toHaveCSS('opacity', '1')
+  await trigger.click()
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('Enter')
+  await expect(demo.getByRole('button', { name: '楼层 · 二层' })).toBeFocused()
+  await demo.getByRole('button').click()
+  await page.keyboard.press('Tab')
+  await expect(picker).toBeHidden()
+  await expect(demo.getByRole('button')).not.toBeFocused()
+})
+
+test('An in-place menu follows a moving parent without resizing inside the observer', async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await open(page, 'select/replace')
+  const trigger = stage(page).locator('.select-trigger')
+  await trigger.evaluate(async (el: HTMLButtonElement) => {
+    el.style.width = '240px'
+    const entering = el.parentElement!.animate(
+      [{ transform: 'translateY(-36px) scale(.9)' }, { transform: 'none' }],
+      { duration: 300 },
+    )
+    el.click()
+    await entering.finished
+  })
+  const menu = stage(page).getByRole('listbox')
+  await expect(menu).toBeFocused()
+  await expect
+    .poll(async () => {
+      const slot = (await trigger.boundingBox())!
+      const popup = (await menu.boundingBox())!
+      return Math.abs(slot.y - popup.y) + Math.abs(slot.width - popup.width)
+    })
+    .toBeLessThan(1)
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  expect(errors).toEqual([])
+})
+
+test('A compact picker can reopen during exit, resize at the edge, and dismiss outside', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await open(page, 'language/compact')
+  const trigger = stage(page).locator('.language-trigger')
+  const picker = stage(page).getByRole('listbox')
+  await trigger.click()
+  await expect(picker).toBeFocused()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Enter')
+  await expect(picker).toBeFocused()
+  await page.setViewportSize({ width: 375, height: 620 })
+  await trigger.scrollIntoViewIfNeeded()
+  await expect
+    .poll(async () => {
+      const b = await picker.boundingBox()
+      return !!b && b.x >= 7 && b.x + b.width <= 368 && b.y >= 7 && b.y + b.height <= 613
+    })
+    .toBe(true)
+  await page.locator('h1').click()
+  await expect(picker).toBeHidden()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+})
+
+test('Segments share one indicator and accept keyboard changes in both motion settings', async ({
+  page,
+}) => {
+  await open(page, 'segments')
+  const controls = stage(page).locator('.segments')
+  const buttons = controls.getByRole('button')
+  await expect(controls).toHaveAttribute('data-indicator', '')
+  await buttons.nth(1).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(buttons.last()).toBeFocused()
+  await expect(buttons.last()).toHaveAttribute('aria-pressed', 'true')
+  const indicator = () =>
+    controls.evaluate((group) => {
+      const active = group.querySelector<HTMLElement>('[aria-pressed=true]')!
+      const style = getComputedStyle(group, '::before')
+      return {
+        x: new DOMMatrixReadOnly(style.transform).m41,
+        target: active.offsetLeft,
+        width: parseFloat(style.width),
+        expected: active.offsetWidth,
+        transition: style.transitionProperty,
+      }
+    })
+  const reduced = await indicator()
+  expect(reduced.x).toBe(reduced.target)
+  expect(reduced.transition).not.toContain('transform')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.keyboard.press('Home')
+  await page.keyboard.press('ArrowRight')
+  await expect(buttons.nth(1)).toBeFocused()
+  await expect
+    .poll(async () => {
+      const pos = await indicator()
+      return Math.abs(pos.x - pos.target) + Math.abs(pos.width - pos.expected)
+    })
+    .toBeLessThan(0.5)
+  expect((await indicator()).transition).toContain('transform')
+})

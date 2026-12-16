@@ -68,8 +68,8 @@ export function Guide() {
         <h2>{t('挂载第一个按钮', 'Render a button')}</h2>
         <p>
           {t(
-            '在应用入口一次性加载全局样式和字体。initLocale() 负责设置语言，Tips 在应用根部统一处理工具提示。',
-            'Load global styles and fonts once at the entry point. Initialize the language with initLocale() and mount one Tips at the root.',
+            '在应用入口一次性加载全局样式和字体。initLocale() 负责设置语言，Tips 在应用根部统一处理工具提示与玻璃高光。',
+            'Load global styles and fonts once at the entry point. Initialize the language with initLocale() and mount one Tips at the root for tooltips and pointer highlights.',
           )}
         </p>
         <CodeBlock text={bootstrap} label="main.tsx" />
@@ -85,7 +85,7 @@ export function Guide() {
         <CodeBlock text={importStyle} />
       </section>
       <section>
-        <h2>{t('语言与偏好', 'Language preferences')}</h2>
+        <h2>{t('语言与交互', 'Language and interaction')}</h2>
         <p>
           {t(
             '首次打开默认使用简体中文。链接中的 ?lang=en 或 ?lang=zh 优先于本地偏好，读取后会从地址中移除。跨站链接由使用方生成。',

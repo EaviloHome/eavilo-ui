@@ -29,9 +29,9 @@
 }
 .doc-demo {
   margin-block: 26px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--r3);
-  background: var(--surface);
+  border: 1px solid #ffffff10;
+  border-radius: var(--r6);
+  background: var(--glass-wash), rgb(30 31 36/0.68);
 }
 .doc-demo-head,
 .doc-demo-import,

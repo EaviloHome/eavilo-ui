@@ -9,6 +9,8 @@ const alternatives: Record<string, Alternative[]> = {
   Icon: [{ file: 'IconTools', title: ['快捷键', 'Shortcuts'] }],
   Logo: [{ file: 'LogoMark', title: ['图形标记', 'Symbol'] }],
   Input: [{ file: 'InputPassword', title: ['密码可见性', 'Reveal password'] }],
+  Language: [{ file: 'LanguageCompact', title: ['图标入口', 'Compact trigger'] }],
+  Select: [{ file: 'SelectReplace', title: ['原位展开', 'In-place picker'] }],
   Num: [{ file: 'NumAngle', title: ['角度与边界', 'Angle limits'] }],
   Swatches: [{ file: 'SwatchesCustom', title: ['自定义色板', 'Custom palette'] }],
   Pop: [{ file: 'PopDialog', title: ['打开对话框', 'Open a dialog'] }],

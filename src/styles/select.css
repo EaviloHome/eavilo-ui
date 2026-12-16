@@ -1,0 +1,227 @@
+/* The button keeps its layout slot while the picker occupies it in the top layer. */
+.select-trigger[data-placement] {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  transition:
+    opacity 120ms ease-out,
+    background-color 160ms ease-out,
+    box-shadow 200ms var(--ease);
+}
+.select-trigger.icon {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+}
+@media (pointer: coarse) {
+  .select-trigger.icon {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+.select-trigger[data-placement='replace'][aria-expanded='true'] {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+.select-trigger .lucide-chevron-down {
+  margin-inline-start: auto;
+}
+.select-popup.surface {
+  --popup-edge: 8px;
+  --fly: translateY(var(--offset, -8px)) scale(0.97);
+  --clip: inset(0 round var(--r5));
+  position: fixed;
+  inset: auto;
+  z-index: 300;
+  width: max-content;
+  margin: 0;
+  padding: var(--popup-edge);
+  color: var(--text);
+  max-height: min(336px, 80dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--r5);
+  border: 1px solid var(--glass-line);
+  background: var(--menu-glass);
+  box-shadow: var(--glass-floating);
+  -webkit-backdrop-filter: blur(26px) saturate(130%);
+  backdrop-filter: blur(26px) saturate(130%);
+  opacity: 0;
+  transform: var(--fly);
+  clip-path: var(--clip);
+  transition:
+    opacity 125ms ease-out,
+    transform 155ms var(--ease),
+    clip-path 155ms var(--ease);
+  outline: none;
+  font: 500 var(--md)/1.4 var(--ui-font);
+  text-align: start;
+}
+.select-popup[data-placement='replace'] {
+  --fly: none;
+  --clip: var(--button-shape, inset(0 round var(--r5)));
+}
+.select-popup.surface[data-placed] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(-48px round var(--r5));
+  transition-duration: 155ms, 250ms, 260ms;
+}
+.select-popup.surface:focus-visible {
+  outline: none;
+}
+.select-popup::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: var(--popup-edge);
+  height: var(--highlight-h, 40px);
+  transform: translateY(var(--highlight-y, 8px));
+  border-radius: var(--r3);
+  background: linear-gradient(120deg, #ffffff29, #ffffff12);
+  box-shadow: inset 0 0 0 1px #ffffff1f;
+  transition:
+    transform 180ms var(--ease),
+    height 170ms var(--ease);
+  pointer-events: none;
+}
+.select-popup:focus-visible::before {
+  box-shadow: inset 0 0 0 1px #ffffff94;
+}
+.select-popup [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 8px 12px;
+  position: relative;
+  color: var(--text2);
+  cursor: pointer;
+  touch-action: manipulation;
+  overflow-wrap: anywhere;
+}
+.select-popup [aria-selected='true'],
+.select-popup [data-pointed] {
+  color: var(--text);
+}
+.select-popup [aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+.select-popup [role='option'] svg {
+  color: var(--text);
+}
+.select-popup[inert] {
+  pointer-events: none;
+}
+.select-popup.surface[data-measuring] {
+  transition: none;
+}
+@supports not selector(:popover-open) {
+  .select-popup:not([data-visible]) {
+    display: none;
+    pointer-events: none;
+  }
+}
+@media (pointer: coarse) {
+  .select-popup [role='option'] {
+    min-height: 46px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* An opacity fade would briefly show two labels in the same slot. */
+  .select-trigger[data-placement='replace'] {
+    transition: none !important;
+  }
+  .select-popup.surface {
+    transform: none;
+    clip-path: none;
+  }
+}
+@media (forced-colors: active) {
+  .select-popup [data-pointed] {
+    outline: 2px solid Highlight;
+  }
+  .select-popup [aria-disabled='true'] {
+    color: GrayText;
+    opacity: 1;
+  }
+}
+
+/* Single native selects can opt into the browser's styleable top layer.
+   Leave native lists, multiple selection and OS fallback pickers intact. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+  select:not([multiple], [size]),
+  select:not([multiple], [size])::picker(select) {
+    appearance: base-select;
+  }
+  select:not([multiple], [size])::picker-icon {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin-block: auto;
+    margin-inline: auto 3px;
+    flex: none;
+    border-right: 1.5px solid;
+    border-bottom: 1.5px solid;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 220ms var(--ease);
+  }
+  select:not([multiple], [size]):open::picker-icon {
+    transform: translateY(2px) rotate(225deg);
+  }
+  select:not([multiple], [size])::picker(select) {
+    background: var(--menu-glass);
+    border-radius: var(--r5);
+    color: var(--text);
+    border: 1px solid var(--glass-line);
+    box-shadow: var(--glass-floating);
+    backdrop-filter: blur(26px) saturate(130%);
+    padding: 8px;
+    margin-block: 6px;
+    max-height: min(340px, 65dvh);
+    max-width: calc(100vw - 16px);
+    opacity: 0;
+    transform: scale(0.975);
+    transition:
+      opacity 130ms ease-out,
+      transform 150ms var(--ease),
+      display 150ms allow-discrete,
+      overlay 150ms allow-discrete;
+  }
+  select:not([multiple], [size]):open::picker(select) {
+    opacity: 1;
+    transform: none;
+    transition-duration: 165ms, 240ms, 240ms, 240ms;
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.975);
+    }
+  }
+  select:not([multiple], [size]) option {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: var(--sm);
+    border-radius: var(--r3);
+    overflow-wrap: anywhere;
+    transition: background-color 120ms ease-out;
+  }
+  select:not([multiple], [size]) option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+  }
+  select:not([multiple], [size]) option:checked {
+    background: rgb(255 255 255/0.08);
+  }
+  select:not([multiple], [size]) option:is(:focus-visible, :hover):enabled {
+    background: rgb(255 255 255/0.16);
+    color: var(--text);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    select:not([multiple], [size])::picker-icon,
+    select:not([multiple], [size])::picker(select) {
+      transition: none;
+    }
+  }
+}

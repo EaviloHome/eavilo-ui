@@ -1,6 +1,8 @@
 import type { ReactNode, ButtonHTMLAttributes, Ref } from 'react'
 import { Check, ChevronDown, Languages, type LucideIcon } from 'lucide-react'
-import { useLocale } from '../locale.js'
+import { setLocale, useLocale } from '../locale.js'
+import { languages } from '../languages.js'
+import { Select } from './Select.js'
 import { Button } from './Primitives.js'
 export type IconProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   icon: LucideIcon
@@ -36,14 +38,18 @@ export function Icon({
   )
 }
 export function Language({ compact = false }: { compact?: boolean }) {
-  const { zh, toggle } = useLocale()
-  return compact ? (
-    <Icon label={zh ? 'Switch to English' : '切换到简体中文'} icon={Languages} onClick={toggle} />
-  ) : (
-    <Button type="button" variant="plain" onClick={toggle}>
-      <Languages size={16} />
-      {zh ? 'English' : '简体中文'}
-    </Button>
+  const { locale, t } = useLocale()
+  return (
+    <Select
+      className={compact ? 'language-trigger mist' : 'language-trigger'}
+      label={t('语言', 'Language')}
+      options={languages}
+      value={locale}
+      onValueChange={setLocale}
+      placement="replace"
+      icon={Languages}
+      compact={compact}
+    />
   )
 }
 

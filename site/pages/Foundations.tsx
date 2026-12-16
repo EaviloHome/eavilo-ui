@@ -19,13 +19,20 @@ const colors = [
   ['accent-high', '强调悬停', 'Accent hover'],
   ['accent-muted', '强调底色', 'Accent surface'],
   ['accent-border', '强调描边', 'Accent border'],
+  ['panel-glass', '通铺栏底色', 'Panel glass'],
+  ['floating-glass', '浮动工具', 'Floating glass'],
+  ['mist', '数据卡', 'Inset glass'],
+  ['glass-line', '玻璃描边', 'Glass edge'],
+  ['focus', '键盘焦点', 'Focus ring'],
+  ['menu-glass', '菜单', 'Menu glass'],
+  ['dialog-glass', '对话框', 'Dialog glass'],
   ['success', '成功', 'Success'],
   ['info', '信息', 'Info'],
   ['warning', '提醒', 'Warning'],
   ['danger', '危险', 'Danger'],
 ] as const
 const fontSizes = ['title', 'body', 'md', 'sm', 'xs'] as const
-const radii = ['r1', 'r2', 'r3', 'r4', 'r5']
+const radii = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r10']
 function read(name: string) {
   return getComputedStyle(document.documentElement)
     .getPropertyValue('--' + name)
@@ -122,6 +129,24 @@ export function Foundations() {
       <section>
         <h2>{t('交互节奏', 'Interaction timing')}</h2>
         <dl className="doc-defs">
+          <div>
+            <dt>155 / 260 ms</dt>
+            <dd>
+              {t(
+                '原位选择器收起和展开的时间。按钮隐藏时仍占据原来的位置。',
+                'The in-place picker closes in 155 ms and opens in 260 ms. The trigger keeps its layout space.',
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>370 ms</dt>
+            <dd>
+              {t(
+                '分段控件和工具栏的选中块随目标移动，连续切换时从当前位置调整方向。',
+                'The selection moves between segments or tools. A new selection redirects it mid-transition.',
+              )}
+            </dd>
+          </div>
           <div>
             <dt>500 ms</dt>
             <dd>

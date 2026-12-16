@@ -94,7 +94,7 @@ export function Detail({ item, variant }: { item: Item; variant: number }) {
           ))}
         </nav>
       )}
-      <div className="doc-demo">
+      <div className="doc-demo" data-glass="card">
         <div className="doc-demo-head">
           <h2>{t('交互示例', 'Live example')}</h2>
           <div className="doc-demo-actions" data-tools>

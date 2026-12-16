@@ -12,13 +12,15 @@
   min-width: 0;
 }
 .segments {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: stretch;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  gap: 3px;
+  background: rgb(5 6 11/0.4);
+  border: 1px solid rgb(255 255 255/0.13);
+  gap: 2px;
   padding: 3px;
-  border-radius: var(--r3);
+  border-radius: var(--pill);
 }
 .segments button {
   display: flex;
@@ -26,22 +28,61 @@
   align-items: center;
   gap: 6px;
   color: var(--muted);
-  border-radius: var(--r2);
+  border-radius: var(--pill);
   min-height: 30px;
   padding-inline: 12px;
   font-size: var(--sm);
   font-weight: 550;
 }
 .segments button[aria-pressed='true'] {
-  background: var(--selected);
-  color: var(--text);
-  box-shadow:
-    0 1px 3px rgb(0 0 0/0.32),
-    inset 0 1px 0 rgb(255 255 255/0.06);
+  background: var(--accent);
+  color: var(--accent-text);
 }
 @media (hover: hover) {
-  .segments button:hover {
+  .segments button:enabled:not([aria-pressed='true']):hover {
     color: var(--text);
+    background-color: var(--glass-hover);
+  }
+}
+/* One continuous selection plate, shared with tool rails. */
+:is(.segments, .selection-track)[data-indicator]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  width: var(--indicator-w);
+  height: var(--indicator-h);
+  transform: translate3d(var(--indicator-x), var(--indicator-y), 0);
+  background: var(--accent);
+  border-radius: var(--indicator-radius, var(--pill));
+  box-shadow:
+    0 1px 5px #0003,
+    inset 0 1px 1px #fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.segments, .selection-track)[data-indicator]:not([data-snap])::before {
+    transition:
+      transform 370ms var(--ease),
+      width 330ms var(--ease),
+      height 330ms var(--ease);
+  }
+}
+@media not (forced-colors: active) {
+  :is(.segments, .selection-track)[data-indicator] > button[aria-pressed] {
+    color: #eee;
+    mix-blend-mode: difference;
+  }
+  :is(.segments, .selection-track)[data-indicator] > button[aria-pressed='true'] {
+    color: #e7e7e7;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+@media (forced-colors: active) {
+  :is(.segments, .selection-track)[data-indicator]::before {
+    outline: 2px solid Highlight;
+    background: none;
   }
 }
 

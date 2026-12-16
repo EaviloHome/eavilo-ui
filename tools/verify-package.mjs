@@ -126,9 +126,10 @@ try {
   await page.getByRole('button', { name: '保存草稿' }).waitFor()
   assert.equal(
     await page.locator('button.primary').evaluate((el) => getComputedStyle(el).backgroundColor),
-    'rgb(212, 250, 134)',
+    'rgb(250, 250, 250)',
   )
-  await page.getByRole('button', { name: 'English' }).click()
+  await page.getByRole('button', { name: '语言 · 简体中文', exact: true }).click()
+  await page.getByRole('option', { name: 'English', exact: true }).click()
   await page.getByRole('button', { name: 'Save draft' }).waitFor()
   assert.equal(await page.locator('img').count(), 2)
   await page.evaluate(() => Promise.all(Array.from(document.images, (image) => image.decode())))

@@ -1,4 +1,5 @@
-import type { ComponentPropsWithRef } from 'react'
+import { useImperativeHandle, useRef, type ComponentPropsWithRef, type CSSProperties } from 'react'
+import { useIndicator } from './motion.js'
 
 type Native<Tag extends keyof React.JSX.IntrinsicElements> = ComponentPropsWithRef<Tag>
 export type ButtonStyle = {
@@ -40,8 +41,41 @@ export function TreeItem({ className, active, ...props }: SelectableItemProps) {
 export function MenuItem({ className, ...props }: Native<'button'>) {
   return <button type="button" className={join('menu-item', className)} {...props} />
 }
-export function Segments({ className, ...props }: Native<'div'>) {
-  return <div role="group" className={join('segments', className)} {...props} />
+export function Segments({ className, ref, onKeyDown, ...props }: Native<'div'>) {
+  const group = useRef<HTMLDivElement>(null)
+  useImperativeHandle(ref, () => group.current!, [])
+  useIndicator(group, ':scope > [aria-pressed="true"]')
+  return (
+    <div
+      ref={group}
+      role="group"
+      className={join('segments', className)}
+      {...props}
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+        const k = event.key
+        if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(k)) return
+        const items = Array.from(
+          event.currentTarget.querySelectorAll<HTMLButtonElement>(':scope > button:enabled'),
+        ).filter((btn) => btn.offsetWidth)
+        const i = items.indexOf(event.target as HTMLButtonElement)
+        if (i < 0) return
+        event.preventDefault()
+        event.stopPropagation()
+        const next =
+          items[
+            k === 'End'
+              ? items.length - 1
+              : k === 'Home'
+                ? 0
+                : (i + (k === 'ArrowLeft' ? -1 : 1) + items.length) % items.length
+          ]
+        next.focus({ preventScroll: true })
+        next.click()
+      }}
+    />
+  )
 }
 export function Segment({
   active,
@@ -74,14 +108,26 @@ export function Input(props: Native<'input'>) {
 export function Textarea(props: Native<'textarea'>) {
   return <textarea {...props} />
 }
-export function Select(props: Native<'select'>) {
-  return <select {...props} />
-}
+export { Select, type SelectOption, type SelectProps } from './Select.js'
 export function Checkbox(props: Omit<Native<'input'>, 'type'>) {
   return <input {...props} type="checkbox" />
 }
-export function Slider(props: Omit<Native<'input'>, 'type'>) {
-  return <input {...props} type="range" />
+export function Slider({ className, style, ...props }: Omit<Native<'input'>, 'type'>) {
+  const min = Number(props.min ?? 0)
+  const max = Number(props.max ?? 100)
+  const fraction = (Number(props.value) - min) / (max - min)
+  // Uncontrolled fields retain native progress, including after a form reset.
+  if (!Number.isFinite(fraction))
+    return <input {...props} type="range" className={className} style={style} />
+  const progress = Math.max(0, Math.min(fraction, 1)) * 100 + '%'
+  return (
+    <input
+      {...props}
+      type="range"
+      className={join('slider', className)}
+      style={{ '--progress': progress, ...style } as CSSProperties}
+    />
+  )
 }
 export function ColorInput(props: Omit<Native<'input'>, 'type'>) {
   return <input {...props} type="color" />

@@ -69,7 +69,7 @@ async function generate(index) {
     '',
     block(bootstrap),
     '',
-    t('### 语言接口', '### Language helpers'),
+    t('### 语言与交互接口', '### Language and interaction helpers'),
     '',
     t('| 名称 | 用法 |', '| API | Use |'),
     '| --- | --- |',

@@ -11,12 +11,15 @@
   gap: 10px;
   align-items: center;
 }
-.control-power span:first-child:not(.switch span) {
+.control-power > span:first-child {
   display: grid;
   place-items: center;
-  background: var(--hover);
+  background: var(--mist);
   color: var(--muted);
-  border-radius: var(--r2);
+  border-radius: 50%;
+  transition:
+    background-color 175ms ease,
+    color 165ms ease;
   width: 40px;
   height: 40px;
 }
@@ -56,8 +59,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--canvas);
-  border-radius: var(--r3);
+  background: var(--glass-input);
+  border-radius: var(--r4);
   padding: 8px;
 }
 .thermostat strong {
@@ -88,4 +91,40 @@
 .device-controls .control-power > span:nth-child(2) {
   overflow-wrap: anywhere;
   min-width: 0;
+}
+.tones button,
+.swatches button {
+  transition:
+    scale 210ms var(--ease),
+    translate 220ms var(--ease),
+    box-shadow 160ms ease-out;
+}
+.tones button[aria-pressed='true'],
+.swatches button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px #29282a,
+    0 0 0 3.25px var(--text);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tones button:enabled:not(:active):hover,
+  .swatches button:enabled:not(:active):hover {
+    scale: 1.13;
+    translate: 0 -2px;
+  }
+  .tones button:enabled:hover + button,
+  .tones button:enabled:has(+ button:hover) {
+    scale: 1.06;
+    translate: 0 -1px;
+  }
+  .thermostat .icon:hover {
+    background-color: var(--glass-hover);
+  }
+}
+.control-power > span:first-child {
+  border-radius: 50%;
+}
+.thermostat {
+  background: var(--glass-input);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--r5);
 }

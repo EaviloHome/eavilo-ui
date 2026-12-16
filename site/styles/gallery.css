@@ -43,7 +43,7 @@
 }
 .doc-filters a {
   height: 32px;
-  border-radius: var(--r2);
+  border-radius: var(--pill);
   font-size: var(--sm);
   color: var(--text2);
   font-weight: 480;
@@ -54,9 +54,12 @@
   white-space: nowrap;
 }
 .doc-filters a[aria-current] {
-  background: var(--hover);
-  color: var(--text);
+  background: var(--accent);
+  color: var(--accent-text);
   font-weight: 570;
+}
+.doc-filters a[aria-current] span {
+  color: inherit;
 }
 .doc-filters a span {
   font-size: var(--xs);
@@ -68,13 +71,25 @@
   gap: 18px;
 }
 .doc-card {
+  --reach: 234px;
+  --glare: 0.085;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r3);
-  transition: border-color 130ms ease-out;
+  background: var(--glass-wash), rgb(30 31 36/0.63);
+  border: 1px solid #ffffff0e;
+  border-radius: var(--r5);
+  transition:
+    box-shadow 220ms var(--ease),
+    border-color 140ms ease-out;
+}
+.doc-card:has(.pop-menu) {
+  z-index: 7;
+}
+@media (hover: hover) {
+  .doc-card:hover {
+    box-shadow: var(--glass-floating);
+  }
 }
 .doc-card-caption {
   display: flex;
@@ -84,7 +99,7 @@
   min-height: 53px;
   border-top: 1px solid var(--hair);
   padding: 13px 18px 13px 19px;
-  border-radius: 0 0 var(--r3) var(--r3);
+  border-radius: 0 0 var(--r5) var(--r5);
 }
 .doc-card-caption h2 {
   display: flex;
@@ -112,10 +127,10 @@
   padding: 24px;
   min-height: 152px;
   flex: 1;
-  border-radius: var(--r3) var(--r3) 0 0;
+  border-radius: var(--r5) var(--r5) 0 0;
   background:
     radial-gradient(circle, rgb(255 255 255 / 0.065) 0.8px, transparent 1px) center / 16px 16px,
-    var(--canvas);
+    linear-gradient(135deg, #0d121891, #18151654);
   grid-template-columns: minmax(0, 1fr);
 }
 .doc-stage:has(.pop-menu) {
@@ -312,9 +327,9 @@
   .as-list .doc-card-caption {
     border: 0;
     border-bottom: 1px solid var(--line);
-    border-radius: var(--r3) var(--r3) 0 0;
+    border-radius: var(--r5) var(--r5) 0 0;
   }
   .as-list .doc-stage {
-    border-radius: 0 0 var(--r3) var(--r3);
+    border-radius: 0 0 var(--r5) var(--r5);
   }
 }

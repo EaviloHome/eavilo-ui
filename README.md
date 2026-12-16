@@ -2,11 +2,13 @@
 
 [npm](https://www.npmjs.com/package/@eavilo/ui) · [Live catalog](https://ui.eavilo.com/?lang=en#/components) · [Quick start](https://ui.eavilo.com/?lang=en#/guide) · [API reference](docs/Components.md) · [Releases](https://github.com/EaviloHome/eavilo-ui/releases) · [简体中文](README.zh-CN.md)
 
-A dark React component library for smart homes, floor plans and spatial editors. Try **48 components and 62 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
+A dark React component library for smart homes, floor plans and spatial editors. Try **48 components and 64 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
 
 [![Interactive controls in the Eavilo UI catalog](docs/images/overview-en.png)](https://ui.eavilo.com/?lang=en#/components)
 
 ## Try the controls
+
+Run `npm run dev` to use the local catalog. Try `placement="replace"` in the Select example or open Language in the header. The default `placement="below"` leaves the button visible. Native forms still accept `option` children and `onChange`. Register locale codes, labels and HTML language tags in `src/languages.ts` and supply translated copy in each application.
 
 - [Device pins in a home](https://ui.eavilo.com/?lang=en#/components/device-pin/home) lets you change the selected device and toggle power against a sample rendering.
 - [Smart home](https://ui.eavilo.com/?lang=en#/group/devices) includes a thermostat, light colors, scenes, readouts and device rows.

@@ -3,6 +3,7 @@ import { Toggle } from './Actions.js'
 import { ColorInput, Input } from './Primitives.js'
 import { useLocale } from '../locale.js'
 import { Check } from 'lucide-react'
+import { usePresence } from './motion.js'
 const palette = [
   '#e9e3d9',
   '#cfbda5',
@@ -187,6 +188,7 @@ export function Fold({
   initial?: boolean
 }) {
   const [open, toggle] = useState(initial)
+  const mounted = usePresence(open, 210)
   const id = useId()
   return (
     <section className="fold">
@@ -210,8 +212,8 @@ export function Fold({
         {label}
         {count !== undefined && <small className="numeric">{count}</small>}
       </button>
-      <div id={id} hidden={!open}>
-        {open && children}
+      <div id={id} className="fold-panel" hidden={!mounted} inert={!open}>
+        {mounted && <div>{children}</div>}
       </div>
     </section>
   )

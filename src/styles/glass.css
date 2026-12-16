@@ -1,0 +1,283 @@
+/* Glass is opt-in on large surfaces. Drawing and data tokens retain opaque fallbacks. */
+@property --glass-light {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+:root {
+  --focus: #ffdead;
+  --glass-line: rgb(255 255 255 / 0.19);
+  --field-line: rgb(255 255 255 / 0.34);
+  --glass-input: rgb(9 11 16 / 0.34);
+  --glass-hover: rgb(255 255 255 / 0.105);
+  --glass-selection: rgb(239 244 255 / 0.165);
+  --mist: rgb(232 238 255 / 0.093);
+  --panel-glass: rgb(31 33 38 / 0.52);
+  --floating-glass: rgb(36 37 42 / 0.67);
+  --menu-glass: rgb(32 33 38 / 0.88);
+  --dialog-glass: rgb(34 35 39 / 0.76);
+  --glass-floating: inset 0 1px 1px #ffffff12, 0 14px 40px -10px #05070b61, 0 1px 4px #0003;
+  --glass-button: inset 0 1px 1px #ffffff16, 0 4px 12px -6px #0004;
+  --glass-raised:
+    inset 0 1px 1px #ffffff3b, inset 0 -1px 1px #ffffff12, 0 7px 18px -5px #01030873, 0 1px 3px #01030840;
+  --glass-wash: linear-gradient(130deg, #ffffff0c, #ffffff02 54%, #ffffff09);
+  --glass-outline: linear-gradient(140deg, #ffffff54, #ffffff15 25%, #ffffff06 69%, #ffffff2b);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --panel-glass: #222328;
+    --floating-glass: #25262a;
+    --dialog-glass: #25262a;
+    --menu-glass: #222327;
+    --mist: #393a3e;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --panel-glass: #222328;
+    --floating-glass: #25262a;
+    --dialog-glass: #25262a;
+    --menu-glass: #222327;
+    --mist: #393a3e;
+  }
+}
+:where(.glass, .mist, .surface, .choice, .btn, .icon, [data-glass]) {
+  position: relative;
+}
+:where(.glass, .mist) {
+  border-radius: var(--r6);
+  box-shadow: var(--glass-button);
+  transition:
+    background-color 150ms ease-out,
+    box-shadow 240ms var(--ease),
+    translate 210ms var(--ease);
+}
+:where([data-glass='card']) {
+  -webkit-backdrop-filter: blur(20px) saturate(115%);
+  backdrop-filter: blur(20px) saturate(115%);
+}
+:where(.glass) {
+  background: var(--glass-wash), var(--floating-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(110%);
+  backdrop-filter: blur(24px) saturate(110%);
+}
+:where(.btn:not(.plain, .primary, .light), .mist) {
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
+  box-shadow: var(--glass-button);
+}
+:where(.mist) {
+  background: var(--glass-wash), var(--mist);
+}
+:where([data-glass='panel']) {
+  background: linear-gradient(132deg, #ffffff10 -55%, transparent 90%), var(--panel-glass);
+  -webkit-backdrop-filter: blur(22px) saturate(124%);
+  backdrop-filter: blur(22px) saturate(124%);
+  border-radius: 0;
+}
+:where(
+  .glass,
+  .mist,
+  .surface:not(.select-popup),
+  .btn:not(.plain),
+  .icon,
+  .choice,
+  [data-glass]
+)::before,
+:where(.glass, .mist, .surface, .btn:not(.plain, .primary, .light), .choice, [data-glass])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+}
+:where(.glass, .mist, .surface, .btn:not(.plain, .primary, .light), .choice, [data-glass])::after {
+  padding: 1px;
+  --glass-light: 0;
+  background:
+    radial-gradient(
+      circle var(--reach, 105px) at var(--light-x, 50%) var(--light-y, 0px),
+      rgb(255 255 255 / calc(var(--glass-light) * var(--rim, 0.75))),
+      rgb(233 242 255 / calc(var(--glass-light) * 0.25)) 48%,
+      transparent
+    ),
+    var(--glass-outline);
+  transition: --glass-light 285ms ease-out;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+:where(
+  .glass,
+  .mist,
+  .surface:not(.select-popup),
+  .btn:not(.plain),
+  .icon,
+  .choice,
+  [data-glass]
+)::before {
+  opacity: 0;
+  background: radial-gradient(
+    circle var(--reach, 105px) at var(--light-x, 50%) var(--light-y, 0px),
+    rgb(255 249 237 / var(--glare, 0.14)),
+    transparent 85%
+  );
+  transition: opacity 285ms ease-out;
+}
+/* Keep the reflection and the underlying border on the same physical edge. */
+:where(.btn:not(.plain), .surface, .choice)::after {
+  inset: -1px;
+}
+:where(.icon) {
+  --reach: 48px;
+  --glare: 0.2;
+}
+:where(.btn.primary, .btn.light) {
+  --glare: 0.06;
+}
+:where(.mist, .glass, .surface, .choice) {
+  --reach: 186px;
+  --glare: 0.088;
+}
+:where([data-glass='panel']) {
+  --reach: 220px;
+  --glare: 0.03;
+}
+:where([data-glass='panel'])::after {
+  --glass-outline: none;
+  padding: var(--seam, 0 0 1px);
+}
+:where(
+    .surface:not(.select-popup),
+    .glass,
+    .mist,
+    .btn:not(.plain, .primary, .light),
+    .choice,
+    [data-glass]
+  )[data-lit]::after {
+  --glass-light: 1;
+  transition-duration: 100ms;
+}
+:where(
+    .surface:not(.select-popup),
+    .glass,
+    .mist,
+    .btn:not(.plain),
+    .icon,
+    .choice,
+    [data-glass]
+  )[data-lit]::before {
+  opacity: 1;
+  transition-duration: 100ms;
+}
+:where(
+    .btn,
+    .icon,
+    .menu-item,
+    .fold-name,
+    .tree-item,
+    .choice,
+    .scene-action,
+    .device-item,
+    .pop-menu a
+  )
+  svg.lucide {
+  transition:
+    translate 210ms var(--ease),
+    rotate 220ms var(--ease),
+    scale 210ms var(--ease),
+    color 140ms ease-out;
+}
+:where(.btn, .icon, [data-glass])[aria-expanded='true'] .lucide-chevron-down,
+.popover [aria-expanded='true'] .lucide-chevron-down {
+  rotate: 180deg;
+}
+:where(.btn:not(.plain)):enabled:active {
+  box-shadow: inset 0 2px 7px #0304093d;
+}
+button.switch:enabled:active > span {
+  scale: 1.15 0.93;
+}
+:where(button, .btn):disabled::before {
+  display: none;
+}
+:where(.btn, .icon, .switch, .pin) {
+  corner-shape: round;
+}
+:where(.btn.primary, .btn.light) {
+  box-shadow:
+    0 2px 6px #0a0a0d29,
+    inset 0 1px 1px #fff;
+}
+:where(
+  input:not([type='range'], [type='checkbox'], [type='radio'], [type='color']),
+  select,
+  textarea
+):focus {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px #ffdfac1a;
+}
+@media (any-hover: hover) and (any-pointer: fine) {
+  .btn:not(.plain, .primary, .light, :disabled):hover,
+  .icon:not(:disabled):hover,
+  .choice:not(:disabled):hover,
+  .mist:hover {
+    box-shadow: var(--glass-raised);
+    border-color: #ffffff56;
+  }
+  .btn:not(.plain, .primary, .light):enabled:hover {
+    background: rgb(255 255 255/0.16);
+  }
+  .btn:is(.primary, .light):not(:disabled):hover {
+    box-shadow:
+      0 3px 12px #0003,
+      0 0 0 1px #fffffff0,
+      0 0 20px #ffffff30;
+  }
+  .switch:enabled:hover {
+    box-shadow:
+      inset 0 0 0 1px #fffa,
+      0 0 0 4px #ffffff1a,
+      0 4px 8px #0004;
+  }
+  :where(
+      input:not([type='range'], [type='checkbox'], [type='radio'], [type='color']),
+      select,
+      textarea
+    ):enabled:hover {
+    border-color: #ffffff90;
+  }
+}
+@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .btn:not(.plain, :disabled, :active, [aria-expanded='true']):hover {
+    translate: 0 -1px;
+  }
+  .icon:enabled:hover svg,
+  .tree-item:enabled:hover svg {
+    scale: 1.1;
+  }
+  :is(.btn, .choice, .menu-item):not(:disabled):hover .lucide-arrow-up-right {
+    translate: 2px -2px;
+  }
+  :is(.btn, .icon, .menu-item):enabled:hover .lucide-plus {
+    rotate: 12deg;
+  }
+  .btn:not(:disabled):hover .lucide-pencil-line {
+    rotate: -12deg;
+  }
+  .btn:not(:disabled):hover .lucide-arrow-right,
+  .device-item:enabled:hover .lucide-chevron-right {
+    translate: 3px 0;
+  }
+}
+@media (forced-colors: active) {
+  :where(.btn, .icon, .switch, .choice, .surface, .glass, .mist) {
+    border: 1px solid ButtonText;
+  }
+  :where(.glass, .mist, .surface, .btn, .icon, .choice, [data-glass])::after {
+    display: none;
+  }
+}

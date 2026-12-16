@@ -32,11 +32,43 @@
 .fold-name[aria-expanded='true'] svg {
   transform: rotate(90deg);
 }
-.fold-name[aria-expanded='true'] {
-  margin-block-end: 2px;
+.fold-panel:not([hidden]) {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    opacity 140ms ease-out,
+    grid-template-rows 285ms var(--settle);
 }
-.fold:has([aria-expanded='true']) {
-  margin-block-end: 10px;
+.fold-panel > div {
+  min-height: 0;
+}
+.fold-panel > div::after {
+  content: '';
+  display: block;
+  height: 10px;
+}
+.fold-panel > div::before {
+  content: '';
+  display: block;
+  height: 2px;
+}
+.fold-panel[inert] {
+  opacity: 0;
+  grid-template-rows: 0fr;
+  transition-duration: 145ms, 210ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fold-panel > div {
+    overflow: clip;
+    overflow-clip-margin: 4px;
+  }
+  @starting-style {
+    .fold-panel:not([hidden]) {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
 }
 .prop-row {
   display: flex;
@@ -57,9 +89,9 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  border: 1px solid var(--input);
-  border-radius: var(--r2);
-  background: var(--canvas);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--r3);
+  background: var(--mist);
   font-size: var(--xs);
   padding-inline-end: 6px;
   color: var(--muted);
@@ -72,6 +104,7 @@
   min-width: 0;
   padding-inline: 8px 0;
   border: 0;
+  background: none;
   appearance: textfield;
   outline: none;
 }
@@ -111,7 +144,7 @@
 @media (hover: hover) {
   .tree-item:not([aria-pressed='true']):hover,
   .fold-name:hover {
-    background: var(--hover);
+    background: var(--glass-hover);
     color: var(--text);
   }
 }
@@ -131,7 +164,7 @@
 }
 .tree-item[aria-pressed='true'] {
   color: var(--accent);
-  background: var(--accent-muted);
+  background: var(--glass-hover);
 }
 .tree-item[aria-pressed='true'] svg {
   color: inherit;
@@ -142,15 +175,15 @@
   gap: 12px;
   width: 100%;
   padding: 14px 16px;
-  background: var(--hover);
-  border-radius: var(--r3);
+  background: var(--mist);
+  border-radius: var(--r4);
   text-align: start;
   border: 1px solid transparent;
   white-space: normal;
 }
 .choice[aria-pressed='true'] {
   color: var(--accent);
-  background: var(--accent-muted);
+  background: var(--glass-hover);
   border-color: var(--accent-border);
 }
 .choice small,

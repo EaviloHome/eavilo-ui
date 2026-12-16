@@ -19,6 +19,13 @@ export const devices: Entry[] = [
       p.on,
       p.selected,
       [
+        'compact',
+        'boolean',
+        'false',
+        '显示小圆点，选中时展开设备名和读数，保留原点击区域。',
+        'Show a dot with a label on selection, preserving the full hit target.',
+      ],
+      [
         'onClick',
         'MouseEventHandler<HTMLButtonElement>',
         null,

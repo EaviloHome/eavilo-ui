@@ -105,12 +105,12 @@ export const basic: Entry[] = [
     name: 'Language',
     title: ['语言切换', 'Language'],
     summary: [
-      '在简体中文和英语之间切换当前页面。',
-      'Switch the page between Simplified Chinese and English.',
+      '点击语言按钮，在原位展开语言列表。选择简体中文或 English 后更新页面。',
+      'Choose Simplified Chinese or English from a list that opens in place of its trigger.',
     ],
     usage: [
-      '应用初始化时先调用 initLocale()。订阅 useLocale() 的视图会同时更新，同源浏览器存储保留上次选择。',
-      'Call initLocale() before mounting. Views subscribed through useLocale() update together. The choice persists on the current origin.',
+      '应用初始化时调用 initLocale()。按钮使用 Select 的 replace 模式，选择后调用 setLocale() 并保存本机偏好。按 Esc 取消。',
+      'Call initLocale() before mounting. This uses Select in replace mode and stores the chosen locale through setLocale(). Escape cancels.',
     ],
     props: [
       [

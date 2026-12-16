@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
-export type Locale = 'zh' | 'en'
+import { language, type Locale } from './languages.js'
+export type { Locale } from './languages.js'
 
 let current: Locale = 'zh'
 const listeners = new Set<() => void>()
@@ -10,7 +11,8 @@ const subscribe = (listener: () => void) => {
     listeners.delete(listener)
   }
 }
-const useDefault = () => true
+export const getLocale = () => current
+const initial = (): Locale => 'zh'
 
 /** Call once before mounting the app. Importing components alone never writes to the DOM. */
 export function initLocale() {
@@ -23,7 +25,7 @@ export function initLocale() {
   } catch {
     /* private storage */
   }
-  setLocale((fromUrl || preferred) === 'en' ? 'en' : 'zh')
+  setLocale(language(fromUrl || preferred).value)
   if (fromUrl) {
     url.searchParams.delete('lang')
     history.replaceState(history.state, '', url)
@@ -33,7 +35,7 @@ export function setLocale(lang: Locale) {
   const changed = lang !== current
   current = lang
   if (typeof document !== 'undefined') {
-    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
+    document.documentElement.lang = language(lang).lang
     try {
       localStorage.setItem('eavilo.lang', lang)
     } catch {
@@ -46,6 +48,6 @@ export const zhNow = () => current === 'zh'
 export const tr = (zh: string, en: string) => (zhNow() ? zh : en)
 export const swapLocale = () => setLocale(zhNow() ? 'en' : 'zh')
 export function useLocale() {
-  const zh = useSyncExternalStore(subscribe, zhNow, useDefault)
-  return { zh, t: tr, toggle: swapLocale }
+  const locale = useSyncExternalStore(subscribe, getLocale, initial)
+  return { locale, zh: locale === 'zh', t: tr, toggle: swapLocale }
 }

@@ -8,11 +8,13 @@ export function DevicePin({
   label,
   on,
   selected,
+  compact,
   onClick,
   disabled,
   style,
 }: Marker & {
   deviceId: string
+  compact?: boolean
   onClick: NonNullable<ComponentPropsWithRef<'button'>['onClick']>
   disabled?: boolean
   style?: CSSProperties
@@ -21,15 +23,22 @@ export function DevicePin({
     <button
       type="button"
       data-pin={deviceId}
-      className={'pin' + (on ? ' on' : '') + (selected ? ' picked' : '')}
-      data-tip={label}
+      className={'pin' + (compact ? ' compact' : '') + (on ? ' on' : '') + (selected ? ' picked' : '')}
+      data-tip={compact && selected ? undefined : label}
       aria-label={label}
       aria-current={selected || undefined}
       disabled={disabled}
       style={style}
       onClick={onClick}
     >
-      <Glyph size={15} />
+      {compact ? (
+        <span className="pin-label" aria-hidden>
+          <Glyph size={15} />
+          <span className="ellipsis">{label}</span>
+        </span>
+      ) : (
+        <Glyph size={15} />
+      )}
     </button>
   )
 }

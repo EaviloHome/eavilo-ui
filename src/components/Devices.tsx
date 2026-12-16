@@ -142,7 +142,7 @@ export function SceneButton({
   return (
     <button
       type="button"
-      className={'scene-action ' + (active ? 'activated' : '')}
+      className={'scene-action mist ' + (active ? 'activated' : '')}
       disabled={disabled}
       onClick={onClick}
     >
@@ -175,7 +175,7 @@ export function DeviceRow({
   return (
     <div className={'device-row card ' + (checked ? 'active' : '')}>
       <button type="button" data-device={deviceId} className="device-item static" onClick={onInspect}>
-        <span className="live-ic">
+        <span className="live-ic mist">
           <Glyph size={20} />
         </span>
         <span className="device-name">

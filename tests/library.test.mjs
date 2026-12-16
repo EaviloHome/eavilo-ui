@@ -72,3 +72,27 @@ test('Dimension conversion and representational device state remain separate', (
   assert.match(make(16), /r="2.4"/)
   assert.match(make(17), /<svg/)
 })
+
+test('Select preserves native form props and supports a controlled list with an in-place trigger', () => {
+  const select = html('Select', {
+    name: 'zone',
+    required: true,
+    multiple: true,
+    children: element('option', { value: 'a' }, 'Room'),
+  })
+  assert.match(select, /^<select .*required="".*multiple="">/)
+  assert.match(select, /<option value="a">Room<\/option>/)
+  const options = [
+    { label: 'English', value: 'en' },
+    { label: '简体中文', value: 'zh' },
+  ]
+  const props = { label: 'Language', name: 'lang', options, value: 'en', onValueChange: noop }
+  const picker = html('Select', { ...props, placement: 'replace' })
+  assert.match(picker, /type="hidden".*name="lang".*value="en"/)
+  assert.match(picker, /type="button".*data-placement="replace".*aria-expanded="false"/)
+  assert.match(picker, /role="listbox"/)
+  assert.match(picker, /role="option".*aria-selected="true"/)
+  assert.match(html('Select', props), /data-placement="below"/)
+  assert.match(html('Select', { ...props, options: [] }), /<button [^>]*disabled/)
+  assert.match(html('Language', { compact: true }), /data-placement="replace".*aria-haspopup="listbox"/)
+})

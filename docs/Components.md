@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 48 components and 14 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 48 components and 16 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-To pin the version covered by this reference, run `npm install --save-exact @eavilo/ui@0.1.1`.
+To pin the version covered by this reference, run `npm install --save-exact @eavilo/ui@0.2.0`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -41,16 +41,18 @@ function App() {
 createRoot(document.getElementById('root')!).render(<App />)
 ```
 
-### Language helpers
+### Language and interaction helpers
 
 | API | Use |
 | --- | --- |
 | `initLocale()` | Read the language preference and set the document language before mounting. |
 | `setLocale('zh' \| 'en')` | Set Simplified Chinese or English. |
-| `useLocale()` | Get zh, t and toggle, with updates when the language changes. |
+| `useLocale()` | Read locale, zh, t and the legacy toggle. Use Language for new pickers. |
 | `tr(zh, en)` | Select text by locale outside React. |
+| `getLocale()` | Read the locale code for cross-site links. |
 | `zhNow()` | Check if the current language is Simplified Chinese. |
-| `swapLocale()` | Toggle between the two languages. |
+| `swapLocale()` | Legacy shortcut for switching between two languages. |
+| `useIndicator(ref, selector)` | Pass a ref to a positioned selection-track and a selector for its active button. Import layout.css. |
 
 ## Index
 
@@ -371,9 +373,9 @@ export default function Example() {
 
 ### Language
 
-Switch the page between Simplified Chinese and English.
+Choose Simplified Chinese or English from a list that opens in place of its trigger.
 
-Call initLocale() before mounting. Views subscribed through useLocale() update together. The choice persists on the current origin.
+Call initLocale() before mounting. This uses Select in replace mode and stores the chosen locale through setLocale(). Escape cancels.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -390,6 +392,20 @@ import { Language } from '@eavilo/ui'
 
 export default function Example() {
   return <Language />
+}
+```
+
+#### Compact trigger
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/language/compact)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { Language } from '@eavilo/ui'
+
+export default function Example() {
+  return <Language compact />
 }
 ```
 
@@ -518,20 +534,27 @@ export default function Example() {
 
 ### Select
 
-Choose from a bounded list such as the rooms in a home.
+Choose a room, level or language with native options or a controlled picker.
 
-Use stable identifiers for values. Translate the visible label without losing the selection.
+Use option children and onChange for native fields. For a popup supply options, label, value and onValueChange. Set placement="replace" to open over the trigger without shifting nearby controls. Use arrows to browse, Enter to choose and Escape to cancel.
 
 Accepts common `select` attributes and events.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `name` | `string` | — | Field name for form submission. |
-| `value` | `string \| string[]` | — | Current selected value. |
+| `value` | `string \| string[]` | — | Use a single string for the controlled picker. |
+| `options` | `readonly SelectOption[]` | — | Items with label, value and optional lang or disabled. Enables the controlled picker. |
+| `placement` | `'below' \| 'replace'` | `'below'` | Place the list below or over the trigger. It can open upward near an edge. |
+| `onValueChange` | `(value: string) => void` | — | Called when a different option is committed. |
+| `label` | `string` | — | Accessible name for the picker and its trigger. |
+| `icon` | `LucideIcon` | — | Optional icon on the picker trigger. |
+| `compact` | `boolean` | `false` | Show just the trigger icon. |
+| `className` | `string` | — | Extra class on the root element. |
 | `multiple` | `boolean` | `false` | Allow multiple choices. |
 | `disabled` | `boolean` | `false` | Disable interaction. |
 | `onChange` | `ChangeEventHandler<HTMLSelectElement>` | — | Read the selection from currentTarget. |
-| `children` | `ReactNode` | Required | Supply option or optgroup elements. |
+| `children` | `ReactNode` | — | Use option or optgroup elements for a native field. |
 
 #### Basic usage
 
@@ -556,6 +579,37 @@ export default function Example() {
       <option value="study">{t('书房', 'Study')}</option>
       <option value="bed">{t('卧室', 'Bedroom')}</option>
     </Select>
+  )
+}
+```
+
+#### In-place picker
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/select/replace)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useState } from 'react'
+import { Layers } from 'lucide-react'
+import { Select, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [floor, setFloor] = useState('1')
+  return (
+    <Select
+      label={t('楼层', 'Level')}
+      icon={Layers}
+      placement="replace"
+      value={floor}
+      onValueChange={setFloor}
+      options={[
+        { value: '1', label: t('一层', 'Ground floor') },
+        { value: '2', label: t('二层', 'Upper floor') },
+        { value: 'roof', label: t('屋顶', 'Roof'), disabled: true },
+      ]}
+    />
   )
 }
 ```
@@ -2043,6 +2097,7 @@ The pin uses absolute positioning. The container handles projection and position
 | `label` | `string` | Required | Give the control an accessible name. |
 | `on` | `boolean` | Required | Whether the device is on. |
 | `selected` | `boolean` | `false` | Highlight the selected device. |
+| `compact` | `boolean` | `false` | Show a dot with a label on selection, preserving the full hit target. |
 | `onClick` | `MouseEventHandler<HTMLButtonElement>` | Required | Handle click or keyboard activation. |
 | `disabled` | `boolean` | `false` | Disable interaction. |
 | `style` | `CSSProperties` | — | Additional inline styles. |
@@ -2105,7 +2160,7 @@ export default function Example({ image = './examples/grove.webp' }: { image?: s
     { label: t('客厅落地灯', 'Floor lamp'), icon: LampFloor, left: '54%', top: '67%' },
     { label: t('餐厅吊灯', 'Dining light'), icon: LampCeiling, left: '61%', top: '35%' },
     { label: t('卧室风扇', 'Bedroom fan'), icon: Fan, left: '32%', top: '23%' },
-    { label: t('厨房主灯', 'Kitchen light'), icon: Lightbulb, left: '81%', top: '48%' },
+    { label: t('厨房主灯', 'Kitchen light'), icon: Lightbulb, left: '73%', top: '48%' },
   ]
   const current = pins[selected]
   return (
@@ -2115,6 +2170,7 @@ export default function Example({ image = './examples/grove.webp' }: { image?: s
         {pins.map(({ label, icon, left, top }, i) => (
           <DevicePin
             key={i}
+            compact
             deviceId={'pin-' + i}
             label={label}
             icon={icon}

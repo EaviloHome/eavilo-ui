@@ -133,7 +133,7 @@ export function Gallery({
       ) : (
         <div className={'doc-gallery' + (list ? ' as-list' : '')} key={revision}>
           {items.map((item) => (
-            <article key={item.id} className="doc-card">
+            <article key={item.id} className="doc-card" data-glass="card">
               <Stage item={item} />
               <a className="doc-card-caption" href={componentPath(item)}>
                 <div>

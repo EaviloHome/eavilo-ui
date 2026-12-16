@@ -9,6 +9,10 @@
 body {
   margin: 0;
   font-size: var(--md);
+  background:
+    radial-gradient(ellipse at top left, #2c4261aa, transparent 62%),
+    radial-gradient(ellipse at top right, #5538227d, transparent 60%), var(--bg);
+  background-attachment: fixed;
 }
 .doc-app a,
 .doc-nav a {
@@ -27,8 +31,8 @@ body {
   inset-block-start: 0;
   z-index: 90;
   height: var(--top);
-  background: var(--bg);
-  border-bottom: 1px solid var(--hair);
+  --panel-glass: rgb(24 26 31/0.76);
+  border-bottom: 1px solid var(--glass-line);
 }
 .doc-top {
   display: flex;
@@ -116,7 +120,7 @@ body {
 }
 .doc-locale .btn {
   gap: 7px;
-  padding-inline-end: 4px;
+  padding-inline: 12px;
   color: var(--text2);
   font-size: var(--sm);
 }
@@ -182,8 +186,8 @@ body {
   position: sticky;
   top: var(--top);
   height: calc(100dvh - var(--top));
-  border-inline-end: 1px solid var(--hair);
-  background: var(--bg);
+  --seam: 0 1px 0 0;
+  border-inline-end: 1px solid var(--glass-line);
 }
 .doc-nav {
   height: 100%;

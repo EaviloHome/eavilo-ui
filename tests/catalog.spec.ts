@@ -95,6 +95,8 @@ test('Overview exposes every component, categories, view preference and bilingua
   await field.press('Escape')
   await expect(page.locator('.doc-detail')).toBeVisible()
   await page.locator('.doc-locale button').click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+  await page.getByRole('option', { name: 'English' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await page.reload()
   await expect(page.locator('h1')).toContainText('3D device pin')

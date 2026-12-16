@@ -231,7 +231,7 @@ export function App() {
       >
         {t('跳至内容', 'Skip to content')}
       </a>
-      <header className={'doc-header' + (mobileSearch ? ' searching' : '')}>
+      <header data-glass="panel" className={'doc-header' + (mobileSearch ? ' searching' : '')}>
         <div className="doc-top">
           <Icon
             className="mobile-menu"
@@ -308,7 +308,7 @@ export function App() {
         </div>
       </header>
       <div className="doc-body">
-        <aside className="doc-rail">
+        <aside className="doc-rail" data-glass="panel">
           <Sidebar view={view} />
         </aside>
         {menu && (

@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { Icon } from './Actions.js'
 import { useLocale } from '../locale.js'
+import { trackReflections, usePresence } from './motion.js'
 // A pointer click in WebKit does not necessarily give the button focus.
 // Retain the initiating control just for this interaction, including a menu
 // trigger if the menu itself was removed when it opened the dialog.
@@ -27,7 +28,7 @@ function returnControl() {
   invocation = null
   if (last && performance.now() - last.time < 350) {
     const button = last.button.deref()
-    if (button?.isConnected) return button
+    if (button?.isConnected && !button.closest('[inert]')) return button
     const fallback = last.fallback?.deref()
     if (fallback?.isConnected) return fallback
   }
@@ -39,6 +40,7 @@ function restoreControl(el: Element | null) {
 }
 /** Delegated tooltip controller keeps the label mounted when moving along a toolbar. */
 export function Tips() {
+  useEffect(trackReflections, [])
   const [tip, show] = useState<{ el: HTMLElement; x: number; y: number; below: boolean } | null>(null)
   const key = useId()
   useEffect(() => {
@@ -234,6 +236,7 @@ export function Pop({
   className?: string
 }) {
   const [open, set] = useState(false)
+  const mounted = usePresence(open, 155)
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
@@ -241,7 +244,9 @@ export function Pop({
       if (e.target instanceof Node && !ref.current?.contains(e.target)) set(false)
     }
     const key = (e: KeyboardEvent) => {
+      if (e.target instanceof Element && e.target.closest('.select-popup')) return
       if (e.key === 'Escape') {
+        e.preventDefault()
         e.stopPropagation()
         set(false)
         ref.current?.querySelector('button')?.focus()
@@ -259,8 +264,8 @@ export function Pop({
   return (
     <div ref={ref} className={'popover ' + className}>
       <div onClick={() => set(!open)}>{button(open)}</div>
-      {open && (
-        <div className={'pop-menu surface ' + side}>
+      {mounted && (
+        <div inert={!open} className={'pop-menu surface ' + side}>
           {typeof children === 'function' ? children(() => set(false)) : children}
         </div>
       )}
