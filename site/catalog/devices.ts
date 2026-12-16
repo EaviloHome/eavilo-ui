@@ -1,0 +1,227 @@
+import type { Entry } from './schema.ts'
+import { props as p } from './props.ts'
+export const devices: Entry[] = [
+  {
+    name: 'DevicePin',
+    title: ['三维设备标记', '3D device pin'],
+    summary: [
+      '在三维视图上标记设备位置，并区分关闭、开启与选中状态。',
+      'Mark a device in a 3D view and distinguish off, on and selected states.',
+    ],
+    usage: [
+      '标记采用绝对定位。容器负责投影和坐标更新。点击只通知调用方，选中与通电分别设置。',
+      'The pin uses absolute positioning. The container handles projection and positioning. Selection and power are independent.',
+    ],
+    props: [
+      p.deviceId,
+      p.icon,
+      p.accessible,
+      p.on,
+      p.selected,
+      [
+        'onClick',
+        'MouseEventHandler<HTMLButtonElement>',
+        null,
+        '响应点击或键盘激活。',
+        'Handle click or keyboard activation.',
+      ],
+      p.disabled,
+      p.style,
+    ],
+    keywords: '3D 灯光 按钮 灯泡 圆形 三维 设备标记 点位 pin marker light bulb',
+    styles: ['markers'],
+  },
+  {
+    name: 'DeviceBadge',
+    title: ['二维设备标记', '2D device badge'],
+    summary: ['在 SVG 平面图上显示带圆形底色的设备符号。', 'Draw a device symbol on an SVG floor plan.'],
+    usage: [
+      '在 svg 中使用 transform 定位。size 小于 17 时显示为圆点。缩放、命中与选择交给画布处理。',
+      'Place it inside svg and position with transform. Sizes below 17 use a dot. The canvas handles scaling, hit testing and selection.',
+    ],
+    props: [
+      p.icon,
+      p.label,
+      p.on,
+      p.selected,
+      ['size', 'number', null, '圆盘直径，单位为 SVG 用户单位。', 'Disc diameter in SVG user units.'],
+      ['transform', 'string', '—', 'SVG 分组的变换。', 'Transformation of the SVG group.'],
+    ],
+    keywords: '2D SVG 平面图 设备 标记 灯光 图标 point badge',
+    native: 'g',
+    styles: ['markers'],
+  },
+  {
+    name: 'DeviceRow',
+    title: ['设备列表项', 'Device row'],
+    summary: [
+      '展示设备名称、房间、读数和独立的开关。',
+      'Show a device name, room, reading and an independent switch.',
+    ],
+    usage: [
+      '点击设备主体触发详情回调。disabled 只禁用开关，离线时仍然可以查看。长名称自动截断。',
+      'Click the main area for details. disabled only locks the switch so the device remains inspectable offline. Long names truncate.',
+    ],
+    props: [
+      p.deviceId,
+      p.icon,
+      p.label,
+      ['location', 'string', null, '所在房间。', 'Room containing the device.'],
+      ['value', 'string', null, '状态或读数。', 'Readable state or measurement.'],
+      p.checked,
+      p.changeBool,
+      [
+        'onInspect',
+        'MouseEventHandler<HTMLButtonElement>',
+        null,
+        '打开详情，可记录 e.currentTarget 用于恢复焦点。',
+        'Open details. Store e.currentTarget to restore focus.',
+      ],
+      ['disabled', 'boolean', 'false', '仅禁用开关。', 'Disable only the switch.'],
+    ],
+    keywords: '智能家居 住户 列表 详情 开关 设备 智能灯 list row',
+    styles: ['resident'],
+  },
+  {
+    name: 'SceneButton',
+    title: ['场景按钮', 'Scene button'],
+    summary: [
+      '执行一个住宅场景，成功后显示确认图标。',
+      'Run a scene and show confirmation when it succeeds.',
+    ],
+    usage: [
+      '在执行成功后设置 active。场景逻辑和清除确认状态的时机由调用方决定。示例只在本地切换显示。',
+      'Set active on success. The caller runs the scene and decides when to clear confirmation. This example changes only local presentation.',
+    ],
+    props: [
+      p.icon,
+      p.label,
+      [
+        'active',
+        'boolean',
+        'false',
+        '用确认图标和强调色反馈成功。',
+        'Show a checkmark and success styling.',
+      ],
+      [
+        'onClick',
+        'MouseEventHandler<HTMLButtonElement>',
+        null,
+        '响应点击或键盘激活。',
+        'Handle click or keyboard activation.',
+      ],
+      p.disabled,
+    ],
+    keywords: '回家 晚安 观影 联动 一键 场景 按钮 routine automation night',
+    styles: ['resident'],
+  },
+  {
+    name: 'PowerRow',
+    title: ['电源控制', 'Power row'],
+    summary: [
+      '把设备图标、开关名称、状态读数和电源开关放在一行。',
+      'Pair an icon, power label, live reading and toggle in one row.',
+    ],
+    usage: [
+      'checked 决定高亮状态。value 只负责文字展示，单位和离线文案由调用方提供。',
+      'checked controls highlighting. Format the value, units and offline text in the calling view.',
+    ],
+    props: [
+      p.icon,
+      p.label,
+      ['value', 'ReactNode', null, '向用户显示的当前读数。', 'Current reading to display.'],
+      p.checked,
+      p.changeBool,
+      p.disabled,
+    ],
+    keywords: '电源 设备控制 灯光 灯泡 开关 power light switch',
+    styles: ['devices'],
+  },
+  {
+    name: 'RangeField',
+    title: ['读数控制组', 'Value control'],
+    summary: [
+      '在调节器上方并列显示名称和格式化读数。',
+      'Align a label and formatted reading above a control.',
+    ],
+    usage: [
+      '为子控件补充可访问名称。把百分号或温度单位加到 value 中，子控件仍然接收数字。',
+      'Give the child an accessible name. Format units in value while passing numbers to the control.',
+    ],
+    props: [
+      p.label,
+      ['value', 'ReactNode', null, '向用户显示的当前读数。', 'Current reading to display.'],
+      p.children,
+    ],
+    keywords: '亮度 滑动条 读数 调节 值 百分比 slider range output',
+    styles: ['devices'],
+  },
+  {
+    name: 'Thermostat',
+    title: ['温度调节', 'Thermostat'],
+    summary: [
+      '通过加减按钮逐步设置目标温度。',
+      'Set a target temperature in steps with plus and minus buttons.',
+    ],
+    usage: [
+      '示例采用摄氏度。传入有效的初始值、正步长和上下限，达到边界后对应按钮会禁用。',
+      'The example uses Celsius. Supply a valid initial value, positive step and bounds. Buttons disable at the limits.',
+    ],
+    props: [
+      ['value', 'number', null, '当前温度。', 'Current temperature.'],
+      [
+        'onChange',
+        '(next: number) => void',
+        null,
+        '返回限制在上下限内的目标温度。',
+        'Receive the next temperature within bounds.',
+      ],
+      ['min', 'number', '16', '最低温度。', 'Minimum temperature.'],
+      ['max', 'number', '30', '最高温度。', 'Maximum temperature.'],
+      ['step', 'number', '1', '每次调整的度数。', 'Degrees per step.'],
+      p.disabled,
+    ],
+    keywords: '空调 温控器 温度 加减 摄氏度 climate temperature ac',
+    styles: ['devices'],
+  },
+  {
+    name: 'TonePicker',
+    title: ['灯光色调', 'Light tones'],
+    summary: [
+      '从烛光、暖白、自然光等六种预设灯色中选择。',
+      'Choose one of six light presets including amber, warm and neutral.',
+    ],
+    usage: [
+      '回调返回小写十六进制颜色值。选色后是否同时开灯和恢复亮度，由设备逻辑决定。',
+      'The callback returns a lowercase hex color. Device logic decides whether to turn on the light or restore brightness.',
+    ],
+    props: [
+      p.color,
+      ['onChange', '(hex: string) => void', null, '接收选中的预设色。', 'Receive the selected preset.'],
+      p.disabled,
+    ],
+    keywords: '灯光 颜色 色温 调色 色调 暖白 light temperature color picker',
+    styles: ['devices'],
+  },
+  {
+    name: 'DeviceGroup',
+    title: ['设备控制组', 'Device controls'],
+    summary: [
+      '把同一台设备的开关、亮度和色调组合成一个可整体禁用的区域。',
+      'Group a device’s power, brightness and tone controls in one fieldset.',
+    ],
+    usage: [
+      '组合控件只管理展示。示例保留上一次亮度，真实设备状态、通信和重试在调用方处理。',
+      'This example retains the last brightness. Handle device state, transport and retries in the application.',
+    ],
+    props: [
+      p.disabled,
+      ['aria-label', 'string', '—', '整组控件的名称。', 'Accessible name of the group.'],
+      p.children,
+      p.className,
+    ],
+    keywords: '设备控制面板 组合 电源 亮度 灯光 controls group fieldset',
+    native: 'fieldset',
+    styles: ['devices'],
+  },
+]

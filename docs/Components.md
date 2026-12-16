@@ -1,0 +1,2649 @@
+# Eavilo UI component reference
+
+Generated from the live TSX examples and catalog. Run `npm run docs` after changing an example or prop.
+
+[Setup](../README.md) · [简体中文](组件用法.md) · [Live catalog](https://ui.eavilo.com/?lang=en#/components)
+
+## Get started
+
+Browse 48 components and 14 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+
+Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
+
+Install the release package in a React 19 project.
+
+```sh
+npm install lucide-react@^1.92.0 https://github.com/EaviloHome/eavilo-ui/releases/download/v0.1.0/eavilo-ui-0.1.0.tgz
+```
+
+```tsx
+import { createRoot } from 'react-dom/client'
+import { Button, Language, Tips, initLocale, useLocale } from '@eavilo/ui'
+import '@eavilo/ui/styles.css'
+
+initLocale()
+
+function App() {
+  const { t } = useLocale()
+  return (
+    <>
+      <Language />
+      <Button type="button" variant="primary">
+        {t('保存草稿', 'Save draft')}
+      </Button>
+      <Tips />
+    </>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(<App />)
+```
+
+### Language helpers
+
+| API | Use |
+| --- | --- |
+| `initLocale()` | Read the language preference and set the document language before mounting. |
+| `setLocale('zh' \| 'en')` | Set Simplified Chinese or English. |
+| `useLocale()` | Get zh, t and toggle, with updates when the language changes. |
+| `tr(zh, en)` | Select text by locale outside React. |
+| `zhNow()` | Check if the current language is Simplified Chinese. |
+| `swapLocale()` | Toggle between the two languages. |
+
+## Index
+
+| Category | Components |
+| --- | --- |
+| Basics | [Button](#button) · [Icon button](#icon) · [Link button](#link-button) · [Logo](#logo) · [Language](#language) |
+| Forms | [Input](#input) · [Text area](#textarea) · [Select](#select) · [Choice](#choice) · [Checkbox](#checkbox) · [Toggle](#toggle) · [Setting switch](#switch) · [Slider](#slider) · [Number field](#num) · [Text field](#text-field) · [Color input](#color-input) · [Swatches](#swatches) |
+| Layout | [Inline](#inline) · [Stack](#stack) · [Surface](#surface) · [Property row](#row) · [Collapsible section](#fold) |
+| Navigation | [Segments](#segments) · [Segment](#segment) · [Popover](#pop) · [Menu button](#menu-button) · [Menu item](#menu-item) · [Object row](#tree-item) · [Focus panel](#focus-panel) |
+| Feedback | [Dialog](#dialog) · [Dialog actions](#dialog-actions) · [Tooltip](#tips) · [Toast](#toast) · [Hint](#hint) · [Inline error](#inline-error) · [Spinner](#spinner) · [Brand loader](#loader) · [Waiting](#waiting) · [Load failure](#failed) |
+| Smart home | [3D device pin](#device-pin) · [2D device badge](#device-badge) · [Device row](#device-row) · [Scene button](#scene-button) · [Power row](#power-row) · [Value control](#range-field) · [Thermostat](#thermostat) · [Light tones](#tone-picker) · [Device controls](#device-group) |
+
+## Basics
+
+<a id="button"></a>
+
+### Button
+
+Run an action such as saving a draft or publishing a home.
+
+Give one primary action visual emphasis. Set type="button" for actions that should leave a form unsubmitted.
+
+Accepts common `button` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'default' \| 'primary' \| 'plain' \| 'light'` | `'default'` | Default, primary, transparent or light appearance. |
+| `size` | `'default' \| 'small'` | `'default'` | Standard or compact size. |
+| `full` | `boolean` | `false` | Fill the available width. |
+| `danger` | `boolean` | `false` | Mark a destructive action with warning text. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `type` | `'button' \| 'submit' \| 'reset'` | `submit` | Submits by default inside a form. |
+| `onClick` | `MouseEventHandler` | — | Respond to a click or keyboard activation. |
+| `children` | `ReactNode` | — | Text, icons or both. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/button)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState } from 'react'
+import { Check } from 'lucide-react'
+import { Button, Inline, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [saved, setSaved] = useState(false)
+  return (
+    <Inline>
+      <Button type="button" onClick={() => setSaved(false)}>
+        {t('取消', 'Cancel')}
+      </Button>
+      <Button type="button" variant="primary" onClick={() => setSaved(true)}>
+        {saved && <Check size={15} />}
+        {saved ? t('已保存', 'Saved') : t('保存', 'Save')}
+      </Button>
+    </Inline>
+  )
+}
+```
+
+#### Types and sizes
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/button/appearance)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { Button, Inline, Stack, useLocale } from '@eavilo/ui'
+export default function Example() {
+  const { t } = useLocale()
+  return (
+    <Stack>
+      {(['default', 'small'] as const).map((size) => (
+        <Inline key={size} style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
+          <Button type="button" size={size}>
+            {t('默认', 'Default')}
+          </Button>
+          <Button type="button" size={size} variant="primary">
+            {t('主要', 'Primary')}
+          </Button>
+          <Button type="button" size={size} variant="light">
+            {t('明亮', 'Light')}
+          </Button>
+          <Button type="button" size={size} variant="plain">
+            {t('简洁', 'Plain')}
+          </Button>
+          <Button type="button" size={size} danger>
+            {t('删除', 'Delete')}
+          </Button>
+        </Inline>
+      ))}
+    </Stack>
+  )
+}
+```
+
+#### Disabled and busy
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/button/state)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css` · `@eavilo/ui/styles/feedback.css`
+
+```tsx
+import { useEffect, useState } from 'react'
+import { Button, Inline, Spinner, useLocale } from '@eavilo/ui'
+export default function Example() {
+  const { t } = useLocale()
+  const [busy, set] = useState(false)
+  useEffect(() => {
+    if (!busy) return
+    const timer = window.setTimeout(() => set(false), 1600)
+    return () => window.clearTimeout(timer)
+  }, [busy])
+  return (
+    <Inline style={{ flexWrap: 'wrap' }}>
+      <Button type="button" disabled>
+        {t('不可用', 'Disabled')}
+      </Button>
+      <Button type="button" disabled={busy} aria-busy={busy} variant="primary" onClick={() => set(true)}>
+        {busy && <Spinner aria-hidden />}
+        {busy ? t('发布中…', 'Publishing…') : t('发布', 'Publish')}
+      </Button>
+    </Inline>
+  )
+}
+```
+
+<a id="icon"></a>
+
+### Icon button `Icon`
+
+A compact toolbar action with a name and optional shortcut hint.
+
+Describe the action with label and indicate pressed state with active. Register your own key bindings for keys.
+
+Accepts common `button` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `icon` | `LucideIcon` | Required | Pass the icon component itself. |
+| `label` | `string` | Required | Give the control an accessible name. |
+| `active` | `boolean` | — | Maps to aria-pressed. |
+| `keys` | `string` | — | Shortcut text in the tooltip. |
+| `size` | `number` | `18` | Icon size in pixels. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `onClick` | `MouseEventHandler` | — | Respond to a click or keyboard activation. |
+| `children` | `ReactNode` | — | Text, icons or both. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/icon)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState } from 'react'
+import { MousePointer2, Hand, Pencil, Ruler } from 'lucide-react'
+import { Icon, Inline, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [active, choose] = useState(0)
+  const tools = [
+    [MousePointer2, t('选择', 'Select'), 'V'],
+    [Hand, t('平移', 'Pan'), 'H'],
+    [Pencil, t('绘制', 'Draw'), 'D'],
+    [Ruler, t('测量', 'Measure'), 'M'],
+  ] as const
+  return (
+    <Inline data-tools>
+      {tools.map(([icon, label, keys], i) => (
+        <Icon
+          key={keys}
+          icon={icon}
+          label={label}
+          keys={keys}
+          active={i === active}
+          onClick={() => choose(i)}
+        />
+      ))}
+    </Inline>
+  )
+}
+```
+
+#### Shortcuts
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/icon/tools)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState } from 'react'
+import { Icon, Inline, useLocale } from '@eavilo/ui'
+import { ZoomIn, ZoomOut } from 'lucide-react'
+export default function Example() {
+  const { t } = useLocale()
+  const [zoom, set] = useState(100)
+  const step = (n: number) => set((value) => Math.min(200, Math.max(20, value + n)))
+  return (
+    <Inline
+      data-tools
+      onKeyDown={(e) => {
+        if (e.key === '+' || e.key === '-') {
+          e.preventDefault()
+          step(e.key === '+' ? 10 : -10)
+        }
+      }}
+    >
+      <Icon
+        label={t('缩小', 'Zoom out')}
+        icon={ZoomOut}
+        keys="−"
+        disabled={zoom <= 20}
+        onClick={() => step(-10)}
+      />
+      <output className="numeric">{zoom}%</output>
+      <Icon
+        label={t('放大', 'Zoom in')}
+        icon={ZoomIn}
+        keys="+"
+        disabled={zoom >= 200}
+        onClick={() => step(10)}
+      />
+    </Inline>
+  )
+}
+```
+
+<a id="link-button"></a>
+
+### Link button `LinkButton`
+
+Style a real link as a button so users can copy its address or open a new tab.
+
+Set a destination with href. Add rel="noopener" when opening an external page in a new tab.
+
+Accepts common `a` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `href` | `string` | — | Link destination. |
+| `target` | `string` | `_self` | Target browsing context. |
+| `variant` | `'default' \| 'primary' \| 'plain' \| 'light'` | `'default'` | Default, primary, transparent or light appearance. |
+| `size` | `'default' \| 'small'` | `'default'` | Standard or compact size. |
+| `full` | `boolean` | `false` | Fill the available width. |
+| `danger` | `boolean` | `false` | Mark a destructive action with warning text. |
+| `children` | `ReactNode` | — | Text, icons or both. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/link-button)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { ArrowUpRight } from 'lucide-react'
+import { LinkButton, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  return (
+    <LinkButton variant="light" href="#/guide">
+      {t('快速开始', 'Quick start')} <ArrowUpRight size={15} />
+    </LinkButton>
+  )
+}
+```
+
+<a id="logo"></a>
+
+### Logo
+
+Render the Eavilo wordmark or compact symbol.
+
+Switch to the symbol on narrow screens. Use an empty alt when nearby text already names the brand.
+
+Accepts common `img` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `mark` | `boolean` | `false` | Show the symbol only. |
+| `collapseAt` | `number` | — | Switch to the symbol at or below this viewport width in pixels. |
+| `alt` | `string` | `Eavilo` | Alternative text. |
+| `width` | `number \| string` | — | Rendered width. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/logo)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { Logo } from '@eavilo/ui'
+
+export default function Example() {
+  return <Logo width={118} />
+}
+```
+
+#### Symbol
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/logo/mark)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { Logo } from '@eavilo/ui'
+export default function Example() {
+  return <Logo mark width={44} />
+}
+```
+
+<a id="language"></a>
+
+### Language
+
+Switch the page between Simplified Chinese and English.
+
+Call initLocale() before mounting. Views subscribed through useLocale() update together. The choice persists on the current origin.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `compact` | `boolean` | `false` | Use an icon for narrow toolbars. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/language)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { Language } from '@eavilo/ui'
+
+export default function Example() {
+  return <Language />
+}
+```
+
+## Forms
+
+<a id="input"></a>
+
+### Input
+
+Enter a single line of text, an email, a password or a search query.
+
+Supply a visible label or aria-label. Update a controlled value in onChange.
+
+Accepts common `input` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `type` | `HTMLInputTypeAttribute` | `text` | Choose a browser input type. |
+| `name` | `string` | — | Field name for form submission. |
+| `value` | `string` | — | Controlled content. Use defaultValue for an initial value. |
+| `placeholder` | `string` | — | Hint shown when empty. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `onChange` | `ChangeEventHandler<HTMLInputElement>` | — | Read the current value from the event. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/input)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useState } from 'react'
+import { Input, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [value, change] = useState('')
+  return (
+    <Input
+      aria-label={t('家庭名称', 'Home name')}
+      placeholder={t('请输入家庭名称', 'Enter a home name')}
+      value={value}
+      onChange={(e) => change(e.currentTarget.value)}
+    />
+  )
+}
+```
+
+#### Reveal password
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/input/password)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState, useId } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
+import { Icon, Input, Inline, useLocale } from '@eavilo/ui'
+export default function Example() {
+  const { t } = useLocale()
+  const [show, set] = useState(false)
+  const id = useId()
+  return (
+    <Inline>
+      <Input
+        id={id}
+        autoComplete="off"
+        aria-label={t('示例密码', 'Demo password')}
+        defaultValue="Eavilo"
+        type={show ? 'text' : 'password'}
+      />
+      <Icon
+        icon={show ? EyeOff : Eye}
+        aria-controls={id}
+        label={show ? t('隐藏密码', 'Hide password') : t('显示密码', 'Show password')}
+        onClick={() => set(!show)}
+      />
+    </Inline>
+  )
+}
+```
+
+<a id="textarea"></a>
+
+### Text area `Textarea`
+
+Write a description, a note or a design brief.
+
+Set the initial height with rows and cap length with maxLength. Keep the field keyboard accessible.
+
+Accepts common `textarea` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `rows` | `number` | `2` | Initial visible lines. |
+| `name` | `string` | — | Field name for form submission. |
+| `value` | `string` | — | Controlled content. Use defaultValue for an initial value. |
+| `placeholder` | `string` | — | Hint shown when empty. |
+| `maxLength` | `number` | — | Maximum length in UTF-16 code units. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `onChange` | `ChangeEventHandler<HTMLTextAreaElement>` | — | Read the latest text. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/textarea)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { Textarea, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  return (
+    <Textarea
+      rows={2}
+      maxLength={160}
+      aria-label={t('设计需求', 'Design brief')}
+      placeholder={t('描述理想中的客厅…', 'Describe your living room…')}
+    />
+  )
+}
+```
+
+<a id="select"></a>
+
+### Select
+
+Choose from a bounded list such as the rooms in a home.
+
+Use stable identifiers for values. Translate the visible label without losing the selection.
+
+Accepts common `select` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | — | Field name for form submission. |
+| `value` | `string \| string[]` | — | Current selected value. |
+| `multiple` | `boolean` | `false` | Allow multiple choices. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `onChange` | `ChangeEventHandler<HTMLSelectElement>` | — | Read the selection from currentTarget. |
+| `children` | `ReactNode` | Required | Supply option or optgroup elements. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/select)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useState } from 'react'
+import { Select, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [room, choose] = useState('living')
+  return (
+    <Select
+      aria-label={t('选择房间', 'Choose room')}
+      value={room}
+      onChange={(e) => choose(e.currentTarget.value)}
+    >
+      <option value="living">{t('客厅', 'Living room')}</option>
+      <option value="study">{t('书房', 'Study')}</option>
+      <option value="bed">{t('卧室', 'Bedroom')}</option>
+    </Select>
+  )
+}
+```
+
+<a id="choice"></a>
+
+### Choice
+
+Select a plan or file format, or trigger a one-time action with a full-width button.
+
+Keep the selected value in the parent. Set active for selectable options and omit it for one-time actions.
+
+Accepts common `button` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `active` | `boolean` | — | Highlight the current option. Omit to leave aria-pressed unset. |
+| `onClick` | `MouseEventHandler` | — | Respond to a click or keyboard activation. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `children` | `ReactNode` | — | Text, icons or both. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/choice)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/fields.css`
+
+```tsx
+import { useState } from 'react'
+import { Box, Check, FileJson } from 'lucide-react'
+import { Choice, Stack, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [model, select] = useState(false)
+  return (
+    <Stack role="group" aria-label={t('导出格式', 'Export format')} style={{ gap: 8 }}>
+      <Choice active={!model} onClick={() => select(false)}>
+        <FileJson size={18} />
+        {t('住宅工程', 'Project')}
+        {!model && <Check size={16} />}
+      </Choice>
+      <Choice active={model} onClick={() => select(true)}>
+        <Box size={18} />
+        {t('三维模型', '3D model')}
+        {model && <Check size={16} />}
+      </Choice>
+    </Stack>
+  )
+}
+```
+
+<a id="checkbox"></a>
+
+### Checkbox
+
+Select independent options, such as devices to include in a routine.
+
+Wrap text and input in a label to extend the click target. Read checked for the selection.
+
+Accepts common `input` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | — | Field name for form submission. |
+| `checked` | `boolean` | — | Controlled selection. |
+| `defaultChecked` | `boolean` | `false` | Initial uncontrolled selection. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `onChange` | `ChangeEventHandler<HTMLInputElement>` | — | Read the current value from the event. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/checkbox)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { Checkbox, Inline, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  return (
+    <Inline>
+      <label className="row">
+        <Checkbox defaultChecked />
+        {t('灯光', 'Lights')}
+      </label>
+      <label className="row">
+        <Checkbox />
+        {t('窗帘', 'Blinds')}
+      </label>
+    </Inline>
+  )
+}
+```
+
+<a id="toggle"></a>
+
+### Toggle
+
+Switch between on and off in a compact space.
+
+Name the controlled feature with label. Press Space to toggle. onChange receives the next boolean.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | Required | Give the control an accessible name. |
+| `checked` | `boolean` | Required | Current switch state. |
+| `onChange` | `(next: boolean) => void` | Required | Receive the next switch state. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/toggle)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState } from 'react'
+import { Inline, Toggle, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [lights, setLights] = useState(true)
+  const [fan, setFan] = useState(false)
+  return (
+    <Inline style={{ gap: 18 }}>
+      <Toggle label={t('顶灯', 'Ceiling light')} checked={lights} onChange={setLights} />
+      <Toggle label={t('风扇', 'Fan')} checked={fan} onChange={setFan} />
+      <Toggle label={t('离线设备', 'Offline device')} disabled checked={false} onChange={() => {}} />
+    </Inline>
+  )
+}
+```
+
+<a id="switch"></a>
+
+### Setting switch `Switch`
+
+Align a visible setting name with a switch in an inspector.
+
+The callback receives a boolean. Use Toggle alone for compact controls and Switch for a labeled row.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | Required | Name shown to the user. |
+| `on` | `boolean` | Required | Whether the device is on. |
+| `change` | `(next: boolean) => void` | Required | Receive the next state. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/switch)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/fields.css`
+
+```tsx
+import { useState } from 'react'
+import { Switch, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [on, change] = useState(true)
+  return <Switch label={t('智能吸附', 'Snapping')} on={on} change={change} />
+}
+```
+
+<a id="slider"></a>
+
+### Slider
+
+Drag the thumb or use arrow keys to adjust values such as brightness or curtain position.
+
+Read currentTarget.valueAsNumber. The application decides when to preview a change and when to send a command.
+
+Accepts common `input` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string \| number` | — | Controlled value. |
+| `min` | `string \| number` | `0` | Lower bound. |
+| `max` | `string \| number` | `100` | Upper bound. |
+| `step` | `string \| number` | `1` | Step size or any. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `onChange` | `ChangeEventHandler<HTMLInputElement>` | — | Read the current value from the event. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/slider)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState } from 'react'
+import { Sun } from 'lucide-react'
+import { Inline, Slider, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [value, set] = useState(68)
+  return (
+    <Inline style={{ gap: 12 }}>
+      <Sun size={17} aria-hidden />
+      <Slider
+        aria-label={t('亮度', 'Brightness')}
+        value={value}
+        min={0}
+        max={100}
+        onChange={(e) => set(e.currentTarget.valueAsNumber)}
+      />
+      <output className="numeric" style={{ minWidth: '5ch', textAlign: 'end' }}>
+        {value}%
+      </output>
+    </Inline>
+  )
+}
+```
+
+<a id="num"></a>
+
+### Number field `Num`
+
+Edit dimensions or angles and commit on blur or Enter.
+
+For mm, value and change use meters. Limits and step use millimeters. Other units pass through unchanged. Escape restores the old value.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | Required | Name shown to the user. |
+| `value` | `number` | Required | Value in model units. |
+| `change` | `(next: number) => void` | Required | Validated, bounded and converted value. |
+| `unit` | `string` | `mm` | Unit shown in the field. |
+| `min` | `number` | `-500000` | Minimum displayed value. |
+| `max` | `number` | `500000` | Maximum displayed value. |
+| `step` | `number` | `10` | Step in display units. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/num)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/fields.css`
+
+```tsx
+import { useState } from 'react'
+import { Num, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [height, set] = useState(2.8)
+  return (
+    <Num label={t('层高', 'Floor height')} value={height} min={1800} max={6000} unit="mm" change={set} />
+  )
+}
+```
+
+#### Angle limits
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/num/angle)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/fields.css`
+
+```tsx
+import { useState } from 'react'
+import { Num, useLocale } from '@eavilo/ui'
+export default function Example() {
+  const { t } = useLocale()
+  const [angle, set] = useState(30)
+  return (
+    <Num
+      label={t('旋转角度', 'Rotation')}
+      value={angle}
+      min={-180}
+      max={180}
+      step={15}
+      unit="°"
+      change={set}
+    />
+  )
+}
+```
+
+<a id="text-field"></a>
+
+### Text field `TextField`
+
+Rename a room or item and commit when editing ends.
+
+The input accepts up to 60 characters. Blur or Enter trims whitespace and commits changes. Escape reverts the draft.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | Required | Name shown to the user. |
+| `value` | `string` | Required | Last committed text. |
+| `placeholder` | `string` | — | Hint shown when empty. |
+| `change` | `(value: string) => void` | Required | Commit the edited value. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/text-field)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useState } from 'react'
+import { TextField, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [value, change] = useState(t('阅读角', 'Reading nook'))
+  return <TextField label={t('物品名称', 'Object name')} value={value} change={change} />
+}
+```
+
+<a id="color-input"></a>
+
+### Color input `ColorInput`
+
+Open the system color picker to choose a custom device or material color.
+
+Prefer six-digit hexadecimal values. The native picker follows the operating system.
+
+Accepts common `input` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | — | Controlled color, such as #edce91. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `onChange` | `ChangeEventHandler<HTMLInputElement>` | — | Read the current value from the event. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/color-input)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState } from 'react'
+import { ColorInput, Inline, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [value, change] = useState('#edce91')
+  return (
+    <Inline>
+      <ColorInput
+        aria-label={t('自选颜色', 'Custom color')}
+        value={value}
+        onChange={(e) => change(e.currentTarget.value)}
+      />
+      <output className="numeric">{value.toUpperCase()}</output>
+    </Inline>
+  )
+}
+```
+
+<a id="swatches"></a>
+
+### Swatches
+
+Choose a preset material swatch or pick a custom color.
+
+Presets commit immediately. Custom colors commit on blur. Give each preset a unique color value.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `color` | `string` | Required | Selected hexadecimal value. |
+| `colors` | `readonly string[]` | `palette` | Defaults to 12 material colors. |
+| `change` | `(value: string) => void` | Required | Commit the edited value. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/swatches)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/fields.css`
+
+```tsx
+import { useState } from 'react'
+import { Swatches } from '@eavilo/ui'
+
+export default function Example() {
+  const [color, change] = useState('#52766e')
+  return <Swatches color={color} change={change} />
+}
+```
+
+#### Custom palette
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/swatches/custom)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/fields.css`
+
+```tsx
+import { useState } from 'react'
+import { Swatches } from '@eavilo/ui'
+const colors = ['#efddc9', '#e3bd9c', '#c8a78b', '#99806c', '#957257', '#694d3a']
+export default function Example() {
+  const [color, set] = useState(colors[2])
+  return <Swatches color={color} colors={colors} change={set} />
+}
+```
+
+## Layout
+
+<a id="inline"></a>
+
+### Inline
+
+Align a row of controls vertically with an 8 px gap.
+
+Use between to separate the two ends. Allow wrapping when content could overflow on small screens.
+
+Accepts common `div` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `between` | `boolean` | `false` | Distribute items across the row. |
+| `children` | `ReactNode` | Required | Content inside the container. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/inline)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState } from 'react'
+import { LampDesk } from 'lucide-react'
+import { Inline, Toggle, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [on, set] = useState(true)
+  const name = t('阅读灯', 'Reading light')
+  return (
+    <Inline between>
+      <Inline>
+        <LampDesk size={18} />
+        {name}
+      </Inline>
+      <Toggle checked={on} label={name} onChange={set} />
+    </Inline>
+  )
+}
+```
+
+<a id="stack"></a>
+
+### Stack
+
+Stack form fields or settings with a 16 px gap.
+
+Use as="fieldset" with disabled to disable nested form controls as a group.
+
+Accepts common `div / fieldset` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `as` | `'div' \| 'fieldset'` | `'div'` | Choose the root element. |
+| `disabled` | `boolean` | `false` | Available for fieldsets only. |
+| `children` | `ReactNode` | Required | Content inside the container. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/stack)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/fields.css`
+
+```tsx
+import { useState } from 'react'
+import { Stack, Switch, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [grid, setGrid] = useState(true)
+  const [dims, setDims] = useState(false)
+  return (
+    <Stack>
+      <Switch label={t('显示网格', 'Grid')} on={grid} change={setGrid} />
+      <Switch label={t('尺寸标注', 'Dimensions')} on={dims} change={setDims} />
+    </Stack>
+  )
+}
+```
+
+<a id="surface"></a>
+
+### Surface
+
+Apply the shared elevated surface, shadow and radius to panels or toolbars.
+
+Set padding to suit the content. Group toolbar tooltips with data-tools.
+
+Accepts common `div` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | Required | Content inside the container. |
+| `className` | `string` | — | Extra class on the root element. |
+| `style` | `CSSProperties` | — | Additional inline styles. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/surface)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState } from 'react'
+import { Minus, Plus } from 'lucide-react'
+import { Icon, Inline, Surface, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [zoom, set] = useState(100)
+  return (
+    <Surface style={{ padding: 4 }}>
+      <Inline data-tools>
+        <Icon
+          icon={Minus}
+          label={t('缩小', 'Zoom out')}
+          disabled={zoom <= 50}
+          onClick={() => set(zoom - 10)}
+        />
+        <output className="numeric" style={{ minWidth: '5ch', textAlign: 'center' }}>
+          {zoom}%
+        </output>
+        <Icon
+          icon={Plus}
+          label={t('放大', 'Zoom in')}
+          disabled={zoom >= 200}
+          onClick={() => set(zoom + 10)}
+        />
+      </Inline>
+    </Surface>
+  )
+}
+```
+
+<a id="row"></a>
+
+### Property row `Row`
+
+Pair a property name with a value or control on the same row.
+
+The title is visible text. Give an interactive child its own label or aria-label.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | Required | Property name on the left. |
+| `children` | `ReactNode` | Required | Content inside the container. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/row)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/fields.css`
+
+```tsx
+import { Row, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  return (
+    <Row title={t('套内面积', 'Net area')}>
+      <span className="numeric">92.6 m²</span>
+    </Row>
+  )
+}
+```
+
+<a id="fold"></a>
+
+### Collapsible section `Fold`
+
+Group related content under a collapsible heading with an optional count.
+
+The button exposes aria-expanded. Children unmount on collapse, so store persistent edits in the parent.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | Required | Name shown to the user. |
+| `count` | `number` | — | Number alongside the title. |
+| `initial` | `boolean` | `false` | Expand on first mount. |
+| `children` | `ReactNode` | Required | Content inside the container. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/fold)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/fields.css`
+
+```tsx
+import { Fold, Row, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  return (
+    <Fold label={t('房间', 'Rooms')} count={2} initial>
+      <Row title={t('客厅', 'Living room')}>31 m²</Row>
+      <Row title={t('卧室', 'Bedroom')}>18 m²</Row>
+    </Fold>
+  )
+}
+```
+
+## Navigation
+
+<a id="segments"></a>
+
+### Segments
+
+Group mutually exclusive views such as plan, model and split view.
+
+Name the group with aria-label. Store selection in the parent and set active on the selected item.
+
+Accepts common `div` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `aria-label` | `string` | — | Accessible name of the group. |
+| `children` | `ReactNode` | Required | Provide Segment items in display order. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/segments)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState } from 'react'
+import { Box, PanelsLeftBottom, Columns2 } from 'lucide-react'
+import { Segment, Segments, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [mode, setMode] = useState('3D')
+  return (
+    <Segments aria-label={t('视图模式', 'View mode')}>
+      <Segment active={mode === '2D'} onClick={() => setMode('2D')}>
+        <PanelsLeftBottom size={15} />
+        2D
+      </Segment>
+      <Segment active={mode === '3D'} onClick={() => setMode('3D')}>
+        <Box size={15} />
+        3D
+      </Segment>
+      <Segment
+        active={mode === 'split'}
+        aria-label={t('分屏', 'Split view')}
+        onClick={() => setMode('split')}
+      >
+        <Columns2 size={15} />
+      </Segment>
+    </Segments>
+  )
+}
+```
+
+<a id="segment"></a>
+
+### Segment
+
+Render one selectable item within a segmented control.
+
+Place inside Segments. Add aria-label to icon-only options. Focus with Tab and activate with Space or Enter.
+
+Accepts common `button` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `active` | `boolean` | Required | Mark selected and set aria-pressed. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `onClick` | `MouseEventHandler` | — | Respond to a click or keyboard activation. |
+| `children` | `ReactNode` | — | Text, icons or both. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/segment)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState } from 'react'
+import { Segment, Segments, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [local, set] = useState(true)
+  return (
+    <Segments aria-label={t('资产来源', 'Assets')}>
+      <Segment active={local} onClick={() => set(true)}>
+        {t('我的', 'Mine')}
+      </Segment>
+      <Segment active={!local} onClick={() => set(false)}>
+        {t('内置', 'Built-in')}
+      </Segment>
+    </Segments>
+  )
+}
+```
+
+<a id="pop"></a>
+
+### Popover `Pop`
+
+Open a menu or short chooser next to its trigger.
+
+Close by focusing or clicking outside, or pressing Escape. Call close() after choosing. Avoid clipping the menu with ancestor overflow.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `button` | `(open: boolean) => ReactNode` | Required | Render the trigger using the open state. |
+| `children` | `ReactNode \| ((close: () => void) => ReactNode)` | Required | Use a render function to receive close. |
+| `side` | `'start' \| 'end'` | `'end'` | Align with the start or end of the trigger. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/pop)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useState } from 'react'
+import { Layers, Check } from 'lucide-react'
+import { MenuButton, MenuItem, Pop, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [floor, choose] = useState(1)
+  const name = (n: number) => t('第 ' + n + ' 层', 'Floor ' + n)
+  return (
+    <Pop
+      side="start"
+      button={(open) => <MenuButton expanded={open} icon={Layers} label={name(floor)} />}
+    >
+      {(close) =>
+        [1, 2, 3].map((n) => (
+          <MenuItem
+            key={n}
+            onClick={() => {
+              choose(n)
+              close()
+            }}
+          >
+            {name(n)} {n === floor && <Check size={15} />}
+          </MenuItem>
+        ))
+      }
+    </Pop>
+  )
+}
+```
+
+#### Open a dialog
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/pop/dialog)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useState } from 'react'
+import { MenuButton, MenuItem, Pop, Dialog, Input, useLocale } from '@eavilo/ui'
+import { PenLine } from 'lucide-react'
+export default function Example() {
+  const { t } = useLocale()
+  const [open, show] = useState(false)
+  const [text, set] = useState('')
+  const title = t('重命名', 'Rename')
+  return (
+    <>
+      <Pop
+        button={(expanded) => (
+          <MenuButton expanded={expanded} label={text || t('我的家庭', 'My household')} />
+        )}
+      >
+        {(close) => (
+          <MenuItem
+            onClick={() => {
+              close()
+              show(true)
+            }}
+          >
+            <PenLine size={16} />
+            {title}
+          </MenuItem>
+        )}
+      </Pop>
+      {open && (
+        <Dialog title={title} onClose={() => show(false)}>
+          <Input
+            data-autofocus
+            aria-label={title}
+            value={text}
+            maxLength={20}
+            onChange={(e) => set(e.currentTarget.value)}
+          />
+        </Dialog>
+      )}
+    </>
+  )
+}
+```
+
+<a id="menu-button"></a>
+
+### Menu button `MenuButton`
+
+Show the current menu label, icon and expansion indicator.
+
+Use as the button of Pop. Pass the open state to expanded. A long name is truncated with its full title available.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | Required | Name shown to the user. |
+| `expanded` | `boolean` | Required | Maps to aria-expanded. |
+| `icon` | `LucideIcon` | — | Leading icon. |
+| `extra` | `ReactNode` | — | Additional content after the label. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/menu-button)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useState } from 'react'
+import { House } from 'lucide-react'
+import { MenuButton, MenuItem, Pop, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [home, choose] = useState(0)
+  const homes = [t('栖木公寓', 'Grove Apartment'), t('湖畔小屋', 'Lake House')]
+  return (
+    <Pop button={(open) => <MenuButton icon={House} label={homes[home]} expanded={open} />}>
+      {(close) =>
+        homes.map((name, i) => (
+          <MenuItem
+            key={i}
+            onClick={() => {
+              choose(i)
+              close()
+            }}
+          >
+            {name}
+          </MenuItem>
+        ))
+      }
+    </Pop>
+  )
+}
+```
+
+<a id="menu-item"></a>
+
+### Menu item `MenuItem`
+
+Provide a full-width menu action with an optional leading icon.
+
+The default type is button. To dismiss a popover after selection, call the close function from Pop in onClick.
+
+Accepts common `button` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onClick` | `MouseEventHandler` | — | Respond to a click or keyboard activation. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `children` | `ReactNode` | — | Text, icons or both. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/menu-item)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useState } from 'react'
+import { Star, Check } from 'lucide-react'
+import { MenuItem, Surface, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [saved, save] = useState(false)
+  return (
+    <Surface style={{ padding: 6 }}>
+      <MenuItem aria-pressed={saved} onClick={() => save(!saved)}>
+        {saved ? <Check size={16} /> : <Star size={16} />}
+        {saved ? t('已收藏', 'Saved') : t('加入收藏', 'Add to favorites')}
+      </MenuItem>
+    </Surface>
+  )
+}
+```
+
+<a id="tree-item"></a>
+
+### Object row `TreeItem`
+
+Show a room, furnishing or device with a measurement or status on the right.
+
+Click to select. Optionally handle onDoubleClick to locate an item. Manage hierarchy in a panel or Fold. Omit active for a detail link.
+
+Accepts common `button` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `active` | `boolean` | — | Mark the selected row. Omit for a regular action button. |
+| `onClick` | `MouseEventHandler` | — | Respond to a click or keyboard activation. |
+| `onDoubleClick` | `MouseEventHandler` | — | Notify the caller on double click. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `children` | `ReactNode` | — | Text, icons or both. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/tree-item)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/fields.css`
+
+```tsx
+import { useState } from 'react'
+import { Bed, Sofa, Utensils } from 'lucide-react'
+import { TreeItem, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [selected, select] = useState(0)
+  const rooms = [
+    { icon: Sofa, name: t('客厅', 'Living room'), area: '26.8' },
+    { icon: Utensils, name: t('餐厅', 'Dining room'), area: '12.0' },
+    { icon: Bed, name: t('卧室', 'Bedroom'), area: '17.5' },
+  ]
+  return (
+    <div role="group" aria-label={t('房间', 'Rooms')}>
+      {rooms.map(({ icon: Glyph, name, area }, index) => (
+        <TreeItem key={index} active={selected === index} onClick={() => select(index)}>
+          <Glyph size={16} />
+          <span className="ellipsis" title={name}>
+            {name}
+          </span>
+          <small className="numeric">{area} m²</small>
+        </TreeItem>
+      ))}
+    </div>
+  )
+}
+```
+
+<a id="focus-panel"></a>
+
+### Focus panel `FocusPanel`
+
+Move focus to an auxiliary panel on open and back to its trigger on close.
+
+The surrounding page stays interactive. Escape requests closure. Use Dialog when interaction with the background must be blocked.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | Required | Give the control an accessible name. |
+| `close` | `() => void` | Required | Unmount the panel when dismissal is requested. |
+| `className` | `string` | Required | Layout and styling class on the aside. |
+| `children` | `ReactNode` | Required | Content inside the container. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/focus-panel)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState } from 'react'
+import { PanelRight, X } from 'lucide-react'
+import { Button, FocusPanel, Icon, Inline, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [open, set] = useState(false)
+  const title = t('属性面板', 'Inspector')
+  const close = () => set(false)
+  return (
+    <div>
+      <Button type="button" aria-expanded={open} onClick={() => set(!open)}>
+        <PanelRight size={16} />
+        {title}
+      </Button>
+      {open && (
+        <FocusPanel close={close} label={title} className="surface">
+          <Inline between style={{ paddingInline: 8 }}>
+            {t('客厅', 'Living room')}
+            <Icon icon={X} label={t('关闭', 'Close')} onClick={close} />
+          </Inline>
+        </FocusPanel>
+      )}
+    </div>
+  )
+}
+```
+
+## Feedback
+
+<a id="dialog"></a>
+
+### Dialog
+
+Collect a short input or confirm an important action in a modal window.
+
+Mount conditionally and add data-autofocus to the initial control. Escape, backdrop clicks and the close button call onClose.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | Required | Dialog heading and accessible name. |
+| `subtitle` | `string` | — | Description under the title. |
+| `onClose` | `() => void` | Required | Dismiss the dialog in the parent. |
+| `children` | `ReactNode` | Required | Content inside the container. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/dialog)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useState } from 'react'
+import { Plus } from 'lucide-react'
+import { Button, Dialog, DialogActions, Input, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [open, set] = useState(false)
+  const [name, save] = useState('')
+  const close = () => set(false)
+  return (
+    <>
+      <Button type="button" onClick={() => set(true)}>
+        <Plus size={16} />
+        {name || t('新建家庭', 'New home')}
+      </Button>
+      {open && (
+        <Dialog title={t('家庭信息', 'Home details')} onClose={close}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              save(String(new FormData(e.currentTarget).get('home')).trim())
+              close()
+            }}
+          >
+            <label>
+              {t('家庭名称', 'Home name')}
+              <Input name="home" required data-autofocus defaultValue={name} maxLength={24} />
+            </label>
+            <DialogActions>
+              <Button type="button" variant="plain" onClick={close}>
+                {t('取消', 'Cancel')}
+              </Button>
+              <Button type="submit" variant="primary">
+                {t('保存', 'Save')}
+              </Button>
+            </DialogActions>
+          </form>
+        </Dialog>
+      )}
+    </>
+  )
+}
+```
+
+<a id="dialog-actions"></a>
+
+### Dialog actions `DialogActions`
+
+Align secondary and primary actions at the foot of a dialog, wrapping as needed.
+
+Place confirmation last. Set type="button" on a cancel action inside a form.
+
+Accepts common `div` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | Required | Content inside the container. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/dialog-actions)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useState } from 'react'
+import { Check } from 'lucide-react'
+import { Button, DialogActions, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [ok, set] = useState(false)
+  return (
+    <DialogActions>
+      <Button type="button" variant="plain" onClick={() => set(false)}>
+        {t('取消', 'Cancel')}
+      </Button>
+      <Button type="button" variant="primary" onClick={() => set(true)}>
+        {ok && <Check size={14} />}
+        {ok ? t('已确认', 'Confirmed') : t('确认', 'Confirm')}
+      </Button>
+    </DialogActions>
+  )
+}
+```
+
+<a id="tips"></a>
+
+### Tooltip `Tips`
+
+Provide hover and keyboard hints for a group of controls.
+
+Mount Tips once near the root. The first hover takes 500 ms and switching within 400 ms is immediate in the same group. Keyboard focus shows hints immediately. Touch actions work without hovering.
+
+The following attributes belong on the trigger or its container.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data-tip` | `string` | Required | Hint text on the trigger. |
+| `data-keyhint` | `string` | — | Key hint on the trigger. |
+| `data-tools` | `string` | — | Grouping attribute on a container. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/tips)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { useState } from 'react'
+import { Button, Inline, Tips, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [side, set] = useState(0)
+  return (
+    <Inline data-tools>
+      <Button
+        type="button"
+        variant={side === 0 ? 'default' : 'plain'}
+        data-tip={t('切换到平面图', 'Switch to plan')}
+        data-keyhint="1"
+        onClick={() => set(0)}
+      >
+        2D
+      </Button>
+      <Button
+        type="button"
+        variant={side === 1 ? 'default' : 'plain'}
+        data-tip={t('切换到三维视图', 'Switch to model')}
+        data-keyhint="2"
+        onClick={() => set(1)}
+      >
+        3D
+      </Button>
+    </Inline>
+  )
+}
+// Mount once in the application shell.
+export function TooltipRoot() {
+  return <Tips />
+}
+```
+
+<a id="toast"></a>
+
+### Toast
+
+Announce a result near the top of the screen without moving focus.
+
+Control duration and dismissal in the parent. Use status for routine updates and error for urgent failures.
+
+Accepts common `div` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `error` | `boolean` | `false` | Use error styling and switch the default role from status to alert. |
+| `children` | `ReactNode` | Required | Content inside the container. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/toast)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/feedback.css`
+
+```tsx
+import { useState, useEffect } from 'react'
+import { Check, X } from 'lucide-react'
+import { Button, Icon, Toast, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [notice, set] = useState(0)
+  useEffect(() => {
+    if (!notice) return
+    const timer = window.setTimeout(() => set(0), 3000)
+    return () => window.clearTimeout(timer)
+  }, [notice])
+  return (
+    <>
+      <Button type="button" onClick={() => set((n) => n + 1)}>
+        {t('显示提示', 'Show message')}
+      </Button>
+      {!!notice && (
+        <Toast>
+          <Check size={16} />
+          {t('草稿已保存', 'Draft saved')}
+          <Icon icon={X} label={t('关闭', 'Close')} size={14} className="small" onClick={() => set(0)} />
+        </Toast>
+      )}
+    </>
+  )
+}
+```
+
+#### Retry a failure
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/toast/error)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/feedback.css`
+
+```tsx
+import { useState } from 'react'
+import { Button, Toast, useLocale } from '@eavilo/ui'
+export default function Example() {
+  const { t } = useLocale()
+  const [failure, set] = useState(false)
+  return (
+    <>
+      <Button type="button" onClick={() => set(true)}>
+        {t('模拟失败', 'Simulate failure')}
+      </Button>
+      {failure && (
+        <Toast error>
+          {t('保存失败', 'Save failed')}
+          <Button type="button" size="small" onClick={() => set(false)}>
+            {t('重试', 'Retry')}
+          </Button>
+        </Toast>
+      )}
+    </>
+  )
+}
+```
+
+<a id="hint"></a>
+
+### Hint
+
+Add short contextual help near a field, action or amount.
+
+Give the hint an id and reference it with aria-describedby on its control.
+
+Accepts common `p` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | — | Text, icons or both. |
+| `id` | `string` | — | A unique identifier for associated controls. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/hint)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/feedback.css`
+
+```tsx
+import { Info } from 'lucide-react'
+import { Hint, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  return (
+    <Hint>
+      <Info size={15} aria-hidden />
+      {t('发布后，家庭成员就能看到更新。', 'Publish to share updates with your household.')}
+    </Hint>
+  )
+}
+```
+
+<a id="inline-error"></a>
+
+### Inline error `InlineError`
+
+Place an error and a recovery step next to the affected action or field.
+
+Mount on error and remove after recovery. Use an id with aria-describedby to connect the message to its field.
+
+Accepts common `p / small / div` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `as` | `'p' \| 'small' \| 'div'` | `'p'` | Choose a root element that fits the page. |
+| `children` | `ReactNode` | Required | Content inside the container. |
+| `id` | `string` | — | Identifier for an associated control. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/inline-error)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useId, useState } from 'react'
+import { InlineError, Input, useLocale } from '@eavilo/ui'
+export default function Example() {
+  const { t } = useLocale()
+  const [name, change] = useState('')
+  const id = useId()
+  const invalid = !name.trim()
+  return (
+    <div style={{ display: 'grid', gap: 6 }}>
+      <Input
+        aria-label={t('设备名称', 'Device name')}
+        aria-invalid={invalid}
+        aria-describedby={invalid ? id : undefined}
+        value={name}
+        placeholder={t('设备名称', 'Device name')}
+        onChange={(e) => change(e.currentTarget.value)}
+      />
+      {invalid && <InlineError id={id}>{t('请填写设备名称。', 'Enter a device name.')}</InlineError>}
+    </div>
+  )
+}
+```
+
+<a id="spinner"></a>
+
+### Spinner
+
+Indicate progress in a button or a small region.
+
+For a standalone spinner, set role="status" and aria-label. Hide the decoration with aria-hidden when a visible label is present.
+
+Accepts common `span / i` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `as` | `'span' \| 'i'` | `'span'` | Choose the inline root element. |
+| `className` | `string` | — | Extra class on the root element. |
+| `aria-label` | `string` | — | Accessible progress description. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/spinner)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css` · `@eavilo/ui/styles/feedback.css`
+
+```tsx
+import { Inline, Spinner, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  return (
+    <Inline role="status">
+      <Spinner aria-hidden />
+      {t('正在保存…', 'Saving…')}
+    </Inline>
+  )
+}
+```
+
+<a id="loader"></a>
+
+### Brand loader `Loader`
+
+Use the Eavilo symbol during loading with support for reduced motion.
+
+Reserve space using size. Pass an empty alt when a visible message already describes the loading state.
+
+Accepts common `img` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `number` | `42` | Image width and height in pixels. |
+| `src` | `string` | `loader.svg` | Override the packaged asset. |
+| `alt` | `string` | `自动 / Auto` | Defaults to a localized loading label. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/loader)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { Loader } from '@eavilo/ui'
+
+export default function Example() {
+  return <Loader size={48} />
+}
+```
+
+<a id="waiting"></a>
+
+### Waiting
+
+Center the loading symbol while a page is waiting for data.
+
+The component reserves 70dvh. The catalog reduces the preview height. For small areas use Spinner or Loader.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `src` | `string` | `loader.svg` | Alternative loading image. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/waiting)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/feedback.css`
+
+```tsx
+import { Waiting } from '@eavilo/ui'
+
+export default function Example() {
+  return <Waiting />
+}
+```
+
+<a id="failed"></a>
+
+### Load failure `Failed`
+
+Explain a loading problem and offer a retry action.
+
+Keep the message clear. The caller handles retrying, loading state and network requests.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `message` | `string` | Required | User-facing error message. |
+| `retry` | `() => void` | Required | Called when Retry is pressed. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/failed)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/feedback.css`
+
+```tsx
+import { useState } from 'react'
+import { Check } from 'lucide-react'
+import { Button, Failed, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [ready, set] = useState(false)
+  return ready ? (
+    <Button type="button" onClick={() => set(false)}>
+      <Check size={16} />
+      {t('已恢复，重置演示', 'Restored · Reset')}
+    </Button>
+  ) : (
+    <Failed message={t('暂时无法载入家庭。', 'Unable to load homes.')} retry={() => set(true)} />
+  )
+}
+```
+
+## Smart home
+
+<a id="device-pin"></a>
+
+### 3D device pin `DevicePin`
+
+Mark a device in a 3D view and distinguish off, on and selected states.
+
+The pin uses absolute positioning. The container handles projection and positioning. Selection and power are independent.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `deviceId` | `string` | Required | Stable device identifier. |
+| `icon` | `LucideIcon` | Required | Pass the icon component itself. |
+| `label` | `string` | Required | Give the control an accessible name. |
+| `on` | `boolean` | Required | Whether the device is on. |
+| `selected` | `boolean` | `false` | Highlight the selected device. |
+| `onClick` | `MouseEventHandler<HTMLButtonElement>` | Required | Handle click or keyboard activation. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `style` | `CSSProperties` | — | Additional inline styles. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/device-pin)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/markers.css`
+
+```tsx
+import { useState } from 'react'
+import { Lightbulb, Fan, LampFloor } from 'lucide-react'
+import { DevicePin, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [choice, choose] = useState(2)
+  const pins = [
+    [Lightbulb, t('顶灯', 'Ceiling light'), true],
+    [Fan, t('风扇', 'Fan'), false],
+    [LampFloor, t('落地灯', 'Floor lamp'), true],
+  ] as const
+  return (
+    <div style={{ position: 'relative', width: 150, height: 30 }}>
+      {pins.map(([icon, label, on], i) => (
+        <DevicePin
+          key={i}
+          deviceId={'demo-' + i}
+          icon={icon}
+          label={label}
+          on={on}
+          selected={choice === i}
+          style={{ left: i * 60 }}
+          onClick={() => choose(i)}
+        />
+      ))}
+    </div>
+  )
+}
+```
+
+#### In a home
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/device-pin/home)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/markers.css` · `@eavilo/ui/styles/devices.css`
+
+This example uses a [static rendering](https://ui.eavilo.com/examples/grove.webp). Pass your own image URL through image. Pins and controls only change local state.
+
+```tsx
+import { useState } from 'react'
+import { LampFloor, Lightbulb, LampCeiling, Fan } from 'lucide-react'
+import { DevicePin, PowerRow, Surface, useLocale } from '@eavilo/ui'
+export default function Example({ image = './examples/grove.webp' }: { image?: string }) {
+  const { t } = useLocale()
+  const [selected, select] = useState(0)
+  const [power, set] = useState([true, true, false, true])
+  const pins = [
+    { label: t('客厅落地灯', 'Floor lamp'), icon: LampFloor, left: '54%', top: '67%' },
+    { label: t('餐厅吊灯', 'Dining light'), icon: LampCeiling, left: '61%', top: '35%' },
+    { label: t('卧室风扇', 'Bedroom fan'), icon: Fan, left: '32%', top: '23%' },
+    { label: t('厨房主灯', 'Kitchen light'), icon: Lightbulb, left: '81%', top: '48%' },
+  ]
+  const current = pins[selected]
+  return (
+    <div style={{ display: 'grid', justifyItems: 'center', width: '100%' }}>
+      <div style={{ position: 'relative', width: '100%', maxWidth: 540 }}>
+        <img width="100%" alt={t('示例住宅', 'Sample home')} src={image} />
+        {pins.map(({ label, icon, left, top }, i) => (
+          <DevicePin
+            key={i}
+            deviceId={'pin-' + i}
+            label={label}
+            icon={icon}
+            on={power[i]}
+            selected={i === selected}
+            style={{ left, top, translate: '-50% -50%' }}
+            onClick={() => select(i)}
+          />
+        ))}
+      </div>
+      <Surface style={{ padding: 12, width: '100%', maxWidth: 300 }}>
+        <PowerRow
+          label={current.label}
+          icon={current.icon}
+          checked={power[selected]}
+          value={power[selected] ? t('开启', 'On') : t('关闭', 'Off')}
+          onChange={(checked) => set((values) => values.map((v, i) => (i === selected ? checked : v)))}
+        />
+      </Surface>
+    </div>
+  )
+}
+```
+
+<a id="device-badge"></a>
+
+### 2D device badge `DeviceBadge`
+
+Draw a device symbol on an SVG floor plan.
+
+Place it inside svg and position with transform. Sizes below 17 use a dot. The canvas handles scaling, hit testing and selection.
+
+Accepts common `g` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `icon` | `LucideIcon` | Required | Pass the icon component itself. |
+| `label` | `string` | Required | Name shown to the user. |
+| `on` | `boolean` | Required | Whether the device is on. |
+| `selected` | `boolean` | `false` | Highlight the selected device. |
+| `size` | `number` | Required | Disc diameter in SVG user units. |
+| `transform` | `string` | — | Transformation of the SVG group. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/device-badge)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/markers.css`
+
+```tsx
+import { Lightbulb, AirVent, Blinds } from 'lucide-react'
+import { DeviceBadge, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  return (
+    <svg
+      width={162}
+      height={48}
+      viewBox="0 0 162 48"
+      role="img"
+      aria-label={t('设备图例', 'Device legend')}
+    >
+      <DeviceBadge
+        icon={Lightbulb}
+        label={t('吸顶灯', 'Light')}
+        on
+        size={30}
+        transform="translate(24 24)"
+      />
+      <DeviceBadge
+        icon={AirVent}
+        label={t('空调', 'AC')}
+        on={false}
+        size={30}
+        transform="translate(81 24)"
+      />
+      <DeviceBadge
+        icon={Blinds}
+        label={t('窗帘', 'Curtains')}
+        on
+        selected
+        size={30}
+        transform="translate(138 24)"
+      />
+    </svg>
+  )
+}
+```
+
+#### Zoom levels
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/device-badge/size)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/markers.css` · `@eavilo/ui/styles/devices.css`
+
+```tsx
+import { useState } from 'react'
+import { LampDesk } from 'lucide-react'
+import { DeviceBadge, RangeField, Slider, Stack, useLocale } from '@eavilo/ui'
+export default function Example() {
+  const { t } = useLocale()
+  const [size, set] = useState(20)
+  const label = t('直径', 'Diameter')
+  return (
+    <Stack>
+      <svg width={196} height={52} viewBox="0 0 196 52" role="img" aria-label={t('书桌灯', 'Desk lamp')}>
+        <DeviceBadge
+          label={t('桌灯', 'Lamp')}
+          transform="translate(98 26)"
+          size={size}
+          on
+          icon={LampDesk}
+        />
+      </svg>
+      <RangeField label={label} value={size}>
+        <Slider
+          aria-label={label}
+          min={10}
+          max={42}
+          value={size}
+          onChange={(e) => set(e.currentTarget.valueAsNumber)}
+        />
+      </RangeField>
+    </Stack>
+  )
+}
+```
+
+<a id="device-row"></a>
+
+### Device row `DeviceRow`
+
+Show a device name, room, reading and an independent switch.
+
+Click the main area for details. disabled only locks the switch so the device remains inspectable offline. Long names truncate.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `deviceId` | `string` | Required | Stable device identifier. |
+| `icon` | `LucideIcon` | Required | Pass the icon component itself. |
+| `label` | `string` | Required | Name shown to the user. |
+| `location` | `string` | Required | Room containing the device. |
+| `value` | `string` | Required | Readable state or measurement. |
+| `checked` | `boolean` | Required | Current switch state. |
+| `onChange` | `(next: boolean) => void` | Required | Receive the next switch state. |
+| `onInspect` | `MouseEventHandler<HTMLButtonElement>` | Required | Open details. Store e.currentTarget to restore focus. |
+| `disabled` | `boolean` | `false` | Disable only the switch. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/device-row)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/resident.css` · `@eavilo/ui/styles/devices.css`
+
+```tsx
+import { useState } from 'react'
+import { LampCeiling } from 'lucide-react'
+import { DeviceRow, Dialog, PowerRow, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [on, set] = useState(true)
+  const [open, show] = useState(false)
+  const label = t('吸顶灯', 'Ceiling light')
+  const value = on ? '80%' : t('关闭', 'Off')
+  return (
+    <>
+      <DeviceRow
+        deviceId="light"
+        icon={LampCeiling}
+        label={label}
+        location={t('客厅', 'Lounge')}
+        value={value}
+        checked={on}
+        onChange={set}
+        onInspect={() => show(true)}
+      />
+      {open && (
+        <Dialog title={label} onClose={() => show(false)}>
+          <PowerRow
+            icon={LampCeiling}
+            label={t('电源', 'Power')}
+            value={value}
+            checked={on}
+            onChange={set}
+          />
+        </Dialog>
+      )}
+    </>
+  )
+}
+```
+
+#### Offline device
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/device-row/offline)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/resident.css`
+
+```tsx
+import { useState } from 'react'
+import { Lightbulb } from 'lucide-react'
+import { DeviceRow, Dialog, useLocale } from '@eavilo/ui'
+export default function Example() {
+  const { t } = useLocale()
+  const [open, set] = useState(false)
+  const label = t(
+    '二楼书房窗边阅读区的嵌入式调光灯',
+    'Dimmable reading light by the upstairs study window',
+  )
+  return (
+    <>
+      <DeviceRow
+        deviceId="reading"
+        label={label}
+        icon={Lightbulb}
+        location={t('书房', 'Study')}
+        value={t('离线', 'Offline')}
+        checked={false}
+        disabled
+        onChange={() => {}}
+        onInspect={() => set(true)}
+      />
+      {open && (
+        <Dialog title={label} onClose={() => set(false)}>
+          <p>{t('设备离线，暂时无法操作。', 'The device is offline. Controls are unavailable.')}</p>
+        </Dialog>
+      )}
+    </>
+  )
+}
+```
+
+<a id="scene-button"></a>
+
+### Scene button `SceneButton`
+
+Run a scene and show confirmation when it succeeds.
+
+Set active on success. The caller runs the scene and decides when to clear confirmation. This example changes only local presentation.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `icon` | `LucideIcon` | Required | Pass the icon component itself. |
+| `label` | `string` | Required | Name shown to the user. |
+| `active` | `boolean` | `false` | Show a checkmark and success styling. |
+| `onClick` | `MouseEventHandler<HTMLButtonElement>` | Required | Handle click or keyboard activation. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/scene-button)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css` · `@eavilo/ui/styles/resident.css`
+
+```tsx
+import { useState, useEffect } from 'react'
+import { House, Moon } from 'lucide-react'
+import { Inline, SceneButton, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [active, set] = useState('')
+  useEffect(() => {
+    if (!active) return
+    const id = window.setTimeout(() => set(''), 1850)
+    return () => window.clearTimeout(id)
+  }, [active])
+  return (
+    <Inline>
+      <SceneButton
+        label={t('回家', 'Home')}
+        icon={House}
+        active={active === 'home'}
+        onClick={() => set('home')}
+      />
+      <SceneButton
+        label={t('晚安', 'Sleep')}
+        icon={Moon}
+        active={active === 'night'}
+        onClick={() => set('night')}
+      />
+    </Inline>
+  )
+}
+```
+
+<a id="power-row"></a>
+
+### Power row `PowerRow`
+
+Pair an icon, power label, live reading and toggle in one row.
+
+checked controls highlighting. Format the value, units and offline text in the calling view.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `icon` | `LucideIcon` | Required | Pass the icon component itself. |
+| `label` | `string` | Required | Name shown to the user. |
+| `value` | `ReactNode` | Required | Current reading to display. |
+| `checked` | `boolean` | Required | Current switch state. |
+| `onChange` | `(next: boolean) => void` | Required | Receive the next switch state. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/power-row)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/devices.css`
+
+```tsx
+import { useState } from 'react'
+import { Lightbulb } from 'lucide-react'
+import { PowerRow, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [on, set] = useState(true)
+  return (
+    <PowerRow
+      icon={Lightbulb}
+      label={t('客厅主灯', 'Living room light')}
+      checked={on}
+      onChange={set}
+      value={on ? '75%' : t('关闭', 'Off')}
+    />
+  )
+}
+```
+
+<a id="range-field"></a>
+
+### Value control `RangeField`
+
+Align a label and formatted reading above a control.
+
+Give the child an accessible name. Format units in value while passing numbers to the control.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | Required | Name shown to the user. |
+| `value` | `ReactNode` | Required | Current reading to display. |
+| `children` | `ReactNode` | Required | Content inside the container. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/range-field)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/devices.css`
+
+```tsx
+import { useState } from 'react'
+import { RangeField, Slider, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [value, set] = useState(62)
+  const label = t('开合度', 'Curtain position')
+  return (
+    <RangeField label={label} value={value + '%'}>
+      <Slider aria-label={label} value={value} onChange={(e) => set(e.currentTarget.valueAsNumber)} />
+    </RangeField>
+  )
+}
+```
+
+<a id="thermostat"></a>
+
+### Thermostat
+
+Set a target temperature in steps with plus and minus buttons.
+
+The example uses Celsius. Supply a valid initial value, positive step and bounds. Buttons disable at the limits.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number` | Required | Current temperature. |
+| `onChange` | `(next: number) => void` | Required | Receive the next temperature within bounds. |
+| `min` | `number` | `16` | Minimum temperature. |
+| `max` | `number` | `30` | Maximum temperature. |
+| `step` | `number` | `1` | Degrees per step. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/thermostat)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/devices.css`
+
+```tsx
+import { useState } from 'react'
+import { Thermostat } from '@eavilo/ui'
+
+export default function Example() {
+  const [temp, set] = useState(24)
+  return <Thermostat value={temp} min={16} max={30} step={1} onChange={set} />
+}
+```
+
+#### Step and limits
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/thermostat/step)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/devices.css`
+
+```tsx
+import { useState } from 'react'
+import { Thermostat } from '@eavilo/ui'
+export default function Example() {
+  const [value, set] = useState(22)
+  return <Thermostat min={20} max={24} step={0.5} value={value} onChange={set} />
+}
+```
+
+<a id="tone-picker"></a>
+
+### Light tones `TonePicker`
+
+Choose one of six light presets including amber, warm and neutral.
+
+The callback returns a lowercase hex color. Device logic decides whether to turn on the light or restore brightness.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | Required | Current hexadecimal color. |
+| `onChange` | `(hex: string) => void` | Required | Receive the selected preset. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/tone-picker)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/devices.css`
+
+```tsx
+import { useState } from 'react'
+import { TonePicker } from '@eavilo/ui'
+
+export default function Example() {
+  const [tone, set] = useState('#ffdfac')
+  return <TonePicker value={tone} onChange={set} />
+}
+```
+
+<a id="device-group"></a>
+
+### Device controls `DeviceGroup`
+
+Group a device’s power, brightness and tone controls in one fieldset.
+
+This example retains the last brightness. Handle device state, transport and retries in the application.
+
+Accepts common `fieldset` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `aria-label` | `string` | — | Accessible name of the group. |
+| `children` | `ReactNode` | Required | Content inside the container. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/device-group)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/devices.css`
+
+```tsx
+import { useState } from 'react'
+import { LampDesk } from 'lucide-react'
+import { DeviceGroup, PowerRow, RangeField, Slider, TonePicker, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [on, power] = useState(true)
+  const [value, set] = useState(70)
+  const [tone, choose] = useState('#ffefcc')
+  const brightness = t('亮度', 'Brightness')
+  const lamp = t('书桌灯', 'Desk lamp')
+  return (
+    <DeviceGroup aria-label={lamp}>
+      <PowerRow
+        label={lamp}
+        icon={LampDesk}
+        checked={on}
+        onChange={power}
+        value={on ? value + '%' : t('关闭', 'Off')}
+      />
+      <RangeField label={brightness} value={(on ? value : 0) + '%'}>
+        <Slider
+          aria-label={brightness}
+          value={value}
+          disabled={!on}
+          onChange={(e) => set(e.currentTarget.valueAsNumber)}
+        />
+      </RangeField>
+      <TonePicker value={tone} disabled={!on} onChange={choose} />
+    </DeviceGroup>
+  )
+}
+```
+
+#### Climate control
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/device-group/climate-group)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/devices.css`
+
+```tsx
+import { useState } from 'react'
+import { AirVent } from 'lucide-react'
+import { DeviceGroup, PowerRow, RangeField, Thermostat, useLocale } from '@eavilo/ui'
+export default function Example() {
+  const { t } = useLocale()
+  const [on, power] = useState(true)
+  const [temp, set] = useState(24)
+  const label = t('空调', 'Air conditioning')
+  return (
+    <DeviceGroup aria-label={label}>
+      <PowerRow
+        icon={AirVent}
+        label={label}
+        checked={on}
+        onChange={power}
+        value={on ? t('制冷', 'Cooling') : t('关闭', 'Off')}
+      />
+      <RangeField label={t('目标温度', 'Target temperature')} value={temp + ' °C'}>
+        <Thermostat value={temp} onChange={set} disabled={!on} />
+      </RangeField>
+    </DeviceGroup>
+  )
+}
+```

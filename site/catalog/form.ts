@@ -1,0 +1,313 @@
+import type { Entry } from './schema.ts'
+import { props as p } from './props.ts'
+export const form: Entry[] = [
+  {
+    name: 'Input',
+    title: ['输入框', 'Input'],
+    summary: [
+      '输入单行文字、邮箱、密码或搜索词。',
+      'Enter a single line of text, an email, a password or a search query.',
+    ],
+    usage: [
+      '提供可见标签或 aria-label。受控输入框应在 onChange 中同步更新 value。',
+      'Supply a visible label or aria-label. Update a controlled value in onChange.',
+    ],
+    props: [
+      ['type', 'HTMLInputTypeAttribute', 'text', '选择浏览器输入类型。', 'Choose a browser input type.'],
+      p.name,
+      p.fieldValue,
+      p.placeholder,
+      p.disabled,
+      [
+        'onChange',
+        'ChangeEventHandler<HTMLInputElement>',
+        '—',
+        '从事件读取当前值。',
+        'Read the current value from the event.',
+      ],
+    ],
+    keywords: '表单 邮箱 搜索 密码 text search email',
+    native: 'input',
+  },
+  {
+    name: 'Textarea',
+    title: ['多行文本', 'Text area'],
+    summary: ['编辑一段说明、备注或设计需求。', 'Write a description, a note or a design brief.'],
+    usage: [
+      'rows 控制初始高度，可用 maxLength 限制输入长度。保持输入框可以用键盘访问。',
+      'Set the initial height with rows and cap length with maxLength. Keep the field keyboard accessible.',
+    ],
+    props: [
+      ['rows', 'number', '2', '初始可见行数。', 'Initial visible lines.'],
+      p.name,
+      p.fieldValue,
+      p.placeholder,
+      ['maxLength', 'number', '—', '最多可输入的字符单元数。', 'Maximum length in UTF-16 code units.'],
+      p.disabled,
+      [
+        'onChange',
+        'ChangeEventHandler<HTMLTextAreaElement>',
+        '—',
+        '读取当前文本。',
+        'Read the latest text.',
+      ],
+    ],
+    keywords: '文本域 备注 说明 提示词 prompt multiline',
+    native: 'textarea',
+  },
+  {
+    name: 'Select',
+    title: ['选择器', 'Select'],
+    summary: [
+      '用浏览器原生选择列表切换房间或其他有限选项。',
+      'Choose from a bounded list such as the rooms in a home.',
+    ],
+    usage: [
+      '选项用稳定的 ID 作 value。显示文字可以随语言切换，保留已选项。',
+      'Use stable identifiers for values. Translate the visible label without losing the selection.',
+    ],
+    props: [
+      p.name,
+      ['value', 'string | string[]', '—', '当前选项的值。', 'Current selected value.'],
+      ['multiple', 'boolean', 'false', '允许选择多项。', 'Allow multiple choices.'],
+      p.disabled,
+      [
+        'onChange',
+        'ChangeEventHandler<HTMLSelectElement>',
+        '—',
+        '从 currentTarget 读取所选值。',
+        'Read the selection from currentTarget.',
+      ],
+      [
+        'children',
+        'ReactNode',
+        null,
+        '放入 option 或 optgroup。',
+        'Supply option or optgroup elements.',
+      ],
+    ],
+    keywords: '下拉 选择 框 选项 dropdown option room',
+    native: 'select',
+  },
+  {
+    name: 'Choice',
+    title: ['选择项', 'Choice'],
+    summary: [
+      '用整行按钮选择方案或文件格式，也可触发单次操作。',
+      'Select a plan or file format, or trigger a one-time action with a full-width button.',
+    ],
+    usage: [
+      '同组互斥选项由父级保存选中值。传入 active 会设置 aria-pressed，普通操作省略 active。',
+      'Keep the selected value in the parent. Set active for selectable options and omit it for one-time actions.',
+    ],
+    props: [
+      [
+        'active',
+        'boolean',
+        '—',
+        '高亮当前选项，省略时不设置 aria-pressed。',
+        'Highlight the current option. Omit to leave aria-pressed unset.',
+      ],
+      p.click,
+      p.disabled,
+      p.content,
+      p.className,
+    ],
+    keywords: '单选 格式 卡片 文件类型 新建 方案 弹窗 option format selection card',
+    native: 'button',
+    styles: ['fields'],
+  },
+  {
+    name: 'Checkbox',
+    title: ['复选框', 'Checkbox'],
+    summary: [
+      '选择一个或多个独立选项，例如要纳入联动的设备。',
+      'Select independent options, such as devices to include in a routine.',
+    ],
+    usage: [
+      '用 label 包裹文字和复选框，扩大点击范围。读取 checked 判断是否选中。',
+      'Wrap text and input in a label to extend the click target. Read checked for the selection.',
+    ],
+    props: [
+      p.name,
+      ['checked', 'boolean', '—', '受控选中状态。', 'Controlled selection.'],
+      [
+        'defaultChecked',
+        'boolean',
+        'false',
+        '非受控模式的初始状态。',
+        'Initial uncontrolled selection.',
+      ],
+      p.disabled,
+      [
+        'onChange',
+        'ChangeEventHandler<HTMLInputElement>',
+        '—',
+        '从事件读取当前值。',
+        'Read the current value from the event.',
+      ],
+    ],
+    keywords: '勾选 多选 check multiple',
+    native: 'input',
+  },
+  {
+    name: 'Toggle',
+    title: ['开关', 'Toggle'],
+    summary: [
+      '在开启和关闭两种状态间切换，适合紧凑的工具区。',
+      'Switch between on and off in a compact space.',
+    ],
+    usage: [
+      '用 label 描述控制对象。聚焦后按空格切换，新的布尔值由 onChange 返回。',
+      'Name the controlled feature with label. Press Space to toggle. onChange receives the next boolean.',
+    ],
+    props: [p.accessible, p.checked, p.changeBool, p.disabled],
+    keywords: '切换 状态 kaiguan switch on off',
+  },
+  {
+    name: 'Switch',
+    title: ['设置开关', 'Setting switch'],
+    summary: [
+      '在属性面板中把设置名称与开关左右对齐。',
+      'Align a visible setting name with a switch in an inspector.',
+    ],
+    usage: [
+      '操作时只传回新的布尔值。开关逻辑可单独使用 Toggle，整行布局使用 Switch。',
+      'The callback receives a boolean. Use Toggle alone for compact controls and Switch for a labeled row.',
+    ],
+    props: [
+      p.label,
+      p.on,
+      ['change', '(next: boolean) => void', null, '接收切换后的状态。', 'Receive the next state.'],
+    ],
+    keywords: '设置 智能吸附 开关 toggle settings',
+    styles: ['fields'],
+  },
+  {
+    name: 'Slider',
+    title: ['滑块', 'Slider'],
+    summary: [
+      '拖动滑块或使用方向键调整亮度、开合度等连续数值。',
+      'Drag the thumb or use arrow keys to adjust values such as brightness or curtain position.',
+    ],
+    usage: [
+      '通过 currentTarget.valueAsNumber 取数。拖动预览与提交设备指令的时机由业务层控制。',
+      'Read currentTarget.valueAsNumber. The application decides when to preview a change and when to send a command.',
+    ],
+    props: [
+      ['value', 'string | number', '—', '受控数值。', 'Controlled value.'],
+      ['min', 'string | number', '0', '下限。', 'Lower bound.'],
+      ['max', 'string | number', '100', '上限。', 'Upper bound.'],
+      ['step', 'string | number', '1', '步长，也可以传 any。', 'Step size or any.'],
+      p.disabled,
+      [
+        'onChange',
+        'ChangeEventHandler<HTMLInputElement>',
+        '—',
+        '从事件读取当前值。',
+        'Read the current value from the event.',
+      ],
+    ],
+    keywords: '范围 进度条 拖动 亮度 百分比 range brightness',
+    native: 'input',
+  },
+  {
+    name: 'Num',
+    title: ['数值输入', 'Number field'],
+    summary: [
+      '按显示单位输入长度或角度，失焦或按回车时提交。',
+      'Edit dimensions or angles and commit on blur or Enter.',
+    ],
+    usage: [
+      'unit 为 mm 时，value 和 change 使用米，min、max、step 使用毫米。其他单位按原值读写。Esc 恢复原值。',
+      'For mm, value and change use meters. Limits and step use millimeters. Other units pass through unchanged. Escape restores the old value.',
+    ],
+    props: [
+      p.label,
+      ['value', 'number', null, '模型中的原始数值。', 'Value in model units.'],
+      [
+        'change',
+        '(next: number) => void',
+        null,
+        '校验、限幅和换算后的值。',
+        'Validated, bounded and converted value.',
+      ],
+      ['unit', 'string', 'mm', '输入框显示的单位。', 'Unit shown in the field.'],
+      ['min', 'number', '-500000', '显示值的下限。', 'Minimum displayed value.'],
+      ['max', 'number', '500000', '显示值的上限。', 'Maximum displayed value.'],
+      ['step', 'number', '10', '显示值的步长。', 'Step in display units.'],
+      p.disabled,
+    ],
+    keywords: '数字 长度 角度 尺寸 毫米 mm number unit field',
+    styles: ['fields'],
+  },
+  {
+    name: 'TextField',
+    title: ['文本属性', 'Text field'],
+    summary: [
+      '在属性面板中修改房间或物品名称，完成编辑后统一提交。',
+      'Rename a room or item and commit when editing ends.',
+    ],
+    usage: [
+      '输入长度最多为 60。失焦或回车时移除首尾空白，值变化才调用 change。Esc 撤回本次编辑。',
+      'The input accepts up to 60 characters. Blur or Enter trims whitespace and commits changes. Escape reverts the draft.',
+    ],
+    props: [
+      p.label,
+      ['value', 'string', null, '上一次提交的内容。', 'Last committed text.'],
+      p.placeholder,
+      ['change', '(value: string) => void', null, '提交编辑后的值。', 'Commit the edited value.'],
+    ],
+    keywords: '名称 文本 属性 编辑 rename blur commit',
+  },
+  {
+    name: 'ColorInput',
+    title: ['取色器', 'Color input'],
+    summary: [
+      '打开系统取色界面，为设备或材质选择自定义颜色。',
+      'Open the system color picker to choose a custom device or material color.',
+    ],
+    usage: [
+      '优先使用六位十六进制颜色值。原生取色面板的外观取决于操作系统。',
+      'Prefer six-digit hexadecimal values. The native picker follows the operating system.',
+    ],
+    props: [
+      ['value', 'string', '—', '受控颜色值，例如 #edce91。', 'Controlled color, such as #edce91.'],
+      p.disabled,
+      [
+        'onChange',
+        'ChangeEventHandler<HTMLInputElement>',
+        '—',
+        '从事件读取当前值。',
+        'Read the current value from the event.',
+      ],
+    ],
+    keywords: '颜色 拾色器 hex picker color',
+    native: 'input',
+  },
+  {
+    name: 'Swatches',
+    title: ['材质色板', 'Swatches'],
+    summary: [
+      '在预设材质颜色和自定义颜色之间选择。',
+      'Choose a preset material swatch or pick a custom color.',
+    ],
+    usage: [
+      '预设色点击后立即提交。自选色在失焦时提交。传入自定义列表时，每个颜色值保持唯一。',
+      'Presets commit immediately. Custom colors commit on blur. Give each preset a unique color value.',
+    ],
+    props: [
+      ['color', 'string', null, '选中的十六进制色值。', 'Selected hexadecimal value.'],
+      [
+        'colors',
+        'readonly string[]',
+        'palette',
+        '默认使用 12 个材质色。',
+        'Defaults to 12 material colors.',
+      ],
+      ['change', '(value: string) => void', null, '提交编辑后的值。', 'Commit the edited value.'],
+    ],
+    keywords: '调色板 颜色 材质 palette color hex',
+    styles: ['fields'],
+  },
+]

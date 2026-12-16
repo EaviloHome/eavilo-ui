@@ -1,0 +1,80 @@
+# Eavilo UI
+
+[组件总览](https://ui.eavilo.com/?lang=zh#/components) · [快速开始](https://ui.eavilo.com/?lang=zh#/guide) · [中文组件手册](docs/组件用法.md) · [下载版本](https://github.com/EaviloHome/eavilo-ui/releases) · [English](README.md)
+
+Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深色 React 组件库。在线目录提供 **48 个组件、62 个交互示例**，支持简体中文与英文。展示和复制的 TSX 代码与实际运行的示例共用一份源码。
+
+[![组件总览](docs/images/overview-zh.png)](https://ui.eavilo.com/?lang=zh#/components)
+
+## 查看组件
+
+- [住宅中的设备标记](https://ui.eavilo.com/?lang=zh#/components/device-pin/home)可以独立切换设备选中和通电状态。住宅背景为静态渲染图。
+- [智能家居](https://ui.eavilo.com/?lang=zh#/group/devices)提供温控、灯光色调、场景、读数和设备列表。
+- [尺寸输入](https://ui.eavilo.com/?lang=zh#/components/num)演示单位换算、范围限制和键盘编辑。
+- [设计基础](https://ui.eavilo.com/?lang=zh#/foundations)列出当前主题色、字体、圆角与交互时间。
+
+在总览中直接操作控件，点击组件名称查看参数、事件和源码。按 ⌘ K、Ctrl K 或 / 搜索，按 Esc 退出搜索。也可以下载 [Eavilo-UI.html](https://github.com/EaviloHome/eavilo-ui/releases/latest/download/Eavilo-UI.html)，在浏览器中离线打开。
+
+示例使用临时数据。设备通信、数据存储、三维渲染和投影由使用方提供。组件库无需连接 Eavilo 账户或服务。
+
+## 在项目中使用
+
+在支持 CSS 和 ES 模块的 React 19、React DOM 19 项目中运行以下命令。npm 从 GitHub Releases 下载固定版本的组件包，安装后使用 `@eavilo/ui` 引用。无需登录 GitHub 或 npm。
+
+```sh
+npm install lucide-react@^1.92.0 https://github.com/EaviloHome/eavilo-ui/releases/download/v0.1.0/eavilo-ui-0.1.0.tgz
+```
+
+安装包包含 ESM、TypeScript 声明、样式、品牌资源和两份 Markdown 手册。可以直接尝试下面的灯光开关。
+
+```tsx
+import { useState } from 'react'
+import { PowerRow } from '@eavilo/ui'
+import { LampFloor } from 'lucide-react'
+import '@eavilo/ui/styles.css'
+
+export default function RoomLight() {
+  const [on, setOn] = useState(true)
+  return (
+    <PowerRow
+      icon={LampFloor}
+      label="客厅落地灯"
+      checked={on}
+      value={on ? '开启' : '关闭'}
+      onChange={setOn}
+    />
+  )
+}
+```
+
+`styles.css` 会为整个文档加载深色主题、字体和原生表单样式。如果只用上面的控件，可以依次引入 `@eavilo/ui/styles/base.css` 和 `@eavilo/ui/styles/devices.css`。各示例下方列出了按需加载的样式文件。
+
+使用内置双语界面时，在挂载 React 前调用 `initLocale()`，在组件中使用 `useLocale()`。可以用 `setLocale('zh')` 显式指定中文。工具提示需要在应用根部挂载一次 `<Tips />`。详见[完整入口示例](docs/组件用法.md#开始使用)。
+
+## 本地开发
+
+使用 Node.js 24 或更新版本和 npm。
+
+```sh
+git clone https://github.com/EaviloHome/eavilo-ui.git
+cd eavilo-ui
+npm ci
+npm run dev
+```
+
+访问[本机组件站](http://127.0.0.1:4315/?lang=zh#/components)。macOS 也可以双击 `preview.command`。单独打包时使用 `npm run build`，再执行 `npm pack ./dist`。根目录的 `private` 用于避免将开发文件误发布到 npm。
+
+| 命令 | 作用 |
+| --- | --- |
+| `npm run build` | 检查类型并生成 `dist/`、`site-dist/` 和 `portable/Eavilo-UI.html` |
+| `npm test` | 核对公开组件、类型声明、示例和文档 |
+| `npm run docs` | 从组件目录和可运行示例生成中英文 Markdown 手册 |
+| `npm run e2e` | 检查键盘、触屏、无障碍和中英文布局 |
+| `npm run verify:package` | 在空项目中安装组件包，编译示例并验证页面 |
+| `npm run verify:portable` | 在断网环境验证单文件组件站 |
+
+组件维护、测试环境和部署方式见[贡献指南](CONTRIBUTING.md)。
+
+## 授权
+
+源码、文档及示例代码采用 [MIT 许可](LICENSE.md)。品牌标识、加载动画和住宅渲染图适用[单独的素材授权](BRANDING.md)，不授予 Eavilo 商标权。

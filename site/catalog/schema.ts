@@ -1,0 +1,27 @@
+const groupLabels = {
+  basic: ['基础操作', 'Basics'],
+  form: ['表单输入', 'Forms'],
+  layout: ['布局容器', 'Layout'],
+  navigation: ['导航菜单', 'Navigation'],
+  feedback: ['反馈提示', 'Feedback'],
+  devices: ['智能家居', 'Smart home'],
+} as const
+
+export type Group = keyof typeof groupLabels
+export const groups: Record<Group, Pair> = groupLabels
+export type Pair = readonly [zh: string, en: string]
+// A null default marks required props. A dash means optional with no explicit default.
+export type Prop = readonly [name: string, type: string, initial: string | null, zh: string, en: string]
+export interface Entry {
+  name: string
+  title: Pair
+  summary: Pair
+  usage: Pair
+  props: readonly Prop[]
+  keywords?: string
+  native?: string
+  styles?: readonly string[]
+}
+
+export type Item = Entry & { id: string; group: Group }
+export const slug = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()

@@ -1,0 +1,184 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import { sections, components, exampleStyles } from '../site/catalog/index.ts'
+import { groups } from '../site/catalog/schema.ts'
+import { examplePath, variants } from '../site/catalog/variants.ts'
+import { bootstrap, installPackage, localeApi } from '../site/catalog/guide.ts'
+
+process.chdir(fileURLToPath(new URL('../', import.meta.url)))
+const { homepage: base, version } = JSON.parse(await readFile('package.json', 'utf8'))
+const code = (text) => '`' + String(text).replaceAll('|', '\\|') + '`'
+const block = (text) => '```tsx\n' + text.trim() + '\n```'
+const read = (path) => readFile(path, 'utf8')
+const check = process.argv.includes('--check')
+const cases = components.reduce((n, item) => n + variants(item).length, 0)
+async function generate(index) {
+  const zh = index === 0
+  const t = (z, e) => (zh ? z : e)
+  const content = []
+  const add = (...lines) => content.push(...lines)
+  add(
+    t('# Eavilo UI 组件用法', '# Eavilo UI component reference'),
+    '',
+    t(
+      '本文由组件目录与可运行的 TSX 示例生成。修改示例或参数后执行 `npm run docs`。',
+      'Generated from the live TSX examples and catalog. Run `npm run docs` after changing an example or prop.',
+    ),
+    '',
+    t(
+      '[接入指南](../README.zh-CN.md) · [English](Components.md) · [组件总览](' +
+        base +
+        '?lang=zh#/components)',
+      '[Setup](../README.md) · [简体中文](组件用法.md) · [Live catalog](' +
+        base +
+        '?lang=en#/components)',
+    ),
+    '',
+    t('## 开始使用', '## Get started'),
+    '',
+    t(
+      '在线目录包含 ' +
+        components.length +
+        ' 个组件和 ' +
+        cases +
+        ' 个补充示例。点击名称查看参数，点击「查看代码」获取当前示例源码。按 ⌘ K 或 Ctrl K 搜索，Esc 退出搜索。',
+      'Browse ' +
+        components.length +
+        ' components and ' +
+        cases +
+        ' additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.',
+    ),
+    '',
+    t(
+      '组件站使用临时数据。复制示例时在应用入口加载一次完整样式和 Tips。选择按需加载时请参考示例下方的样式清单。',
+      'Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.',
+    ),
+    '',
+    t('在 React 19 项目中安装已发布的组件包。', 'Install the release package in a React 19 project.'),
+    '',
+    '```sh\n' + installPackage(version) + '\n```',
+    '',
+    block(bootstrap),
+    '',
+    t('### 语言接口', '### Language helpers'),
+    '',
+    t('| 名称 | 用法 |', '| API | Use |'),
+    '| --- | --- |',
+    ...localeApi.map(([name, z, e]) => '| ' + code(name) + ' | ' + t(z, e) + ' |'),
+    '',
+    t('## 目录', '## Index'),
+    '',
+    t('| 分类 | 组件 |', '| Category | Components |'),
+    '| --- | --- |',
+  )
+  for (const { group, items } of sections) {
+    add(
+      '| ' +
+        groups[group][index] +
+        ' | ' +
+        items.map((i) => '[' + i.title[index] + '](#' + i.id + ')').join(' · ') +
+        ' |',
+    )
+  }
+  for (const { group, items } of sections) {
+    add('', '## ' + groups[group][index])
+    for (const item of items) {
+      const title = item.title[index]
+      add(
+        '',
+        '<a id="' + item.id + '"></a>',
+        '',
+        '### ' + title + (title !== item.name ? ' ' + code(item.name) : ''),
+        '',
+        item.summary[index],
+        '',
+        item.usage[index],
+        '',
+      )
+      if (item.native)
+        add(
+          t(
+            '支持原生元素 ' + code(item.native) + ' 的常用属性和事件。',
+            'Accepts common ' + code(item.native) + ' attributes and events.',
+          ),
+          '',
+        )
+      if (item.name === 'Tips')
+        add(
+          t(
+            '下表中的属性加在触发元素或容器上。',
+            'The following attributes belong on the trigger or its container.',
+          ),
+          '',
+        )
+      add(
+        t('| 名称 | 类型 | 默认值 | 说明 |', '| Prop | Type | Default | Description |'),
+        '| --- | --- | --- | --- |',
+      )
+      for (const [name, type, initial, z, e] of item.props)
+        add(
+          '| ' +
+            code(name) +
+            ' | ' +
+            code(type) +
+            ' | ' +
+            (initial === null ? t('必填', 'Required') : initial === '—' ? '—' : code(initial)) +
+            ' | ' +
+            t(z, e) +
+            ' |',
+        )
+      const demos = [null, ...variants(item)]
+      for (const [n, demo] of demos.entries()) {
+        const title = demo ? demo.title[index] : t('基础用法', 'Basic usage')
+        const path = demo ? 'variants/' + demo.file : 'examples/' + item.name
+        const source = await read('site/' + path + '.tsx')
+        const url = base + (zh ? '?lang=zh' : '?lang=en') + examplePath(item, n)
+        const sheets = exampleStyles(item, source)
+          .map((s) => code('@eavilo/ui/styles/' + s + '.css'))
+          .join(' · ')
+        add(
+          '',
+          '#### ' + title,
+          '',
+          '[' + t('运行示例', 'Live example') + '](' + url + ')',
+          '',
+          t('按需加载样式时使用 ', 'For selective styling, import ') + sheets,
+          '',
+        )
+        if (demo?.asset)
+          add(
+            t(
+              '本例使用[静态住宅渲染图](' +
+                base +
+                demo.asset +
+                ')。复制后可通过 image 提供自己的图片，标记和控制面板仅改变本地状态。',
+              'This example uses a [static rendering](' +
+                base +
+                demo.asset +
+                '). Pass your own image URL through image. Pins and controls only change local state.',
+            ),
+            '',
+          )
+        add(block(source))
+      }
+    }
+  }
+  return content.join('\n') + '\n'
+}
+if (!check) await mkdir('docs', { recursive: true })
+for (const [index, name] of ['组件用法', 'Components'].entries()) {
+  const file = 'docs/' + name + '.md',
+    expected = await generate(index)
+  if (check) {
+    if ((await read(file)) !== expected) throw Error('Outdated ' + file + '. Run npm run docs.')
+  } else await writeFile(file, expected)
+  console.log(
+    (check ? 'Verified ' : 'Wrote ') +
+      file +
+      ' · ' +
+      components.length +
+      ' components, ' +
+      (components.length + cases) +
+      ' examples',
+  )
+}

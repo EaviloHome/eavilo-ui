@@ -1,0 +1,126 @@
+import type { Entry } from './schema.ts'
+import { props as p } from './props.ts'
+export const basic: Entry[] = [
+  {
+    name: 'Button',
+    title: ['按钮', 'Button'],
+    summary: [
+      '触发一次操作，例如保存草稿或发布住宅。',
+      'Run an action such as saving a draft or publishing a home.',
+    ],
+    usage: [
+      '同一组操作只强调一个主按钮。表单内的普通操作显式设置 type="button"，防止误提交。',
+      'Give one primary action visual emphasis. Set type="button" for actions that should leave a form unsubmitted.',
+    ],
+    props: [
+      p.variant,
+      p.size,
+      p.full,
+      p.danger,
+      p.disabled,
+      [
+        'type',
+        "'button' | 'submit' | 'reset'",
+        'submit',
+        '在表单内默认提交。',
+        'Submits by default inside a form.',
+      ],
+      p.click,
+      p.content,
+    ],
+    keywords: '按键 保存 确认 anniu action primary button',
+    native: 'button',
+  },
+  {
+    name: 'Icon',
+    title: ['图标按钮', 'Icon button'],
+    summary: [
+      '在紧凑的工具栏中显示带名称和快捷键提示的动作。',
+      'A compact toolbar action with a name and optional shortcut hint.',
+    ],
+    usage: [
+      '用 label 说明动作，按下状态用 active 表达。keys 只显示提示，快捷键事件由使用方注册。',
+      'Describe the action with label and indicate pressed state with active. Register your own key bindings for keys.',
+    ],
+    props: [
+      p.icon,
+      p.accessible,
+      ['active', 'boolean', '—', '同步到 aria-pressed。', 'Maps to aria-pressed.'],
+      ['keys', 'string', '—', '工具提示中的快捷键。', 'Shortcut text in the tooltip.'],
+      ['size', 'number', '18', '图标像素尺寸。', 'Icon size in pixels.'],
+      p.disabled,
+      p.click,
+      p.content,
+    ],
+    keywords: '工具栏 撤销 画笔 icon tool shortcut',
+    native: 'button',
+  },
+  {
+    name: 'LinkButton',
+    title: ['链接按钮', 'Link button'],
+    summary: [
+      '以按钮样式呈现可复制地址、可在新标签页打开的链接。',
+      'Style a real link as a button so users can copy its address or open a new tab.',
+    ],
+    usage: [
+      'href 指向目标地址。跨站打开新标签页时设置 rel="noopener"。',
+      'Set a destination with href. Add rel="noopener" when opening an external page in a new tab.',
+    ],
+    props: [
+      ['href', 'string', '—', '跳转地址。', 'Link destination.'],
+      ['target', 'string', '_self', '链接打开方式。', 'Target browsing context.'],
+      p.variant,
+      p.size,
+      p.full,
+      p.danger,
+      p.content,
+    ],
+    keywords: '链接 跳转 anchor href route',
+    native: 'a',
+  },
+  {
+    name: 'Logo',
+    title: ['品牌标识', 'Logo'],
+    summary: ['使用 Eavilo 自有字标和图形标记。', 'Render the Eavilo wordmark or compact symbol.'],
+    usage: [
+      '窄屏可切换为图形。相邻文字已包含品牌名时，可将装饰性标记的 alt 设为空字符串。',
+      'Switch to the symbol on narrow screens. Use an empty alt when nearby text already names the brand.',
+    ],
+    props: [
+      ['mark', 'boolean', 'false', '仅使用图形标记。', 'Show the symbol only.'],
+      [
+        'collapseAt',
+        'number',
+        '—',
+        '视口不超过此宽度时使用图形，单位为 px。',
+        'Switch to the symbol at or below this viewport width in pixels.',
+      ],
+      ['alt', 'string', 'Eavilo', '替代文字。', 'Alternative text.'],
+      ['width', 'number | string', '—', '图片显示宽度。', 'Rendered width.'],
+    ],
+    keywords: '品牌 标志 图形 mark wordmark',
+    native: 'img',
+  },
+  {
+    name: 'Language',
+    title: ['语言切换', 'Language'],
+    summary: [
+      '在简体中文和英语之间切换当前页面。',
+      'Switch the page between Simplified Chinese and English.',
+    ],
+    usage: [
+      '应用初始化时先调用 initLocale()。订阅 useLocale() 的视图会同时更新，同源浏览器存储保留上次选择。',
+      'Call initLocale() before mounting. Views subscribed through useLocale() update together. The choice persists on the current origin.',
+    ],
+    props: [
+      [
+        'compact',
+        'boolean',
+        'false',
+        '使用图标按钮，适合狭窄的工具栏。',
+        'Use an icon for narrow toolbars.',
+      ],
+    ],
+    keywords: '语言 英文 中文 国际化 i18n locale en zh translate',
+  },
+]

@@ -1,0 +1,165 @@
+import { useLocale } from '@eavilo/ui'
+import { Check, Copy } from 'lucide-react'
+import { useCopy } from '../Code'
+
+const colors = [
+  ['bg', '页面背景', 'Page'],
+  ['canvas', '画布', 'Canvas'],
+  ['surface', '面板', 'Surface'],
+  ['elevated', '浮层', 'Elevation'],
+  ['hover', '悬停', 'Hover'],
+  ['selected', '选中', 'Selection'],
+  ['line', '分隔线', 'Divider'],
+  ['border', '边界', 'Border'],
+  ['text', '主要文字', 'Primary text'],
+  ['text2', '次要文字', 'Secondary text'],
+  ['muted', '辅助文字', 'Muted text'],
+  ['input', '输入边框', 'Field border'],
+  ['accent', '品牌强调', 'Accent'],
+  ['accent-high', '强调悬停', 'Accent hover'],
+  ['accent-muted', '强调底色', 'Accent surface'],
+  ['accent-border', '强调描边', 'Accent border'],
+  ['success', '成功', 'Success'],
+  ['info', '信息', 'Info'],
+  ['warning', '提醒', 'Warning'],
+  ['danger', '危险', 'Danger'],
+] as const
+const fontSizes = ['title', 'body', 'md', 'sm', 'xs'] as const
+const radii = ['r1', 'r2', 'r3', 'r4', 'r5']
+function read(name: string) {
+  return getComputedStyle(document.documentElement)
+    .getPropertyValue('--' + name)
+    .trim()
+}
+function Token({ name, label }: { name: string; label: string }) {
+  const { t } = useLocale()
+  const { state, copy } = useCopy()
+  const token = 'var(--' + name + ')'
+  const value = read(name)
+  const text = t('复制变量 ', 'Copy variable ') + token
+  return (
+    <button type="button" onClick={() => copy(token)} title={text}>
+      <span className="visually-hidden">{t('复制变量 ', 'Copy variable ')}</span>
+      <span className="tone" style={{ backgroundColor: token }} />
+      <span className="token-label">
+        <strong>{label}</strong>
+        {state === 'ok' ? <Check size={15} /> : <Copy size={13} />}
+      </span>
+      <span className="token-data">
+        <code>--{name}</code>
+        <code>{value.toUpperCase()}</code>
+      </span>
+      <span className={state === 'manual' ? '' : 'visually-hidden'} role="status">
+        {state === 'manual' ? token : state === 'ok' ? t('已复制', 'Copied') : ''}
+      </span>
+    </button>
+  )
+}
+export function Foundations() {
+  const { t } = useLocale()
+  return (
+    <article className="doc-article doc-guide">
+      <h1>{t('设计基础', 'Foundations')}</h1>
+      <p className="article-lead">
+        {t(
+          '这里的颜色、字级和圆角直接读取自 Eavilo UI 现用样式。',
+          'Colors, type sizes and radii are read directly from the active Eavilo UI stylesheet.',
+        )}
+      </p>
+      <section>
+        <h2>{t('颜色', 'Colors')}</h2>
+        <p>
+          {t(
+            '点击色块复制 CSS 变量，在界面中使用语义名称。',
+            'Select a swatch to copy its semantic CSS variable.',
+          )}
+        </p>
+        <div className="doc-colors">
+          {colors.map(([name, z, e]) => (
+            <Token key={name} name={name} label={t(z, e)} />
+          ))}
+        </div>
+      </section>
+      <section>
+        <h2>{t('文字与读数', 'Typography and readings')}</h2>
+        <p>
+          {t(
+            '使用 Inter 和系统中文字体。设备状态和尺寸使用等宽数字，避免更新时抖动。',
+            'Inter is paired with system Chinese fonts. Tabular numbers keep readings aligned as values change.',
+          )}
+        </p>
+        <dl className="doc-defs type-samples">
+          {fontSizes.map((name) => (
+            <div key={name}>
+              <dt>
+                <code>--{name}</code> <small>{read(name)}</small>
+              </dt>
+              <dd className="numeric" style={{ fontSize: 'var(--' + name + ')' }}>
+                {t('客厅主灯', 'Living room light')} · 75% · 2700 K
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section>
+        <h2>{t('圆角', 'Corner radius')}</h2>
+        <p>
+          {t(
+            '内层半径取外层半径减去内边距，最小为 4 px。圆形标记与胶囊开关保持自身形状。',
+            'Subtract padding from the outer radius for nested surfaces, using a 4 px minimum. Round markers and pill switches retain their shape.',
+          )}
+        </p>
+        <div className="doc-radii">
+          {radii.map((name) => (
+            <div key={name}>
+              <div style={{ borderRadius: 'var(--' + name + ')' }} />
+              <code>--{name}</code>
+              <small>{read(name)}</small>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h2>{t('交互节奏', 'Interaction timing')}</h2>
+        <dl className="doc-defs">
+          <div>
+            <dt>500 ms</dt>
+            <dd>
+              {t(
+                '首次悬停显示工具提示，键盘聚焦可直接查看。',
+                'Initial tooltip delay. Keyboard focus reveals hints immediately.',
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>400 ms</dt>
+            <dd>
+              {t(
+                '同组工具提示连续查看时免等待的时间窗口。',
+                'Window for switching immediately between related hints.',
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>700 / 900 ms</dt>
+            <dd>
+              {t(
+                '交互浮卡和大型资源预览的首次悬停延迟。',
+                'First hover for interactive cards and large asset previews.',
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>Reduced motion</dt>
+            <dd>
+              {t(
+                '减少动态效果时关闭位移和缩放，保留状态变化。',
+                'Reduced motion skips travel and scale while preserving state feedback.',
+              )}
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </article>
+  )
+}

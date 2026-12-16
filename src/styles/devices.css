@@ -1,0 +1,91 @@
+.device-controls {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  gap: 20px;
+}
+.control-power {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.control-power span:first-child:not(.switch span) {
+  display: grid;
+  place-items: center;
+  background: var(--hover);
+  color: var(--muted);
+  border-radius: var(--r2);
+  width: 40px;
+  height: 40px;
+}
+.control-power span.enabled:first-child {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 13%, transparent);
+}
+.control-power > span:nth-child(2) {
+  display: grid;
+  gap: 1px;
+  flex: 1;
+  font-weight: 550;
+}
+.control-power small {
+  font-size: var(--xs);
+  color: var(--muted);
+  font-weight: 450;
+}
+.range {
+  display: grid;
+  color: var(--text2);
+  font-size: var(--sm);
+  text-align: start;
+  gap: 10px;
+}
+.range > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.range output {
+  color: var(--text);
+  font-weight: 550;
+  font-size: var(--sm);
+}
+.thermostat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--canvas);
+  border-radius: var(--r3);
+  padding: 8px;
+}
+.thermostat strong {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+.tones {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-block-end: 4px;
+}
+.tones button {
+  border-radius: 100%;
+  width: 26px;
+  aspect-ratio: 1;
+  color: var(--bg);
+  display: grid;
+  place-items: center;
+}
+.tones button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--elevated),
+    0 0 0 3px var(--text);
+}
+
+.device-controls .control-power > span:nth-child(2) {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

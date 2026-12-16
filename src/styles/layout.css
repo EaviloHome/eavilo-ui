@@ -1,0 +1,53 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.between {
+  justify-content: space-between;
+}
+.grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.segments {
+  display: inline-flex;
+  align-items: stretch;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--r3);
+}
+.segments button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  border-radius: var(--r2);
+  min-height: 30px;
+  padding-inline: 12px;
+  font-size: var(--sm);
+  font-weight: 550;
+}
+.segments button[aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--text);
+  box-shadow:
+    0 1px 3px rgb(0 0 0/0.32),
+    inset 0 1px 0 rgb(255 255 255/0.06);
+}
+@media (hover: hover) {
+  .segments button:hover {
+    color: var(--text);
+  }
+}
+
+:where(fieldset.stack) {
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  border: 0;
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -4.7913 437.2308 106" role="img" aria-label="Eavilo">
+<title>Eavilo</title>
+<path fill="#FFFFFF" d="M0 27.7128L48 0L96 27.7128L76 39.2598L48 23.094L0 50.8068Z"/>
+<path fill="#FFFFFF" d="M0 65.8179L48 38.1051L68 49.6521L20 77.3649Z"/>
+<path fill="#FFFFFF" d="M33 84.8705L96 48.4974L96 71.5914L53 96.4175Z"/>
+<g transform="translate(122 7.7575) scale(0.8205128205128205)">
+<g fill="#FFFFFF" fill-rule="evenodd">
+  <path transform="translate(0)" d="M0 0H68V14H16V42H62V56H16V86H69V100H0Z"/>
+  <path transform="translate(75.75)" d="M60 26H75V100H60V89C54.4 97.4 45.8 101.8 34.6 101.8C14.2 101.8 0 85.6 0 63C0 40.4 14.6 24.2 34.6 24.2C46 24.2 54.6 28.6 60 36.6ZM15.4 63C15.4 77.8 24.4 88 37.9 88C51.3 88 60.4 77.6 60.4 63C60.4 48.4 51.3 38 37.9 38C24.4 38 15.4 48.2 15.4 63Z"/>
+  <path transform="translate(157.5)" d="M0 26H16.5L37 83.4L57.5 26H73.8L45.5 100H28.4Z"/>
+  <path transform="translate(239)" d="M0 26H15.5V100H0ZM-4.83 7.9907L12.93 -2.2631L20.33 2.0093L2.57 12.2631Z"/>
+  <path transform="translate(269)" d="M0 -2H15.5V100H0Z"/>
+  <path transform="translate(296)" d="M38 24.2C60.3 24.2 76 40.4 76 63C76 85.6 60.3 101.8 38 101.8C15.7 101.8 0 85.6 0 63C0 40.4 15.7 24.2 38 24.2ZM38 38C24.4 38 15.7 48.1 15.7 63C15.7 77.9 24.4 88 38 88C51.6 88 60.3 77.9 60.3 63C60.3 48.1 51.6 38 38 38Z"/>
+</g>
+</g>
+</svg>

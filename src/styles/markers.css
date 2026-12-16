@@ -1,0 +1,59 @@
+.drawing.paper .badge-disc {
+  stroke: #26343b;
+}
+.plan-device,
+.pin {
+  color: var(--text);
+}
+.badge-halo {
+  fill: rgb(0 0 0/0.18);
+}
+.badge-disc {
+  fill: var(--pop, #1a1c1c);
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.plan-device.on .badge-disc {
+  fill: var(--glow, #edce91);
+  stroke: var(--glow, #edce91);
+}
+.plan-device.on,
+.plan-device.chosen {
+  color: var(--bg);
+}
+.plan-device.chosen .badge-disc {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+@media (hover: hover) {
+  .pin:hover,
+  .pin.on:hover,
+  .plan-device:hover .badge-disc {
+    box-shadow: 0 0 0 4px rgb(212 250 134/0.36);
+    stroke: var(--accent);
+  }
+}
+.pin {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pop, #1a1c1c);
+  border: 1px solid var(--muted);
+  box-shadow:
+    0 2px 8px rgb(0 0 0/0.32),
+    0 0 0 4px rgb(0 0 0/0.14);
+}
+.pin.on {
+  background: var(--glow, #edce91);
+  color: var(--bg);
+  border-color: var(--glow, #edce91);
+}
+.pin.picked {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}

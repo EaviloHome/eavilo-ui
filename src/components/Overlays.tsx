@@ -1,0 +1,306 @@
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { X } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { Icon } from './Actions.js'
+import { useLocale } from '../locale.js'
+// A pointer click in WebKit does not necessarily give the button focus.
+// Retain the initiating control just for this interaction, including a menu
+// trigger if the menu itself was removed when it opened the dialog.
+let invocation: { button: WeakRef<HTMLElement>; fallback?: WeakRef<HTMLElement>; time: number } | null =
+  null
+function captureControl(event: Event) {
+  const button =
+    event.target instanceof Element
+      ? event.target.closest<HTMLElement>('button,[role="button"],a[href]')
+      : null
+  const fallback = button?.closest('.popover')?.querySelector<HTMLElement>('button')
+  invocation = button
+    ? {
+        button: new WeakRef(button),
+        fallback: fallback ? new WeakRef(fallback) : undefined,
+        time: performance.now(),
+      }
+    : null
+}
+function returnControl() {
+  const last = invocation
+  invocation = null
+  if (last && performance.now() - last.time < 350) {
+    const button = last.button.deref()
+    if (button?.isConnected) return button
+    const fallback = last.fallback?.deref()
+    if (fallback?.isConnected) return fallback
+  }
+  return document.activeElement
+}
+function restoreControl(el: Element | null) {
+  if (el instanceof HTMLElement && el !== document.body && el.isConnected && !el.closest('[inert]'))
+    el.focus({ preventScroll: true })
+}
+/** Delegated tooltip controller keeps the label mounted when moving along a toolbar. */
+export function Tips() {
+  const [tip, show] = useState<{ el: HTMLElement; x: number; y: number; below: boolean } | null>(null)
+  const key = useId()
+  useEffect(() => {
+    let timer = 0,
+      previous: HTMLElement | null = null,
+      last = 0,
+      group: Element | null = null,
+      visible = false,
+      pressed: Element | null = null
+    const hit = (e: Event) =>
+      e.target instanceof Element ? e.target.closest<HTMLElement>('[data-tip]') : null
+    const box = (el: HTMLElement) => el.closest('[data-tools]') || el.parentElement
+    // Remove only the ID created by this controller. A field may already have help text.
+    function detachDescription() {
+      const ids = previous?.getAttribute('aria-describedby')?.split(/\s+/)
+      if (!ids?.includes(key)) return
+      const others = ids.filter((id) => id && id !== key).join(' ')
+      if (others) previous?.setAttribute('aria-describedby', others)
+      else previous?.removeAttribute('aria-describedby')
+    }
+    function hide() {
+      clearTimeout(timer)
+      detachDescription()
+      if (visible) {
+        last = Date.now()
+        show(null)
+      }
+      visible = false
+      previous = null
+    }
+    function start(e: Event) {
+      const el = hit(e)
+      if (
+        e instanceof PointerEvent &&
+        (e.pointerType === 'touch' || !matchMedia('(hover:hover)').matches)
+      )
+        return
+      if (!el || el === previous || el === pressed || !el.dataset.tip) return
+      const keyboard = e.type === 'focusin' && el.matches(':focus-visible')
+      if (e.type === 'focusin' && !keyboard) return
+      hide()
+      const immediate = keyboard || (group === box(el) && Date.now() - last < 400)
+      previous = el
+      group = box(el)
+      timer = window.setTimeout(
+        () => {
+          if (!el.isConnected) return hide()
+          const r = el.getBoundingClientRect(),
+            below = r.top < 48
+          const h = Math.min(
+            130,
+            innerWidth / 2 - 12,
+            (el.dataset.tip!.length * 13 + (el.dataset.keyhint ? 64 : 24)) / 2,
+          )
+          show({
+            el,
+            x: Math.max(h + 8, Math.min(innerWidth - h - 8, r.left + r.width / 2)),
+            y: below ? r.bottom + 8 : r.top - 8,
+            below,
+          })
+          visible = true
+          el.setAttribute(
+            'aria-describedby',
+            [el.getAttribute('aria-describedby'), key].filter(Boolean).join(' '),
+          )
+        },
+        immediate ? 0 : 500,
+      )
+    }
+    function leave(e: Event) {
+      const rel = (e as PointerEvent).relatedTarget
+      if (rel instanceof Element && rel.closest('[data-tip]') === hit(e) && hit(e)) return
+      if (hit(e) === pressed) pressed = null
+      if (
+        rel instanceof Element &&
+        visible &&
+        group?.contains(rel) &&
+        e.type === 'pointerout' &&
+        previous?.closest('[data-tools]')
+      )
+        return
+      hide()
+    }
+    function down(e: Event) {
+      pressed = hit(e)
+      hide()
+    }
+    function keyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') hide()
+    }
+    const events: [string, (e: Event) => void][] = [
+      ['click', captureControl],
+      ['pointerover', start],
+      ['pointerout', leave],
+      ['pointerdown', down],
+      ['focusin', start],
+      ['focusout', leave],
+      ['scroll', hide],
+    ]
+    for (const [name, fn] of events) document.addEventListener(name, fn, true)
+    document.addEventListener('keydown', keyDown)
+    window.addEventListener('blur', hide)
+    return () => {
+      for (const [name, fn] of events) document.removeEventListener(name, fn, true)
+      document.removeEventListener('keydown', keyDown)
+      window.removeEventListener('blur', hide)
+      clearTimeout(timer)
+      detachDescription()
+    }
+  }, [key])
+  return tip && tip.el.isConnected
+    ? createPortal(
+        <div
+          id={key}
+          role="tooltip"
+          className={'tip' + (tip.below ? ' below' : '')}
+          style={{ left: tip.x, top: tip.y }}
+        >
+          {tip.el.dataset.tip}
+          {tip.el.dataset.keyhint && <kbd>{tip.el.dataset.keyhint}</kbd>}
+        </div>,
+        document.body,
+      )
+    : null
+}
+export function Dialog({
+  title,
+  onClose,
+  children,
+  className = '',
+  subtitle,
+}: {
+  title: string
+  onClose: () => void
+  children: ReactNode
+  className?: string
+  subtitle?: string
+}) {
+  const ref = useRef<HTMLDialogElement>(null),
+    id = useId()
+  const { t } = useLocale()
+  useLayoutEffect(() => {
+    const d = ref.current!
+    const old = returnControl()
+    d.showModal()
+    ;(d.querySelector('[data-autofocus]') as HTMLElement)?.focus()
+    return () => {
+      d.close()
+      restoreControl(old)
+    }
+  }, [])
+  return createPortal(
+    <dialog
+      aria-labelledby={id}
+      ref={ref}
+      className={'dialog ' + className}
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
+      onPointerDown={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect()
+        if (
+          e.target === e.currentTarget &&
+          (e.clientX < rect.left ||
+            e.clientX > rect.right ||
+            e.clientY < rect.top ||
+            e.clientY > rect.bottom)
+        )
+          onClose()
+      }}
+    >
+      <div className="dialog-head">
+        <h2 id={id}>{title}</h2>
+        <Icon icon={X} label={t('关闭', 'Close')} onClick={onClose} />
+      </div>
+      {subtitle && <p className="muted">{subtitle}</p>}
+      {children}
+    </dialog>,
+    document.body,
+  )
+}
+
+export function Pop({
+  button,
+  children,
+  side = 'end',
+  className = '',
+}: {
+  button: (open: boolean) => ReactNode
+  children: ReactNode | ((close: () => void) => ReactNode)
+  side?: 'start' | 'end'
+  className?: string
+}) {
+  const [open, set] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const outside = (e: Event) => {
+      if (e.target instanceof Node && !ref.current?.contains(e.target)) set(false)
+    }
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        set(false)
+        ref.current?.querySelector('button')?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    document.addEventListener('keydown', key, true)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
+      document.removeEventListener('keydown', key, true)
+    }
+  }, [open])
+  return (
+    <div ref={ref} className={'popover ' + className}>
+      <div onClick={() => set(!open)}>{button(open)}</div>
+      {open && (
+        <div className={'pop-menu surface ' + side}>
+          {typeof children === 'function' ? children(() => set(false)) : children}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function FocusPanel({
+  children,
+  close,
+  className,
+  label,
+}: {
+  children: ReactNode
+  close: () => void
+  className: string
+  label: string
+}) {
+  const ref = useRef<HTMLElement>(null),
+    closeRef = useRef(close)
+  closeRef.current = close
+  useLayoutEffect(() => {
+    const old = returnControl()
+    const panel = ref.current!
+    panel.focus({ preventScroll: true })
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]') && !e.defaultPrevented) {
+        e.stopPropagation()
+        closeRef.current()
+      }
+    }
+    panel.addEventListener('keydown', escape)
+    return () => {
+      panel.removeEventListener('keydown', escape)
+      restoreControl(old)
+    }
+  }, [])
+  return (
+    <aside tabIndex={-1} ref={ref} aria-label={label} className={className}>
+      {children}
+    </aside>
+  )
+}
