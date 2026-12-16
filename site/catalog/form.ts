@@ -228,8 +228,8 @@ export const form: Entry[] = [
       'Drag the thumb or use arrow keys to adjust values such as brightness or curtain position.',
     ],
     usage: [
-      '按住滑块或轨道时，滑块放大并变透明，松开后回弹。使用方向键微调，通过 currentTarget.valueAsNumber 读取数值。业务层决定何时提交设备指令。',
-      'Hold the thumb or track to expand the glass thumb. Release to let it spring back. Use arrow keys for fine adjustments and read currentTarget.valueAsNumber. The app decides when to send commands.',
+      '按住滑块或轨道，滑块放大，中央透明，松开后回弹。进度按实际比例填充，最小值时轨道完全留空。方向键可微调，通过 currentTarget.valueAsNumber 读取数值。业务层决定何时提交设备指令。',
+      'Press or drag to expand the thumb and see the track through its clear center. Release to let it spring back. The track is empty at the minimum. Use arrow keys for fine adjustments and read currentTarget.valueAsNumber. The app decides when to send commands.',
     ],
     props: [
       ['value', 'string | number', '—', '受控数值。', 'Controlled value.'],

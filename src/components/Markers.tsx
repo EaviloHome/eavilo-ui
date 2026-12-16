@@ -1,37 +1,18 @@
-import { useId, type ComponentPropsWithRef, type CSSProperties } from 'react'
+import type { ComponentPropsWithRef, CSSProperties } from 'react'
 import type { LucideIcon } from 'lucide-react'
 
 type Marker = { icon: LucideIcon; on: boolean; selected?: boolean; label: string }
 
-/** Share the same glass disc in SVG drawings and projected HTML buttons.
- * Local gradient ids also allow multiple diagrams on the same page. */
+/** Share the same flat symbol in SVG drawings and projected HTML buttons. */
 function MarkerFace({ icon: Glyph, size }: { icon: LucideIcon; size: number }) {
-  const id = useId()
   const radius = size / 2
   const glyph = size * 0.56
   return (
     <>
-      <defs>
-        <linearGradient id={id + '-tint'} x1="15%" y1="0%" x2="78%" y2="100%">
-          <stop className="marker-top" />
-          <stop offset="0.57" className="marker-middle" />
-          <stop offset="1" className="marker-bottom" />
-        </linearGradient>
-        <linearGradient id={id + '-edge'} x1="18%" y1="0%" x2="83%" y2="100%">
-          <stop stopColor="white" stopOpacity=".83" />
-          <stop offset=".38" stopColor="white" stopOpacity=".26" />
-          <stop offset=".72" stopColor="white" stopOpacity=".16" />
-          <stop offset="1" stopColor="white" stopOpacity=".58" />
-        </linearGradient>
-      </defs>
-      <circle r={radius + 3} className="badge-halo" />
+      {/* Preserve the drawing's pointer target without painting a rim. */}
+      <circle r={radius + 3} fill="transparent" stroke="none" />
       <g className="badge-face">
-        <circle
-          r={radius - 0.5}
-          className="badge-disc"
-          fill={`url(#${id}-tint)`}
-          stroke={`url(#${id}-edge)`}
-        />
+        <circle r={radius} className="badge-disc" stroke="none" />
         {size < 17 ? (
           <circle r={2.4} fill="currentColor" />
         ) : (

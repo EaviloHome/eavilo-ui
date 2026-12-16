@@ -130,12 +130,22 @@ test('Power and selection are independent on a plan and use the same disc in 3D'
   await stage.locator('.plan-device').first().press('Space')
   await expect(device).toHaveAttribute('aria-pressed', 'false')
   await expect(device).toHaveClass(/\bon\b/)
-  await expect(stage.locator('.chosen .badge-disc')).toHaveCount(1)
+  const chosen = stage.locator('.chosen .badge-disc')
+  await expect(chosen).toHaveCSS('fill', 'rgb(255, 255, 255)')
+  await expect(chosen).toHaveCSS('stroke', 'none')
+  await expect(stage.locator('.plan-device linearGradient')).toHaveCount(0)
   const pins = (await demo(page, 'device-pin')).locator('.pin')
   await pins.first().click()
   await expect(pins.first()).toHaveAttribute('aria-current', 'true')
-  await expect(pins.first().locator('.badge-disc')).toHaveCount(1)
-  await expect(pins.first().locator('.badge-halo')).toHaveCSS('stroke', 'rgb(250, 251, 255)')
+  await expect(pins.first().locator('.badge-disc')).toHaveCSS('fill', 'rgb(255, 255, 255)')
+  await expect(pins.first().locator('.badge-disc')).toHaveCSS('stroke', 'none')
+  await expect(pins.first()).toHaveCSS('box-shadow', 'none')
+  const compact = (await demo(page, 'device-pin/home')).locator('.pin.compact.picked')
+  await expect(compact.locator('.pin-label')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await expect(compact.locator('.pin-label')).toHaveCSS('border-top-width', '0px')
+  expect(await compact.evaluate((el) => getComputedStyle(el, '::before').backgroundColor)).toBe(
+    'rgb(255, 255, 255)',
+  )
 })
 
 test('Only a changed temperature bounces, respecting reduced motion', async ({ page }) => {
@@ -174,20 +184,21 @@ test('The slider reveals the track on a tap and a drag, with native endpoints an
     slider.evaluate((el, key) => getComputedStyle(el).getPropertyValue(key).trim(), name)
   const box = (await slider.boundingBox())!
   const y = box.y + box.height / 2
+  const resting = await property('--thumb-body')
   await page.mouse.click(box.x + box.width * 0.25, y)
   expect(Number(await property('--thumb-scale'))).toBeGreaterThan(1.5)
-  await expect.poll(() => property('--thumb-blur')).toBe('0px')
+  await expect.poll(() => property('--thumb-body')).toBe(resting)
   await page.mouse.down()
   await expect(slider).toHaveAttribute('data-pressing', '')
   expect(Number(await property('--thumb-scale'))).toBeGreaterThan(1.5)
-  expect(await property('--thumb-blur')).toBe('1.5px')
+  expect(await property('--thumb-body')).toBe('transparent')
   await page.mouse.move(box.x + box.width - 1, y, { steps: 5 })
   await expect(slider).toHaveValue('100')
   expect(await property('--slider-fraction')).toBe('1')
   await page.mouse.move(box.x + 1, y, { steps: 5 })
   await page.mouse.up()
   await expect(slider).toHaveValue('0')
-  await expect.poll(() => property('--thumb-blur')).toBe('0px')
+  await expect.poll(() => property('--thumb-body')).toBe(resting)
   expect(await property('--slider-fraction')).toBe('0')
   expect(await slider.boundingBox()).toEqual(box)
   await slider.press('ArrowRight')
@@ -219,4 +230,42 @@ test('A touch drag keeps the glass lens until its own pointer ends or is cancell
   await slider.dispatchEvent('pointerdown', pointer)
   await page.evaluate(() => window.dispatchEvent(new Event('blur')))
   expect(await scale()).toBe(1)
+})
+
+test('The visible rail through the pressed thumb is empty at zero and full at the maximum', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const field = (await demo(page, 'range-field')).getByRole('slider')
+  const box = (await field.boundingBox())!
+  const mid = box.y + box.height / 2
+  const paintedFraction = async () => {
+    const png = await field.screenshot({ scale: 'css' })
+    return page.evaluate(async (src) => {
+      const img = new Image()
+      img.src = 'data:image/png;base64,' + src
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = img.width
+      canvas.height = img.height
+      const ctx = canvas.getContext('2d')!
+      ctx.drawImage(img, 0, 0)
+      // Count amber pixels on the center line, including the area under the lens.
+      const row = ctx.getImageData(0, Math.floor(img.height / 2), img.width, 1).data
+      let filled = 0
+      for (let i = 0; i < row.length; i += 4) if (row[i] > 160 && row[i] - row[i + 2] > 53) filled++
+      return filled / img.width
+    }, png.toString('base64'))
+  }
+  await page.mouse.move(box.x + box.width / 2, mid)
+  await page.mouse.down()
+  await expect(field).toHaveValue('50')
+  await expect.poll(paintedFraction).toBeCloseTo(0.5, 1)
+  await page.mouse.move(box.x + 1, mid, { steps: 3 })
+  await expect(field).toHaveValue('0')
+  expect(await paintedFraction()).toBe(0)
+  await page.mouse.move(box.x + box.width - 1, mid, { steps: 3 })
+  await expect(field).toHaveValue('100')
+  expect(await paintedFraction()).toBeGreaterThan(0.95)
+  await page.mouse.up()
 })

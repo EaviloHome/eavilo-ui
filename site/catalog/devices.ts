@@ -9,8 +9,8 @@ export const devices: Entry[] = [
       'Mark a device in a 3D view and distinguish off, on and selected states.',
     ],
     usage: [
-      '标记采用绝对定位，容器负责投影和坐标。暖色图标表示开启，外圈表示选中。两种状态独立，点击标记只通知调用方。',
-      'The container projects and positions each pin. A warm icon indicates power and an outer ring indicates selection. Clicking only notifies the caller.',
+      '容器负责投影和定位。选中时使用无描边的白底深色图标，其余标记用暖色图标提示通电。点击标记不会切换电源。',
+      'The container projects and positions each pin. A selected pin has a flat white fill and dark icon, without a border. Warm icons on other pins indicate power. Selection leaves power unchanged.',
     ],
     props: [
       p.deviceId,
@@ -46,8 +46,8 @@ export const devices: Entry[] = [
       'Place glass device markers on an SVG floor plan.',
     ],
     usage: [
-      '用 transform 定位。暖色图标表示开启，独立的外圈表示选中。size 小于 17 时显示为圆点。缩放和选择交给画布处理。',
-      'Position with transform. Warm icons indicate power and the outer ring indicates selection. Sizes below 17 use a dot. The canvas handles scaling and selection.',
+      '用 transform 定位。选中时切换为无描边的白底深色图标。其余标记用暖色图标提示通电。size 小于 17 时显示为圆点。缩放和选择交给画布处理。',
+      'Position with transform. Selection uses a solid white fill and dark icon with no border. Warm icons on other markers indicate power. Sizes below 17 use a dot. The canvas handles scaling and selection.',
     ],
     props: [
       p.icon,

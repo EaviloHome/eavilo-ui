@@ -783,7 +783,7 @@ export default function Example() {
 
 Drag the thumb or use arrow keys to adjust values such as brightness or curtain position.
 
-Hold the thumb or track to expand the glass thumb. Release to let it spring back. Use arrow keys for fine adjustments and read currentTarget.valueAsNumber. The app decides when to send commands.
+Press or drag to expand the thumb and see the track through its clear center. Release to let it spring back. The track is empty at the minimum. Use arrow keys for fine adjustments and read currentTarget.valueAsNumber. The app decides when to send commands.
 
 Accepts common `input` attributes and events.
 
@@ -2088,7 +2088,7 @@ export default function Example() {
 
 Mark a device in a 3D view and distinguish off, on and selected states.
 
-The container projects and positions each pin. A warm icon indicates power and an outer ring indicates selection. Clicking only notifies the caller.
+The container projects and positions each pin. A selected pin has a flat white fill and dark icon, without a border. Warm icons on other pins indicate power. Selection leaves power unchanged.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -2201,7 +2201,7 @@ export default function Example({ image = './examples/grove.webp' }: { image?: s
 
 Place glass device markers on an SVG floor plan.
 
-Position with transform. Warm icons indicate power and the outer ring indicates selection. Sizes below 17 use a dot. The canvas handles scaling and selection.
+Position with transform. Selection uses a solid white fill and dark icon with no border. Warm icons on other markers indicate power. Sizes below 17 use a dot. The canvas handles scaling and selection.
 
 Accepts common `g` attributes and events.
 

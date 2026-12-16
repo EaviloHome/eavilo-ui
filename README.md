@@ -10,7 +10,7 @@ A dark React component library for smart homes, floor plans and spatial editors.
 
 Run `npm run dev` to use the local catalog. Try `placement="replace"` in the Select example or open Language in the header. The default `placement="below"` leaves the button visible. Native forms still accept `option` children and `onChange`. Register locale codes, labels and HTML language tags in `src/languages.ts` and supply translated copy in each application.
 
-- [Floor plan markers](https://ui.eavilo.com/?lang=en#/components/device-badge/plan) separate selection from power. A ring marks the selection and a warm glow shows power.
+- [Floor plan markers](https://ui.eavilo.com/?lang=en#/components/device-badge/plan) show selection with a dark icon on a flat white disc. Warm icons on other devices indicate power.
 - [Curtain position](https://ui.eavilo.com/?lang=en#/components/range-field) shows the glass thumb expanding on press and settling on release.
 - [Device pins in a home](https://ui.eavilo.com/?lang=en#/components/device-pin/home) lets you change the selected device and toggle power against a sample rendering.
 - [Smart home](https://ui.eavilo.com/?lang=en#/group/devices) includes a thermostat, light colors, scenes, readouts and device rows.
