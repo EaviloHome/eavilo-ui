@@ -8,7 +8,7 @@ Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深�
 
 ## 查看组件
 
-本地预览使用 `npm run dev`。在[弹出菜单](https://ui.eavilo.com/?lang=zh#/components/pop/replace)和[选择器](https://ui.eavilo.com/?lang=zh#/components/select/replace)中试用「原位展开」。短菜单适合用 `placement="replace"` 覆盖按钮，周围控件保持原位。需要对照按钮文字时，保留默认的 `placement="below"`。原生表单中的 `Select` 仍支持 `option` 子元素与 `onChange`。
+本地预览使用 `npm run dev`。在[弹出菜单](https://ui.eavilo.com/?lang=zh#/components/pop/replace)和[选择器](https://ui.eavilo.com/?lang=zh#/components/select/replace)中试用「原位展开」。短菜单适合用 `placement="replace"` 覆盖按钮，周围控件保持原位。需要对照按钮文字时，保留默认的 `placement="below"`。在原生表单中，给 `Select` 传入 `option` 子元素和 `onChange`。
 
 点击顶栏的 `Language` 按钮即可原位切换语言。语言名称、代码和 HTML 语言标记在 `src/languages.ts` 中维护，新增语言时还要补齐应用文案。
 
@@ -22,7 +22,7 @@ Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深�
 - [品牌加载动画](https://ui.eavilo.com/?lang=zh#/components/loader)通过 `progress` 接收 0–100 的百分比。省略时循环播放。它和[等待状态](https://ui.eavilo.com/?lang=zh#/components/waiting)都能通过 `fullLogo` 显示静止的 Eavilo 字标。
 - [灯光控制](https://ui.eavilo.com/?lang=zh#/components/device-group)使用 `Slider variant="filled"`，在亮度条上点按或拖动，图标和读数随背景颜色调整。灯光色调和材质色板通过外圈标出选择。
 - [滚动数字](https://ui.eavilo.com/?lang=zh#/components/rolling-number)用于温度和浮层缩放百分比。单位留在原处，变化的数字滚入后回弹。
-- [分段选择](https://ui.eavilo.com/?lang=zh#/components/segments)通过 `options`、`value` 和 `onValueChange` 管理一组选择。原有 `Segment` 子项仍可使用。
+- [分段选择](https://ui.eavilo.com/?lang=zh#/components/segments)通过 `options`、`value` 和 `onValueChange` 管理一组选择。选项可以显示文字、图标或两者的组合。
 - [窗帘开合度](https://ui.eavilo.com/?lang=zh#/components/range-field)演示滑块按住放大、松开回弹的透明玻璃效果。
 - [住宅中的设备标记](https://ui.eavilo.com/?lang=zh#/components/device-pin/home)可以独立切换设备选中和通电状态。住宅背景为静态渲染图。
 - [智能家居](https://ui.eavilo.com/?lang=zh#/group/devices)提供温控、灯光色调、场景、读数和设备列表。

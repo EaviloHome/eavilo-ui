@@ -41,13 +41,12 @@ export const localeApi = [
   ["setLocale('zh' | 'en')", '直接选择简体中文或英语。', 'Set Simplified Chinese or English.'],
   [
     'useLocale()',
-    '读取 locale、zh、t 和兼容旧代码的 toggle。新入口使用 Language 选择语言。',
-    'Read locale, zh, t and the legacy toggle. Use Language for new pickers.',
+    '读取当前语言 locale、中文标记 zh 和翻译函数 t。使用 Language 选择语言。',
+    'Read the locale, the zh flag and the translation helper t. Use Language to choose a language.',
   ],
   ['tr(zh, en)', '在 React 外按当前语言选择文字。', 'Select text by locale outside React.'],
   ['getLocale()', '读取当前语言代码，用于站点间链接。', 'Read the locale code for cross-site links.'],
   ['zhNow()', '返回当前是否为简体中文。', 'Check if the current language is Simplified Chinese.'],
-  ['swapLocale()', '兼容旧代码的双语切换。', 'Legacy shortcut for switching between two languages.'],
   [
     'useIndicator(ref, selector)',
     '为相对定位的 selection-track 容器指定选中按钮选择器，搭配 layout.css 使用。',

@@ -164,11 +164,6 @@ async function generate(index) {
           t('按需加载样式时使用 ', 'For selective styling, import ') + sheets,
           '',
         )
-        if (demo?.api) {
-          add('<a id="' + demo.api.name.toLowerCase() + '"></a>', '', demo.api.usage[index], '')
-          propTable(demo.api.props)
-          add('')
-        }
         if (demo?.asset)
           add(
             t(

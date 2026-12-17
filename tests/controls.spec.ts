@@ -60,13 +60,13 @@ test('Light colors and both material palettes select by ring only', async ({ pag
   }
 })
 
-test('One Segments entry covers both modes and keeps legacy links and keyboard controls', async ({
+test('Segments text and icon examples share a single API and support keyboard selection', async ({
   page,
 }) => {
   await page.goto('/#/components')
   await expect(page.locator('[data-demo=segments]')).toHaveCount(1)
-  await expect(page.locator('[data-demo=segment]')).toHaveCount(0)
-  await page.goto('/#/components/segment')
+  await page.goto('/#/components/segments/text')
+  await expect(page.locator('.doc-demo-import code')).toHaveText("import { Segments } from '@eavilo/ui'")
   const group = page.locator('[data-demo=segments]')
   await expect(group).toHaveAttribute('data-variant', 'SegmentsText')
   await group.getByRole('button').first().press('End')

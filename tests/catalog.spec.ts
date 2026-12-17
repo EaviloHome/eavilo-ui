@@ -138,9 +138,7 @@ for (const [lang, w] of [
           ).trim()
           await expect(page.locator('#example-source pre code')).toHaveText(expected)
           expect(await page.locator('#example-source pre code').textContent()).toBe(expected)
-          await expect(page.locator('.doc-api tbody tr')).toHaveCount(
-            item.props.length + (alt?.api?.props.length ?? 0),
-          )
+          await expect(page.locator('.doc-api tbody tr')).toHaveCount(item.props.length)
           await fits(page)
         }
       }

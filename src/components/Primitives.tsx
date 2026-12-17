@@ -45,16 +45,11 @@ export type SegmentOption<V extends string = string> = Omit<
   Native<'button'>,
   'value' | 'onClick' | 'type' | 'aria-pressed' | 'children'
 > & { value: V; label: ReactNode }
-export type SegmentsProps<V extends string = string> = Native<'div'> &
-  (
-    | {
-        options: readonly SegmentOption<V>[]
-        value: V
-        onValueChange: (value: V) => void
-        children?: never
-      }
-    | { options?: never; value?: never; onValueChange?: never }
-  )
+export type SegmentsProps<V extends string = string> = Omit<Native<'div'>, 'children'> & {
+  options: readonly SegmentOption<V>[]
+  value: V
+  onValueChange: (value: V) => void
+}
 export function Segments<V extends string = string>({
   className,
   ref,
@@ -62,7 +57,6 @@ export function Segments<V extends string = string>({
   options,
   value,
   onValueChange,
-  children,
   ...props
 }: SegmentsProps<V>) {
   const group = useRef<HTMLDivElement>(null)
@@ -98,22 +92,19 @@ export function Segments<V extends string = string>({
         next.click()
       }}
     >
-      {options
-        ? options.map(({ value: key, label, ...button }) => (
-            <Segment {...button} key={key} active={key === value} onClick={() => onValueChange(key)}>
-              {label}
-            </Segment>
-          ))
-        : children}
+      {options.map(({ value: key, label, ...button }) => (
+        <button
+          {...button}
+          type="button"
+          key={key}
+          aria-pressed={key === value}
+          onClick={() => onValueChange(key)}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   )
-}
-/** Optional composition API. For an ordinary group use Segments with options. */
-export function Segment({
-  active,
-  ...props
-}: Omit<Native<'button'>, 'aria-pressed'> & { active: boolean }) {
-  return <button type="button" aria-pressed={active} {...props} />
 }
 export function Inline({ className, between, ...props }: Native<'div'> & { between?: boolean }) {
   return <div className={join('row', between && 'between', className)} {...props} />

@@ -1,17 +1,18 @@
 import { useState } from 'react'
-import { Segment, Segments, useLocale } from '@eavilo/ui'
+import { Segments, useLocale } from '@eavilo/ui'
 
 export default function Example() {
   const { t } = useLocale()
-  const [local, set] = useState(true)
+  const [source, setSource] = useState('mine')
   return (
-    <Segments aria-label={t('资产来源', 'Assets')}>
-      <Segment active={local} onClick={() => set(true)}>
-        {t('我的', 'Mine')}
-      </Segment>
-      <Segment active={!local} onClick={() => set(false)}>
-        {t('内置', 'Built-in')}
-      </Segment>
-    </Segments>
+    <Segments
+      aria-label={t('资产来源', 'Asset source')}
+      value={source}
+      onValueChange={setSource}
+      options={[
+        { value: 'mine', label: t('我的', 'Mine') },
+        { value: 'built-in', label: t('内置', 'Built-in') },
+      ]}
+    />
   )
 }

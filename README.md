@@ -8,7 +8,7 @@ A dark React component library for smart homes, floor plans and spatial editors.
 
 ## Try the controls
 
-Run `npm run dev` to use the local catalog. Try the in-place examples for [Pop](https://ui.eavilo.com/?lang=en#/components/pop/replace) and [Select](https://ui.eavilo.com/?lang=en#/components/select/replace). For short menus, `placement="replace"` opens the menu over the button without moving nearby controls. Keep the default `placement="below"` when the button label needs to stay visible. Native Select fields still accept `option` children and `onChange`.
+Run `npm run dev` to use the local catalog. Try the in-place examples for [Pop](https://ui.eavilo.com/?lang=en#/components/pop/replace) and [Select](https://ui.eavilo.com/?lang=en#/components/select/replace). For short menus, `placement="replace"` opens the menu over the button without moving nearby controls. Keep the default `placement="below"` when the button label needs to stay visible. For native forms, pass `option` children and `onChange` to `Select`.
 
 Open Language in the header to switch languages in place. Register locale codes, labels and HTML language tags in `src/languages.ts` and supply translated copy in each application.
 
@@ -22,7 +22,7 @@ Open Language in the header to switch languages in place. Register locale codes,
 - [Loader](https://ui.eavilo.com/?lang=en#/components/loader) takes a percentage from 0 to 100 with `progress`. Omit it to loop. Both Loader and [Waiting](https://ui.eavilo.com/?lang=en#/components/waiting) accept `fullLogo` to show the stationary Eavilo wordmark.
 - [Lighting controls](https://ui.eavilo.com/?lang=en#/components/device-group) use `Slider variant="filled"`. Tap or drag to set brightness. The icon and reading adapt to the fill. Rings mark selected tones and material swatches.
 - [Rolling numbers](https://ui.eavilo.com/?lang=en#/components/rolling-number) show temperature and zoom changes. Digits roll and settle independently of their units.
-- [Segments](https://ui.eavilo.com/?lang=en#/components/segments) accepts `options`, `value` and `onValueChange`. Existing `Segment` children remain supported.
+- [Segments](https://ui.eavilo.com/?lang=en#/components/segments) uses `options`, `value` and `onValueChange`. Use text, icons or both in each label.
 - [Curtain position](https://ui.eavilo.com/?lang=en#/components/range-field) shows the glass thumb expanding on press and settling on release.
 - [Device pins in a home](https://ui.eavilo.com/?lang=en#/components/device-pin/home) lets you change the selected device and toggle power against a sample rendering.
 - [Smart home](https://ui.eavilo.com/?lang=en#/group/devices) includes a thermostat, light colors, scenes, readouts and device rows.

@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.11`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.0`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -47,11 +47,10 @@ createRoot(document.getElementById('root')!).render(<App />)
 | --- | --- |
 | `initLocale()` | Read the language preference and set the document language before mounting. |
 | `setLocale('zh' \| 'en')` | Set Simplified Chinese or English. |
-| `useLocale()` | Read locale, zh, t and the legacy toggle. Use Language for new pickers. |
+| `useLocale()` | Read the locale, the zh flag and the translation helper t. Use Language to choose a language. |
 | `tr(zh, en)` | Select text by locale outside React. |
 | `getLocale()` | Read the locale code for cross-site links. |
 | `zhNow()` | Check if the current language is Simplified Chinese. |
-| `swapLocale()` | Legacy shortcut for switching between two languages. |
 | `useIndicator(ref, selector)` | Pass a ref to a positioned selection-track and a selector for its active button. Import layout.css. |
 
 ## Index
@@ -1852,10 +1851,9 @@ Accepts common `div` attributes and events.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `aria-label` | `string` | — | Accessible name of the group. |
-| `options` | `readonly SegmentOption<V>[]` | — | Ordered options accepting native button attributes. |
-| `value` | `V` | — | Selected option value. Required with options. |
-| `onValueChange` | `(value: V) => void` | — | Receives the selection. Required with options. |
-| `children` | `ReactNode` | — | Use Segment children for custom composition. Omit options in this mode. |
+| `options` | `readonly SegmentOption<V>[]` | Required | Ordered options accepting native button attributes. |
+| `value` | `V` | Required | The value of the selected option. |
+| `onValueChange` | `(value: V) => void` | Required | Receives the newly selected value. |
 | `className` | `string` | — | Extra class on the root element. |
 
 #### Basic usage
@@ -1909,33 +1907,23 @@ export default function Example() {
 
 For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
 
-<a id="segment"></a>
-
-Existing Segments groups can still take Segment children. Set active on the selected child and use onClick to update selection.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `active` | `boolean` | Required | Set aria-pressed for the selected option. |
-| `disabled` | `boolean` | `false` | Disable interaction. |
-| `onClick` | `MouseEventHandler` | — | Respond to a click or keyboard activation. |
-| `children` | `ReactNode` | — | Text, icons or both. |
-
 ```tsx
 import { useState } from 'react'
-import { Segment, Segments, useLocale } from '@eavilo/ui'
+import { Segments, useLocale } from '@eavilo/ui'
 
 export default function Example() {
   const { t } = useLocale()
-  const [local, set] = useState(true)
+  const [source, setSource] = useState('mine')
   return (
-    <Segments aria-label={t('资产来源', 'Assets')}>
-      <Segment active={local} onClick={() => set(true)}>
-        {t('我的', 'Mine')}
-      </Segment>
-      <Segment active={!local} onClick={() => set(false)}>
-        {t('内置', 'Built-in')}
-      </Segment>
-    </Segments>
+    <Segments
+      aria-label={t('资产来源', 'Asset source')}
+      value={source}
+      onValueChange={setSource}
+      options={[
+        { value: 'mine', label: t('我的', 'Mine') },
+        { value: 'built-in', label: t('内置', 'Built-in') },
+      ]}
+    />
   )
 }
 ```

@@ -14,7 +14,8 @@ test('Import is safe without browser globals and locale can be initialized expli
   assert.equal(ui.tr('中文', 'English'), '中文')
   ui.setLocale('en')
   assert.equal(ui.tr('中文', 'English'), 'English')
-  ui.swapLocale()
+  assert.equal(ui.getLocale(), 'en')
+  ui.setLocale('zh')
   assert.ok(ui.zhNow())
 })
 test('Buttons keep native form and anchor semantics and forward attributes', () => {
@@ -42,7 +43,6 @@ test('Control semantics expose checked, expanded and validation states', () => {
     html('Toggle', { label: 'Light', checked: true, onChange: noop }),
     /role="switch".*aria-checked="true".*aria-label="Light"/,
   )
-  assert.match(html('Segment', { active: true }), /aria-pressed="true"/)
   assert.match(html('Fold', { initial: true, label: 'Rooms', children: 'A' }), /aria-expanded="true"/)
   assert.match(html('Toast', { error: true, children: 'Error' }), /role="alert"/)
   assert.match(html('Toast', { children: 'Saved' }), /role="status"/)
@@ -54,7 +54,7 @@ test('Control semantics expose checked, expanded and validation states', () => {
     assert.match(html(name, { type: 'text' }), new RegExp('type="' + type + '"'))
   }
 })
-test('Segments accepts one option list and still renders composed children', () => {
+test('Segments renders accessible buttons with the chosen value and per-option attributes', () => {
   const content = html('Segments', {
     value: 'floor',
     onValueChange: noop,
@@ -63,11 +63,15 @@ test('Segments accepts one option list and still renders composed children', () 
       { value: 'model', label: 'Model', disabled: true },
     ],
   })
-  assert.equal((content.match(/<button /g) || []).length, 2)
-  assert.match(content, /<button [^>]*aria-pressed="true"[^>]*data-tip="Plan"[^>]*>Floor/)
-  assert.match(content, /<button [^>]*aria-pressed="false"[^>]*disabled=""[^>]*>Model/)
-  const child = element(ui.Segment, { active: true }, 'Mine')
-  assert.match(html('Segments', { children: child }), /aria-pressed="true">Mine/)
+  const buttons = content.match(/<button [^>]*>[^<]*<\/button>/g) ?? []
+  assert.equal(buttons.length, 2)
+  assert.match(buttons[0], /aria-pressed="true"/)
+  assert.match(buttons[0], /data-tip="Plan"/)
+  assert.match(buttons[0], />Floor<\//)
+  assert.match(buttons[1], /aria-pressed="false"/)
+  assert.match(buttons[1], /disabled=""/)
+  assert.match(buttons[1], />Model<\//)
+  for (const button of buttons) assert.match(button, /type="button"/)
 })
 test('Filled sliders preserve native fields and number units are read exactly once', () => {
   const filled = html('Slider', {

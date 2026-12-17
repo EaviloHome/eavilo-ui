@@ -1,40 +1,13 @@
-import { slug, type Entry, type Item, type Pair } from './schema.ts'
-import { props as p } from './props.ts'
+import { slug, type Item, type Pair } from './schema.ts'
 
-export type ExampleApi = Pick<Entry, 'name' | 'usage' | 'native' | 'props'>
-type Alternative = { file: string; title: Pair; wide?: boolean; asset?: string; api?: ExampleApi }
+type Alternative = { file: string; title: Pair; wide?: boolean; asset?: string }
 const alternatives: Record<string, Alternative[]> = {
   Button: [
     { file: 'ButtonAppearance', title: ['类型与尺寸', 'Types and sizes'], wide: true },
     { file: 'ButtonState', title: ['禁用与加载', 'Disabled and busy'], wide: true },
   ],
   Icon: [{ file: 'IconTools', title: ['快捷键', 'Shortcuts'] }],
-  Segments: [
-    {
-      file: 'SegmentsText',
-      title: ['纯文字', 'Text only'],
-      api: {
-        name: 'Segment',
-        native: 'button',
-        usage: [
-          '已有代码可以继续组合 Segments 和 Segment。自定义子项的 active 决定选中态，onClick 负责更新选中值。',
-          'Existing Segments groups can still take Segment children. Set active on the selected child and use onClick to update selection.',
-        ],
-        props: [
-          [
-            'active',
-            'boolean',
-            null,
-            '选中时设置 aria-pressed。',
-            'Set aria-pressed for the selected option.',
-          ],
-          p.disabled,
-          p.click,
-          p.content,
-        ],
-      },
-    },
-  ],
+  Segments: [{ file: 'SegmentsText', title: ['纯文字', 'Text only'] }],
   Slider: [
     { file: 'SliderGlass', title: ['透明滑块', 'Glass thumb'] },
     { file: 'SliderBackground', title: ['背景与高度', 'Background and height'] },

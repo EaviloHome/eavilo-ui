@@ -46,8 +46,7 @@ export function setLocale(lang: Locale) {
 }
 export const zhNow = () => current === 'zh'
 export const tr = (zh: string, en: string) => (zhNow() ? zh : en)
-export const swapLocale = () => setLocale(zhNow() ? 'en' : 'zh')
 export function useLocale() {
   const locale = useSyncExternalStore(subscribe, getLocale, initial)
-  return { locale, zh: locale === 'zh', t: tr, toggle: swapLocale }
+  return { locale, zh: locale === 'zh', t: tr }
 }
