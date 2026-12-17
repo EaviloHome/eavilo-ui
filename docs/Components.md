@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.6`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.7`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -1283,14 +1283,14 @@ export default function Example() {
 
 ### Scrollbar
 
-A thin scrollbar overlays the content without taking up space. Move near the edge to widen the thumb and reveal the track. Drag to darken the thumb. The horizontal track stays at the bottom of the visible area.
+By default, a thin thumb appears when the pointer enters the scrollable area and hides when it leaves. It takes up no layout space. Move near the edge to widen the thumb and reveal the track. The thumb darkens during a drag and stays visible even outside the area.
 
-Place Scrollbar as the last child of a size-constrained container with overflow: auto. Give the container an accessible name and tabIndex={0} for keyboard scrolling. For the whole document, mount it once at the app root with page enabled. The default mode infers system preferences from whether native scrollbars reserve space. It cannot directly identify a mouse or trackpad.
+Place Scrollbar last in a size-constrained container with overflow: auto. Give the container an accessible name and tabIndex={0} for keyboard scrolling. For the whole document, mount it once at the app root with page enabled. The wide table uses visibility="always" only on the inner scrollbar. It stays at the bottom of the visible rows to show that more columns are available.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `page` | `boolean` | `false` | Follow document scrolling. By default the scrollbar follows its parent element. |
-| `visibility` | `'system' \| 'always' \| 'scroll'` | `'system'` | Use always to keep the bar visible or scroll to show it on scroll or edge hover. The system mode uses always when native scrollbars take up space and scroll otherwise. |
+| `visibility` | `'hover' \| 'always' \| 'scroll' \| 'system'` | `'hover'` | Use hover to show the bar on pointer entry and briefly during keyboard or touch scrolling. Use always to keep it visible whenever content overflows. Use scroll to show it on scroll or edge hover. The system mode uses always when native scrollbars reserve space and scroll otherwise. |
 | `minThumbSize` | `number` | `24` | Minimum thumb length in pixels. Short tracks still leave room to drag. |
 | `maxThumbRatio` | `number` | `0.6` | Cap the fraction of the track covered by the thumb when content barely overflows. The minimum length takes priority. |
 
@@ -1401,7 +1401,7 @@ export default function Example() {
         </table>
         <Scrollbar visibility="always" />
       </div>
-      <Scrollbar visibility="always" />
+      <Scrollbar />
     </Surface>
   )
 }

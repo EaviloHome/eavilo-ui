@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 
 export type ScrollbarProps = {
   page?: boolean
-  visibility?: 'system' | 'always' | 'scroll'
+  visibility?: 'hover' | 'always' | 'scroll' | 'system'
   minThumbSize?: number
   maxThumbRatio?: number
 }
@@ -54,7 +54,8 @@ function visibleBox(host: HTMLElement, page: boolean) {
     top = viewport?.offsetTop ?? 0,
     right = left + (viewport?.width ?? innerWidth),
     bottom = top + (viewport?.height ?? innerHeight)
-  let x = 0,
+  let horizontalEnd = right,
+    x = 0,
     y = 0
   if (!page) {
     for (let node: HTMLElement | null = host; node; node = node.parentElement) {
@@ -74,13 +75,33 @@ function visibleBox(host: HTMLElement, page: boolean) {
         top = Math.max(top, t)
         bottom = Math.min(bottom, t + node.clientHeight)
       }
+      // A nested horizontal rail must end before the outer vertical hit area.
+      if (
+        node !== host &&
+        node.hasAttribute('data-ev-scroll-host') &&
+        node.scrollHeight > node.clientHeight
+      )
+        horizontalEnd = Math.min(horizontalEnd, l + node.clientWidth - 14)
       if (node.matches('dialog[open]') || ('showPopover' in node && node.matches(':popover-open'))) break
     }
   }
-  return { left: left - x, top: top - y, right: right - x, bottom: bottom - y }
+  return {
+    left: left - x,
+    top: top - y,
+    right: right - x,
+    bottom: bottom - y,
+    horizontalEnd: horizontalEnd - x,
+  }
 }
 
-function createTrack(track: HTMLElement, axis: Axis, host: HTMLElement, min: number, ratio: number) {
+function createTrack(
+  track: HTMLElement,
+  axis: Axis,
+  host: HTMLElement,
+  min: number,
+  ratio: number,
+  sync: () => void,
+) {
   const thumb = track.firstElementChild as HTMLElement
   const horizontal = axis === 'x'
   const size = horizontal ? 'width' : 'height'
@@ -131,6 +152,8 @@ function createTrack(track: HTMLElement, axis: Axis, host: HTMLElement, min: num
         ? { left: rtl ? next - range : next, behavior: 'instant' }
         : { top: next, behavior: 'instant' },
     )
+    // Keep the hit area under the pointer before the browser's next scroll event.
+    sync()
   }
   function down(event: PointerEvent) {
     if (event.button !== 0 || !event.isPrimary || !range) return
@@ -175,7 +198,7 @@ function createTrack(track: HTMLElement, axis: Axis, host: HTMLElement, min: num
 /** Place last inside an existing scroll container, or mount once with page for the document. */
 export function Scrollbar({
   page = false,
-  visibility = 'system',
+  visibility = 'hover',
   minThumbSize = 24,
   maxThumbRatio = 0.6,
 }: ScrollbarProps) {
@@ -195,10 +218,38 @@ export function Scrollbar({
     const unsubscribe = visibility === 'system' ? followSystem(layer) : undefined
     const min = Number.isFinite(minThumbSize) ? Math.max(1, minThumbSize) : 24
     const ratio = Number.isFinite(maxThumbRatio) ? clamp(maxThumbRatio, 1) : 0.6
-    const x = createTrack(layer.children[0] as HTMLElement, 'x', host, min, ratio)
-    const y = createTrack(layer.children[1] as HTMLElement, 'y', host, min, ratio)
+    const x = createTrack(layer.children[0] as HTMLElement, 'x', host, min, ratio, sync)
+    const y = createTrack(layer.children[1] as HTMLElement, 'y', host, min, ratio, sync)
     let timer = 0,
       frame = 0
+    const events = new AbortController()
+    const options = { signal: events.signal, capture: true, passive: true }
+    let revealOnScroll = visibility !== 'hover' || !matchMedia('(any-hover: hover)').matches
+    if (visibility === 'hover') {
+      // Listen on the scrollport, not just the thin track. Restoring a list's
+      // saved position in a different pane must not flash its scrollbar.
+      const pointer = (event: PointerEvent) => {
+        revealOnScroll = event.pointerType === 'touch'
+        layer.toggleAttribute('data-hovered', !revealOnScroll)
+      }
+      const leave = (event: PointerEvent | FocusEvent) => {
+        if ('pointerType' in event && event.pointerType === 'touch') return
+        layer.removeAttribute('data-hovered')
+        layer.removeAttribute('data-scrolling')
+      }
+      host.addEventListener('pointerenter', pointer, { signal: events.signal })
+      host.addEventListener('pointermove', pointer, options)
+      host.addEventListener('pointerdown', pointer, options)
+      host.addEventListener('pointerleave', leave, { signal: events.signal })
+      host.addEventListener(
+        'keydown',
+        () => {
+          revealOnScroll = true
+        },
+        options,
+      )
+      window.addEventListener('blur', leave, { signal: events.signal })
+    }
     function sync() {
       const left = x.move(),
         top = y.move()
@@ -209,7 +260,7 @@ export function Scrollbar({
       // A previously translated overlay can itself keep a shrinking list scrollable.
       // Reset only for a fresh measurement, not on every scroll event.
       if (!page) layer.style.transform = 'none'
-      const { left, top, right, bottom } = visibleBox(host, page)
+      const { left, top, right, bottom, horizontalEnd } = visibleBox(host, page)
       const style = getComputedStyle(host)
       const w = host.clientWidth,
         h = host.clientHeight
@@ -218,7 +269,7 @@ export function Scrollbar({
       const sw = scrollable(style.overflowX) ? host.scrollWidth : w
       const sh = scrollable(style.overflowY) ? host.scrollHeight : h
       const visible = right > left && bottom > top
-      const width = visible ? right - left - 8 - (sh > h ? 12 : 0) : 0
+      const width = visible ? Math.min(right - 4 - (sh > h ? 12 : 0), horizontalEnd) - left - 4 : 0
       const height = visible ? bottom - top - 8 - (sw > w ? 12 : 0) : 0
       x.layout(left + 4, bottom - 14, width, w, sw, style.direction === 'rtl')
       y.layout(right - 14, top + 4, height, h, sh, false)
@@ -234,6 +285,7 @@ export function Scrollbar({
     function scroll(event: Event) {
       if (event.target === (page ? document : host)) {
         sync()
+        if (!revealOnScroll || visibility === 'always') return
         layer.setAttribute('data-scrolling', '')
         clearTimeout(timer)
         timer = window.setTimeout(() => layer.removeAttribute('data-scrolling'), 750)
@@ -253,8 +305,6 @@ export function Scrollbar({
     changes.observe(content, { childList: true, subtree: true, characterData: true })
     observe()
     measure()
-    const events = new AbortController()
-    const options = { signal: events.signal, capture: true, passive: true }
     document.addEventListener('scroll', scroll, options)
     document.addEventListener('transitionend', settled, options)
     document.addEventListener('animationend', settled, options)
@@ -268,6 +318,7 @@ export function Scrollbar({
       x.destroy()
       y.destroy()
       host.removeAttribute('data-ev-scroll-host')
+      layer.removeAttribute('data-hovered')
       layer.removeAttribute('data-scrolling')
       clearTimeout(timer)
       cancelAnimationFrame(frame)
@@ -279,6 +330,7 @@ export function Scrollbar({
       ref={ref}
       className="ev-scrollbars"
       aria-hidden="true"
+      data-visibility={visibility}
       data-page={page || undefined}
       onClick={(e) => e.stopPropagation()}
     >

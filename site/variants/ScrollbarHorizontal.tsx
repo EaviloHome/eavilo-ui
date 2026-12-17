@@ -61,7 +61,7 @@ export default function Example() {
         </table>
         <Scrollbar visibility="always" />
       </div>
-      <Scrollbar visibility="always" />
+      <Scrollbar />
     </Surface>
   )
 }

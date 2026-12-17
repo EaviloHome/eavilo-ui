@@ -60,7 +60,7 @@
 .ev-scrollbar[data-axis='x'] .ev-scrollbar-thumb {
   right: auto;
 }
-.ev-scrollbars:is([data-always], [data-scrolling]) > .ev-scrollbar,
+.ev-scrollbars:is([data-always], [data-hovered], [data-scrolling]) > .ev-scrollbar,
 .ev-scrollbar[data-dragging] {
   opacity: 1;
   transition-duration: 70ms;
@@ -71,7 +71,8 @@
     touch-action: none;
     cursor: default;
   }
-  .ev-scrollbar:is(:hover, [data-dragging]),
+  /* WebKit can keep :hover after pointer capture ends outside a scrollport. */
+  .ev-scrollbars:not([data-visibility='hover']) > .ev-scrollbar:hover,
   .ev-scrollbar:is(:hover, [data-dragging])::before {
     opacity: 1;
     transition-duration: 70ms;

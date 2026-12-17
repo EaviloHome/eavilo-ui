@@ -10,7 +10,7 @@ Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深�
 
 本地预览使用 `npm run dev`。在「选择器 → 原位展开」试用 `placement="replace"`，也可以点顶栏的当前语言测试 `Language`。普通下拉使用默认的 `placement="below"`。原生表单保留 `option` 子元素与 `onChange` 接口。语言名称、代码和 HTML 语言标记在 `src/languages.ts` 中维护，新增语言时还要补齐应用文案。
 
-- [滚动条](https://ui.eavilo.com/?lang=zh#/components/scrollbar)叠在内容边缘，不占布局宽度。将 `<Scrollbar />` 放在滚动容器内的末尾，或在应用根部挂载一次 `<Scrollbar page />` 跟随整页滚动。在[宽表示例](https://ui.eavilo.com/?lang=zh#/components/scrollbar/horizontal)中，上下滚动时横向滚动条始终贴在可见区域底部。
+- [滚动条](https://ui.eavilo.com/?lang=zh#/components/scrollbar)默认在指针进入滚动区域时显示，移出时隐藏。将 `<Scrollbar />` 放在容器内的末尾，或在应用根部挂载一次 `<Scrollbar page />` 跟随整页滚动。[宽表示例](https://ui.eavilo.com/?lang=zh#/components/scrollbar/horizontal)用 `visibility="always"` 让横向滚动条始终显示在可见区域底部。
 - [平面图中的标记](https://ui.eavilo.com/?lang=zh#/components/device-badge/plan)以白底深色图标表示选中，其余标记用暖色图标提示通电。选中设备后可单独切换电源。
 - [彩光选择器](https://ui.eavilo.com/?lang=zh#/components/color-picker)支持调节色相和饱和度、输入六位十六进制色值，也可以点击色块打开系统取色器。
 - [只读设备行](https://ui.eavilo.com/?lang=zh#/components/device-row/inspect)省略 `onChange` 即可隐藏开关，点击整行查看详情。`checked` 仍控制图标高亮。

@@ -9,24 +9,25 @@ async function rooms(page: Page) {
   return { list, bar, thumb: bar.locator('.ev-scrollbar-thumb') }
 }
 
-test('System visibility, edge hover, pointer capture and keyboard scrolling share the native viewport', async ({
+test('Show on viewport entry, expand near the edge and keep a captured drag visible outside', async ({
   page,
 }) => {
   const { list, bar, thumb } = await rooms(page)
-  const before = await list.evaluate((el) => {
-    const probe = document.createElement('div')
-    probe.style.cssText = 'position:fixed;overflow:scroll;scrollbar-width:auto;width:100px;height:100px'
-    document.body.append(probe)
-    const classic = probe.clientWidth < probe.offsetWidth
-    probe.remove()
-    return { classic, width: el.clientWidth, borders: (el as HTMLElement).offsetWidth - el.clientWidth }
-  })
+  const before = await list.evaluate((el) => ({
+    width: el.clientWidth,
+    borders: (el as HTMLElement).offsetWidth - el.clientWidth,
+  }))
   expect(before.borders).toBe(2)
-  await expect(bar).toHaveCSS('opacity', before.classic ? '1' : '0')
+  await page.mouse.move(1, 1)
+  await expect(bar).toHaveCSS('opacity', '0')
+  await list.hover()
+  await expect(bar).toHaveCSS('opacity', '1')
   const width = () => thumb.evaluate((el) => getComputedStyle(el, '::before').width)
   const track = () => bar.evaluate((el) => getComputedStyle(el, '::before').opacity)
-  expect(await width()).toBe('4px')
+  await expect.poll(width).toBe('4px')
   expect(await track()).toBe('0')
+  await page.mouse.move(1, 1)
+  await expect(bar).toHaveCSS('opacity', '0')
   const t = (await thumb.boundingBox())!
   const b = (await bar.boundingBox())!
   expect(t.height).toBeGreaterThanOrEqual(24)
@@ -42,8 +43,10 @@ test('System visibility, edge hover, pointer capture and keyboard scrolling shar
     .poll(() => thumb.evaluate((el) => getComputedStyle(el, '::before').backgroundColor))
     .toBe('rgb(111, 115, 122)')
   await page.mouse.move(x - 45, b.y + b.height + 20, { steps: 5 })
+  await expect(bar).toHaveCSS('opacity', '1')
   await page.mouse.up()
   await expect(bar).not.toHaveAttribute('data-dragging', '')
+  await expect(bar).toHaveCSS('opacity', '0')
   await expect
     .poll(() => list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
     .toBe(0)
@@ -56,7 +59,7 @@ test('System visibility, edge hover, pointer capture and keyboard scrolling shar
   await list.press('Home')
   await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBe(0)
   await expect(bar).toHaveCSS('opacity', '1')
-  await expect(bar).toHaveCSS('opacity', before.classic ? '1' : '0')
+  await expect(bar).toHaveCSS('opacity', '0')
   expect(await list.evaluate((el) => el.clientWidth)).toBe(before.width)
 })
 
@@ -71,7 +74,8 @@ test('Long and shrinking lists clamp thumb length and release the old scroll ran
   })
   await expect(thumb).toHaveCSS('height', '24px')
   await list.evaluate((el) => (el.scrollTop = el.scrollHeight))
-  await expect(list.locator('.ev-scrollbars')).toHaveAttribute('data-scrolling', '')
+  await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+  await expect(bar).toHaveCSS('opacity', '0')
   await list.evaluate((el) => {
     while (el.childElementCount > 2) el.firstElementChild?.remove()
   })
@@ -86,6 +90,14 @@ test('The horizontal track follows the visible bottom of a nested wide table', a
   const inner = outer.getByRole('group')
   await outer.scrollIntoViewIfNeeded()
   const bar = inner.locator('[data-axis=x]')
+  const vertical = outer.locator(':scope > .ev-scrollbars [data-axis=y]')
+  await page.mouse.move(0, 0)
+  await expect(bar).toHaveCSS('opacity', '1')
+  await expect(vertical).toHaveCSS('opacity', '0')
+  await inner.hover()
+  await expect(vertical).toHaveCSS('opacity', '1')
+  await page.mouse.move(0, 0)
+  await expect(vertical).toHaveCSS('opacity', '0')
   await expect(bar).toHaveCSS('opacity', '1')
   const gap = () =>
     outer.evaluate(
@@ -101,12 +113,19 @@ test('The horizontal track follows the visible bottom of a nested wide table', a
   }
   const t = (await bar.locator('.ev-scrollbar-thumb').boundingBox())!
   const b = (await bar.boundingBox())!
+  expect(b.x + b.width).toBeLessThanOrEqual((await vertical.boundingBox())!.x + 0.5)
   await page.mouse.move(t.x + 10, t.y + 7)
   await page.mouse.down()
   await page.mouse.move(b.x + b.width - 2, t.y - 20, { steps: 6 })
   await page.mouse.up()
   await expect
     .poll(() => inner.evaluate((el) => el.scrollWidth - el.scrollLeft - el.clientWidth))
+    .toBe(0)
+  await page.mouse.click(b.x + 4, b.y + 7)
+  await expect.poll(() => inner.evaluate((el) => el.scrollLeft)).toBe(0)
+  await page.mouse.click(b.x + b.width - 2, b.y + 7)
+  await expect
+    .poll(() => inner.evaluate((el) => el.scrollWidth - el.clientWidth - el.scrollLeft))
     .toBe(0)
   expect(await outer.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
@@ -170,6 +189,7 @@ test('Touch scrolling leaves the edge available to the viewport', async ({ brows
     const box = (await bar.boundingBox())!
     await page.touchscreen.tap(box.x + 7, box.y + box.height - 12)
     expect(await list.evaluate((el) => el.scrollTop)).toBe(20)
+    await expect(bar).toHaveCSS('opacity', '0')
   } finally {
     await page.close()
   }
