@@ -143,3 +143,96 @@
     --slider-offset: 100%;
   }
 }
+
+/* Two native thumbs share one rail. The right range runs right to left so
+   pressing a horizontal arrow moves either thumb in that direction. */
+.split-slider {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 8px;
+  direction: ltr;
+}
+.split-readings {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text2);
+  font-size: var(--sm);
+  white-space: nowrap;
+}
+.split-readings output {
+  color: var(--text);
+  font-weight: 550;
+}
+.split-rail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  position: relative;
+  align-items: center;
+  isolation: isolate;
+}
+.split-rail::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: calc(var(--slider-height, 8px) + 8px);
+  border-radius: var(--pill);
+  background: var(--text);
+  box-shadow: 0 0 0 1px #0005;
+  pointer-events: none;
+}
+@media not (forced-colors: active) {
+  @supports selector(input::-webkit-slider-thumb) or selector(input::-moz-range-thumb) {
+    .split-rail::before {
+      --start: calc(50% * var(--split-left));
+      --end: calc(100% - 50% * var(--split-right));
+      content: '';
+      position: absolute;
+      z-index: -1;
+      width: 100%;
+      height: var(--slider-height, 8px);
+      border-radius: var(--pill);
+      box-shadow: inset 0 1px 1px #0002;
+      background: linear-gradient(
+        to right,
+        var(--amber) var(--start),
+        #ffffff38 var(--start) var(--end),
+        var(--amber) var(--end)
+      );
+    }
+    .split-rail input.slider {
+      /* Leave the center mark visible between two fully closed thumbs. */
+      padding-inline-end: 4px;
+    }
+    .split-rail input.slider:focus-visible {
+      outline: none;
+      --thumb-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
+    }
+    .split-rail .slider::-webkit-slider-runnable-track {
+      background: transparent;
+      box-shadow: none;
+    }
+    .split-rail .slider::-moz-range-track {
+      background: transparent;
+      box-shadow: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .split-rail input.slider:enabled:is(:active, [data-pressing]) {
+        --thumb-scale: 1.22;
+      }
+    }
+    .split-slider:not(:has(:enabled)) {
+      opacity: 0.48;
+    }
+    .split-slider:not(:has(:enabled)) input {
+      opacity: 1;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .split-rail::after {
+    background: CanvasText;
+  }
+}

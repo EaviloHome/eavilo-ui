@@ -90,12 +90,15 @@ try {
     await cp(join(root, 'site', path), join(scratch, 'src', path), { recursive: true })
   await put(
     'src/main.tsx',
-    bootstrap.replace('Button, Language', 'Button, Logo, Loader, Waiting, Slider, Language').replace(
-      '<Language />',
-      `<Language /><Logo width={100}/><Loader />
+    bootstrap
+      .replace('Button, Language', 'Button, Logo, Loader, Waiting, Slider, SplitSlider, Language')
+      .replace(
+        '<Language />',
+        `<Language /><Logo width={100}/><Loader />
          <Loader progress={37.5} fullLogo /><Waiting fullLogo />
-         <Slider variant="filled" height={60} background="#234744" fillBackground="var(--aqua)" aria-label="Light" />`,
-    ),
+         <Slider variant="filled" height={60} background="#234744" fillBackground="var(--aqua)" aria-label="Light" />
+         <SplitSlider left={{value: 100, onChange: () => {}}} right={{value: 0, onChange: () => {}}} />`,
+      ),
   )
   await put(
     'index.html',
@@ -138,6 +141,15 @@ try {
   assert.equal(await page.locator('.loader-logo').count(), 2)
   assert.equal(await page.locator('img').count(), 5)
   assert.equal(await page.locator('.filled-slider').evaluate((el) => el.offsetHeight), 60)
+  const split = page.locator('.split-rail')
+  assert.equal(await split.evaluate((el) => getComputedStyle(el, '::after').width), '2px')
+  assert.deepEqual(
+    await split.locator('input').evaluateAll((inputs) => inputs.map((el) => [el.dir, el.value])),
+    [
+      ['ltr', '100'],
+      ['rtl', '0'],
+    ],
+  )
   assert.equal(
     await page.locator('.level-fill').evaluate((el) => getComputedStyle(el).backgroundColor),
     'rgb(134, 217, 211)',

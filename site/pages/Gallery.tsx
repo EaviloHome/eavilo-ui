@@ -13,6 +13,7 @@ const wide = new Set([
   'InlineError',
   'Select',
   'Slider',
+  'SplitSlider',
   'Textarea',
   'Switch',
   'Num',

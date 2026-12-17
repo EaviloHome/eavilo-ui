@@ -288,6 +288,52 @@ export const form: Entry[] = [
     native: 'input',
   },
   {
+    name: 'SplitSlider',
+    title: ['双句柄滑块', 'Split slider'],
+    summary: [
+      '在一条轨道上独立调节左右两幅窗帘。两端为 0%（全开），中线为 100%（全合）。',
+      'Adjust two curtain panels independently on one track. Each outer edge marks 0% (fully open) and the center line marks 100% (fully closed).',
+    ],
+    usage: [
+      '点按轨道只会调节对应一侧。向中线拖动句柄会增大闭合度，向外拖动则减小。按 Tab 在两个句柄间切换，用方向键微调。分别为 left 和 right 传入 value 和 onChange，也可以单独设置 step 和 aria-label。',
+      'Tap either half to adjust that side. Drag a thumb inward to close the panel or outward to open it. Press Tab to move between thumbs and use the arrow keys for fine adjustments. Give left and right their own value and onChange. Each side also accepts step and aria-label.',
+    ],
+    props: [
+      [
+        'left',
+        'SplitSliderSideProps',
+        null,
+        '左帘闭合度和事件处理函数。向右拖动时数值增大。',
+        'Closure percentage and event handlers for the left panel. Drag right to increase the value.',
+      ],
+      [
+        'right',
+        'SplitSliderSideProps',
+        null,
+        '右帘闭合度和事件处理函数。向左拖动时数值增大。',
+        'Closure percentage and event handlers for the right panel. Drag left to increase the value.',
+      ],
+      [
+        'height',
+        'number | string',
+        '8px',
+        '轨道高度，可传像素数或 CSS 长度。',
+        'Track height in pixels or a CSS length.',
+      ],
+      [
+        'aria-label',
+        'string',
+        '—',
+        '两个句柄所在分组的无障碍名称。',
+        'Accessible name for the group of two thumbs.',
+      ],
+      p.disabled,
+      p.className,
+    ],
+    keywords: '窗帘 左右独立 开合度 闭合度 进度条 百分比 双滑块 curtain closure thumb dual range',
+    native: 'span',
+  },
+  {
     name: 'Num',
     title: ['数值输入', 'Number field'],
     summary: [

@@ -2,7 +2,7 @@
 
 [npm](https://www.npmjs.com/package/@eavilo/ui) · [Live catalog](https://ui.eavilo.com/?lang=en#/components) · [Quick start](https://ui.eavilo.com/?lang=en#/guide) · [API reference](docs/Components.md) · [Releases](https://github.com/EaviloHome/eavilo-ui/releases) · [简体中文](README.zh-CN.md)
 
-A dark React component library for smart homes, floor plans and spatial editors. Try **51 components and 75 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
+A dark React component library for smart homes, floor plans and spatial editors. Try **52 components and 76 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
 
 [![Interactive controls in the Eavilo UI catalog](docs/images/overview-en.png)](https://ui.eavilo.com/?lang=en#/components)
 
@@ -18,6 +18,7 @@ Open Language in the header to switch languages in place. Register locale codes,
 - [Color picker](https://ui.eavilo.com/?lang=en#/components/color-picker) adjusts hue and saturation, accepts six hex digits and opens the system color picker from the swatch.
 - [Read-only device rows](https://ui.eavilo.com/?lang=en#/components/device-row/inspect) open details from the entire row. Omit `onChange` to hide the power switch and keep `checked` for the icon highlight.
 - [Slider backgrounds](https://ui.eavilo.com/?lang=en#/components/slider/background) support solid colors, gradients and motion. Use `height` for the glass track or the entire filled bar.
+- [Split slider](https://ui.eavilo.com/?lang=en#/components/split-slider) controls two curtain panels independently on one track. Drag either thumb from its outer edge (0%, fully open) to the center line (100%, fully closed).
 - [Loader](https://ui.eavilo.com/?lang=en#/components/loader) takes a percentage from 0 to 100 with `progress`. Omit it to loop. Both Loader and [Waiting](https://ui.eavilo.com/?lang=en#/components/waiting) accept `fullLogo` to show the stationary Eavilo wordmark.
 - [Lighting controls](https://ui.eavilo.com/?lang=en#/components/device-group) use `Slider variant="filled"`. Tap or drag to set brightness. The icon and reading adapt to the fill. Rings mark selected tones and material swatches.
 - [Rolling numbers](https://ui.eavilo.com/?lang=en#/components/rolling-number) show temperature and zoom changes. Digits roll and settle independently of their units.

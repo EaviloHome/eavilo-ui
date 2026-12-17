@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 51 components and 24 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 52 components and 24 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.9`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.10`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -59,7 +59,7 @@ createRoot(document.getElementById('root')!).render(<App />)
 | Category | Components |
 | --- | --- |
 | Basics | [Button](#button) · [Icon button](#icon) · [Link button](#link-button) · [Logo](#logo) · [Language](#language) |
-| Forms | [Input](#input) · [Text area](#textarea) · [AI chat composer](#chat-composer) · [Select](#select) · [Choice](#choice) · [Checkbox](#checkbox) · [Toggle](#toggle) · [Setting switch](#switch) · [Slider](#slider) · [Number field](#num) · [Text field](#text-field) · [Color input](#color-input) · [Color picker](#color-picker) · [Swatches](#swatches) |
+| Forms | [Input](#input) · [Text area](#textarea) · [AI chat composer](#chat-composer) · [Select](#select) · [Choice](#choice) · [Checkbox](#checkbox) · [Toggle](#toggle) · [Setting switch](#switch) · [Slider](#slider) · [Split slider](#split-slider) · [Number field](#num) · [Text field](#text-field) · [Color input](#color-input) · [Color picker](#color-picker) · [Swatches](#swatches) |
 | Layout | [Inline](#inline) · [Stack](#stack) · [Surface](#surface) · [Scrollbar](#scrollbar) · [Property row](#row) · [Collapsible section](#fold) |
 | Navigation | [Segments](#segments) · [Popover](#pop) · [Menu button](#menu-button) · [Menu item](#menu-item) · [Object row](#tree-item) · [Focus panel](#focus-panel) |
 | Feedback | [Rolling number](#rolling-number) · [Dialog](#dialog) · [Dialog actions](#dialog-actions) · [Tooltip](#tips) · [Toast](#toast) · [Hint](#hint) · [Inline error](#inline-error) · [Spinner](#spinner) · [Brand loader](#loader) · [Waiting](#waiting) · [Load failure](#failed) |
@@ -1113,6 +1113,49 @@ export default function Example() {
         onChange={(e) => setValue(e.currentTarget.valueAsNumber)}
       />
     </Stack>
+  )
+}
+```
+
+<a id="split-slider"></a>
+
+### Split slider `SplitSlider`
+
+Adjust two curtain panels independently on one track. Each outer edge marks 0% (fully open) and the center line marks 100% (fully closed).
+
+Tap either half to adjust that side. Drag a thumb inward to close the panel or outward to open it. Press Tab to move between thumbs and use the arrow keys for fine adjustments. Give left and right their own value and onChange. Each side also accepts step and aria-label.
+
+Accepts common `span` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `left` | `SplitSliderSideProps` | Required | Closure percentage and event handlers for the left panel. Drag right to increase the value. |
+| `right` | `SplitSliderSideProps` | Required | Closure percentage and event handlers for the right panel. Drag left to increase the value. |
+| `height` | `number \| string` | `8px` | Track height in pixels or a CSS length. |
+| `aria-label` | `string` | — | Accessible name for the group of two thumbs. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/split-slider)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useState } from 'react'
+import { SplitSlider, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [left, setLeft] = useState(80)
+  const [right, setRight] = useState(35)
+  return (
+    <SplitSlider
+      aria-label={t('窗帘闭合度', 'Curtain closure')}
+      left={{ value: left, onChange: (e) => setLeft(e.currentTarget.valueAsNumber) }}
+      right={{ value: right, onChange: (e) => setRight(e.currentTarget.valueAsNumber) }}
+    />
   )
 }
 ```

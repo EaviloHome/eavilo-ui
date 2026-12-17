@@ -199,3 +199,18 @@ test('ChatComposer only enables requested capabilities and is safe to render on 
   assert.match(locked, /语音输入/)
   assert.ok(locked.match(/<(?:button|textarea|input) [^>]*>/g).every((el) => el.includes('disabled')))
 })
+
+test('SplitSlider clamps each reading and keeps disabled native inputs with distinct names', () => {
+  const markup = html('SplitSlider', {
+    height: 12,
+    disabled: true,
+    left: { name: 'west', value: -3, onChange: noop },
+    right: { name: 'east', value: 102, onChange: noop },
+  })
+  assert.match(markup, /--slider-height:12px/)
+  const fields = markup.match(/<input [^>]*>/g)
+  assert.equal(fields.length, 2)
+  for (const field of fields) assert.match(field, /disabled=""/)
+  assert.match(fields[0], /aria-valuetext="0%".*dir="ltr".*name="west".*value="0"/)
+  assert.match(fields[1], /aria-valuetext="100%".*dir="rtl".*name="east".*value="100"/)
+})

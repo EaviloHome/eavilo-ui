@@ -2,7 +2,7 @@
 
 [npm](https://www.npmjs.com/package/@eavilo/ui) · [组件总览](https://ui.eavilo.com/?lang=zh#/components) · [快速开始](https://ui.eavilo.com/?lang=zh#/guide) · [中文组件手册](docs/组件用法.md) · [下载版本](https://github.com/EaviloHome/eavilo-ui/releases) · [English](README.md)
 
-Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深色 React 组件库。当前源码包含 **51 个组件、75 个交互示例**，支持简体中文与英文。展示和复制的 TSX 代码与实际运行的示例共用一份源码。
+Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深色 React 组件库。当前源码包含 **52 个组件、76 个交互示例**，支持简体中文与英文。展示和复制的 TSX 代码与实际运行的示例共用一份源码。
 
 [![组件总览](docs/images/overview-zh.png)](https://ui.eavilo.com/?lang=zh#/components)
 
@@ -18,6 +18,7 @@ Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深�
 - [彩光选择器](https://ui.eavilo.com/?lang=zh#/components/color-picker)支持调节色相和饱和度、输入六位十六进制色值，也可以点击色块打开系统取色器。
 - [只读设备行](https://ui.eavilo.com/?lang=zh#/components/device-row/inspect)省略 `onChange` 即可隐藏开关，点击整行查看详情。`checked` 仍控制图标高亮。
 - [滑块背景](https://ui.eavilo.com/?lang=zh#/components/slider/background)可切换纯色、渐变和流动渐变。用 `height` 设置玻璃滑块的轨道高度或填充条的整体高度。
+- [双句柄滑块](https://ui.eavilo.com/?lang=zh#/components/split-slider)在一条轨道上独立调节左右两幅窗帘。从外侧向中线拖动任一句柄，对应窗帘的闭合度从 0%（全开）增至 100%（全合）。
 - [品牌加载动画](https://ui.eavilo.com/?lang=zh#/components/loader)通过 `progress` 接收 0–100 的百分比。省略时循环播放。它和[等待状态](https://ui.eavilo.com/?lang=zh#/components/waiting)都能通过 `fullLogo` 显示静止的 Eavilo 字标。
 - [灯光控制](https://ui.eavilo.com/?lang=zh#/components/device-group)使用 `Slider variant="filled"`，在亮度条上点按或拖动，图标和读数随背景颜色调整。灯光色调和材质色板通过外圈标出选择。
 - [滚动数字](https://ui.eavilo.com/?lang=zh#/components/rolling-number)用于温度和浮层缩放百分比。单位留在原处，变化的数字滚入后回弹。
