@@ -1,0 +1,85 @@
+.code-input {
+  display: inline-block;
+  position: relative;
+  container-type: inline-size;
+  inline-size: 100%;
+  max-inline-size: calc(52px * var(--code-length));
+  contain-intrinsic-inline-size: calc(52px * var(--code-length));
+  min-inline-size: 0;
+  vertical-align: middle;
+}
+.code-input > input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font: 1rem monospace;
+  /* Keep native tap, drag and selection handles aligned with the visible cells. */
+  letter-spacing: calc(100cqw / var(--code-length) - 1ch);
+}
+.code-input > span {
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+  user-select: none;
+}
+.code-input > span > span {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  color: var(--text);
+  background: var(--glass-input);
+  border: 1px solid var(--field-line);
+  border-radius: var(--r2);
+  font: 600 clamp(1rem, 7cqw, 1.375rem) var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  @supports (corner-shape: superellipse(1.25)) {
+    corner-shape: superellipse(1.25);
+  }
+}
+.code-input [data-group] {
+  margin-inline-start: 8px;
+}
+.code-input > input:disabled + span {
+  opacity: 0.42;
+}
+.code-input > input[aria-invalid='true'] + span > span {
+  border-color: var(--danger);
+}
+.code-input > input:focus + span [data-selected] {
+  background: var(--accent);
+  color: var(--accent-text);
+  @media (forced-colors: active) {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+.code-input > input:focus + span [data-caret] {
+  border-color: var(--focus);
+  @media (forced-colors: active) {
+    border-color: Highlight;
+  }
+}
+.code-input > input:focus:read-write + span [data-caret]::after {
+  content: '';
+  position: absolute;
+  inline-size: 2px;
+  block-size: 1.1em;
+  background: currentColor;
+  @media (forced-colors: active) {
+    background: CanvasText;
+  }
+}
+.code-input [data-caret='before']::after {
+  left: 12%;
+}
+.code-input [data-caret='after']::after {
+  right: 12%;
+}

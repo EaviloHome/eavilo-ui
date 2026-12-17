@@ -303,6 +303,15 @@
 .btn:has(> svg:first-child) {
   padding-inline-start: 12px;
 }
+.copy-label {
+  display: inline-grid;
+}
+.copy-label > span {
+  grid-area: 1 / 1;
+}
+.copy-label > [aria-hidden='true'] {
+  visibility: hidden;
+}
 .btn.plain {
   border-color: transparent;
   background: transparent;

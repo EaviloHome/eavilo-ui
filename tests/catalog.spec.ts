@@ -179,10 +179,10 @@ test('Copy uses the exact running example, import statement, and CSS variable wi
     document.body.dataset.deny = '1'
   })
   await page.locator('#example-source .doc-code-head button').click()
-  await expect(page.locator('.doc-manual textarea')).toHaveValue(
+  await expect(page.locator('.copy-manual textarea')).toHaveValue(
     readFileSync('site/examples/Button.tsx', 'utf8').trim(),
   )
-  await page.locator('.doc-manual button').click()
+  await page.locator('.copy-manual button').click()
   await page.evaluate(() => {
     delete document.body.dataset.deny
   })

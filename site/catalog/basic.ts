@@ -32,6 +32,31 @@ export const basic: Entry[] = [
     native: 'button',
   },
   {
+    name: 'CopyButton',
+    title: ['复制按钮', 'Copy button'],
+    summary: ['把指定的文字复制到剪贴板。', 'Copy text to the clipboard.'],
+    usage: [
+      '用 label 说明要复制什么。成功后短暂显示「已复制」。浏览器不允许自动复制时，弹出可手动选择的文字。空内容自动禁用。',
+      'Use label to describe what will be copied. The button briefly shows “Copied” on success. If clipboard access fails, a dialog lets the user copy manually. Empty text disables the button.',
+    ],
+    props: [
+      ['text', 'string', null, '要复制的完整文字。', 'Exact text to copy.'],
+      [
+        'label',
+        'string',
+        '复制 / Copy',
+        '按钮文字，也用于图标的无障碍名称。',
+        'Button text and accessible name of the icon.',
+      ],
+      ['compact', 'boolean', 'false', '仅显示图标。', 'Show only the icon.'],
+      p.variant,
+      p.size,
+      p.disabled,
+      p.className,
+    ],
+    keywords: '粘贴 剪贴板 复制 clipboard copy',
+  },
+  {
     name: 'Icon',
     title: ['图标按钮', 'Icon button'],
     summary: [

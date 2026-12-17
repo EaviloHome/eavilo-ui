@@ -2,7 +2,7 @@
 
 [npm](https://www.npmjs.com/package/@eavilo/ui) · [组件总览](https://ui.eavilo.com/?lang=zh#/components) · [快速开始](https://ui.eavilo.com/?lang=zh#/guide) · [中文组件手册](docs/组件用法.md) · [下载版本](https://github.com/EaviloHome/eavilo-ui/releases) · [English](README.md)
 
-Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深色 React 组件库。当前源码包含 **52 个组件、76 个交互示例**，支持简体中文与英文。展示和复制的 TSX 代码与实际运行的示例共用一份源码。
+Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深色 React 组件库。当前源码包含 **54 个组件、79 个交互示例**，支持简体中文与英文。展示和复制的 TSX 代码与实际运行的示例共用一份源码。
 
 [![组件总览](docs/images/overview-zh.png)](https://ui.eavilo.com/?lang=zh#/components)
 

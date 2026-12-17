@@ -42,6 +42,7 @@ const alternatives: Record<string, Alternative[]> = {
   Logo: [{ file: 'LogoMark', title: ['图形标记', 'Symbol'] }],
   ChatComposer: [{ file: 'ChatComposerUpload', title: ['引用与上传重试', 'Quote and retry upload'] }],
   Input: [{ file: 'InputPassword', title: ['密码可见性', 'Reveal password'] }],
+  CodeInput: [{ file: 'CodeInputNumeric', title: ['四位数字', 'Four digits'] }],
   Language: [{ file: 'LanguageCompact', title: ['图标入口', 'Compact trigger'] }],
   Select: [{ file: 'SelectReplace', title: ['原位展开', 'In-place picker'] }],
   Num: [{ file: 'NumAngle', title: ['角度与边界', 'Angle limits'] }],

@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 52 components and 24 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 54 components and 25 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.10`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.11`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -58,8 +58,8 @@ createRoot(document.getElementById('root')!).render(<App />)
 
 | Category | Components |
 | --- | --- |
-| Basics | [Button](#button) · [Icon button](#icon) · [Link button](#link-button) · [Logo](#logo) · [Language](#language) |
-| Forms | [Input](#input) · [Text area](#textarea) · [AI chat composer](#chat-composer) · [Select](#select) · [Choice](#choice) · [Checkbox](#checkbox) · [Toggle](#toggle) · [Setting switch](#switch) · [Slider](#slider) · [Split slider](#split-slider) · [Number field](#num) · [Text field](#text-field) · [Color input](#color-input) · [Color picker](#color-picker) · [Swatches](#swatches) |
+| Basics | [Button](#button) · [Copy button](#copy-button) · [Icon button](#icon) · [Link button](#link-button) · [Logo](#logo) · [Language](#language) |
+| Forms | [Input](#input) · [Code input](#code-input) · [Text area](#textarea) · [AI chat composer](#chat-composer) · [Select](#select) · [Choice](#choice) · [Checkbox](#checkbox) · [Toggle](#toggle) · [Setting switch](#switch) · [Slider](#slider) · [Split slider](#split-slider) · [Number field](#num) · [Text field](#text-field) · [Color input](#color-input) · [Color picker](#color-picker) · [Swatches](#swatches) |
 | Layout | [Inline](#inline) · [Stack](#stack) · [Surface](#surface) · [Scrollbar](#scrollbar) · [Property row](#row) · [Collapsible section](#fold) |
 | Navigation | [Segments](#segments) · [Popover](#pop) · [Menu button](#menu-button) · [Menu item](#menu-item) · [Object row](#tree-item) · [Focus panel](#focus-panel) |
 | Feedback | [Rolling number](#rolling-number) · [Dialog](#dialog) · [Dialog actions](#dialog-actions) · [Tooltip](#tips) · [Toast](#toast) · [Hint](#hint) · [Inline error](#inline-error) · [Spinner](#spinner) · [Brand loader](#loader) · [Waiting](#waiting) · [Load failure](#failed) |
@@ -178,6 +178,44 @@ export default function Example() {
         {busy && <Spinner aria-hidden />}
         {busy ? t('发布中…', 'Publishing…') : t('发布', 'Publish')}
       </Button>
+    </Inline>
+  )
+}
+```
+
+<a id="copy-button"></a>
+
+### Copy button `CopyButton`
+
+Copy text to the clipboard.
+
+Use label to describe what will be copied. The button briefly shows “Copied” on success. If clipboard access fails, a dialog lets the user copy manually. Empty text disables the button.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `string` | Required | Exact text to copy. |
+| `label` | `string` | `复制 / Copy` | Button text and accessible name of the icon. |
+| `compact` | `boolean` | `false` | Show only the icon. |
+| `variant` | `'default' \| 'primary' \| 'plain' \| 'light'` | `'default'` | Default, primary, transparent or light appearance. |
+| `size` | `'default' \| 'small'` | `'default'` | Standard or compact size. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/copy-button)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/layout.css`
+
+```tsx
+import { CopyButton, Inline, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  return (
+    <Inline>
+      <code>K7M 9QF</code>
+      <CopyButton text="K7M9QF" label={t('复制短码', 'Copy code')} />
     </Inline>
   )
 }
@@ -484,6 +522,90 @@ export default function Example() {
         onClick={() => set(!show)}
       />
     </Inline>
+  )
+}
+```
+
+<a id="code-input"></a>
+
+### Code input `CodeInput`
+
+Enter a short code one character at a time or paste it in full.
+
+Use a label or aria-label. One text input supports native selection and arrow keys. Spaces and hyphens are removed and letters become uppercase. Pasting a complete code replaces the field. Oversized or invalid input leaves its value unchanged. The application decides when to submit.
+
+Accepts common `input` attributes and events.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | Required | Current code without separators. |
+| `onValueChange` | `(value: string) => void` | Required | Update the code synchronously, preserving leading zeros. |
+| `length` | `number` | `6` | Required number of characters, a positive integer. |
+| `groupSize` | `number` | `3` | Characters per group. Set to 0 for no grouping. |
+| `mode` | `'alphanumeric' \| 'numeric'` | `'alphanumeric'` | Accept letters A–Z and digits, or just digits. |
+| `onInvalidInput` | `(reason: 'length' \| 'format') => void` | — | Report oversized input or invalid characters. |
+| `autoComplete` | `string` | `'one-time-code'` | Browser autofill hint. Set to off to opt out. |
+| `name` | `string` | — | Field name for form submission. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/code-input)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/code-input.css`
+
+```tsx
+import { useState } from 'react'
+import { CodeInput, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [code, change] = useState('')
+  const [invalid, warn] = useState(false)
+  return (
+    <label>
+      {t('六位验证码', 'Six-character code')}
+      <CodeInput
+        value={code}
+        aria-invalid={invalid}
+        onInvalidInput={() => warn(true)}
+        onValueChange={(value) => {
+          warn(false)
+          change(value)
+        }}
+      />
+      {invalid && (
+        <span role="alert" className="error">
+          {t(
+            '请核对验证码，输入六位英文字母或数字。',
+            'Check your code and enter six letters or digits.',
+          )}
+        </span>
+      )}
+    </label>
+  )
+}
+```
+
+#### Four digits
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/code-input/numeric)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/code-input.css`
+
+```tsx
+import { useState } from 'react'
+import { CodeInput, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [code, change] = useState('')
+  return (
+    <label>
+      {t('四位验证码', 'Four-digit code')}
+      <CodeInput value={code} onValueChange={change} mode="numeric" length={4} groupSize={0} />
+    </label>
   )
 }
 ```

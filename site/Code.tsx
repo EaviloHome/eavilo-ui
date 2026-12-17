@@ -1,5 +1,4 @@
-import { Check, Copy, X } from 'lucide-react'
-import { Button, Icon, useLocale } from '@eavilo/ui'
+import { CopyButton, useLocale } from '@eavilo/ui'
 import { useEffect, useState } from 'react'
 
 export function useCopy() {
@@ -29,38 +28,14 @@ export function CopyCode({
   title?: string
 }) {
   const { t } = useLocale()
-  const { state, copy, clear } = useCopy()
-  const label = state === 'ok' ? t('已复制', 'Copied') : title || t('复制代码', 'Copy code')
-  const Glyph = state === 'ok' ? Check : Copy
   return (
-    <>
-      {compact ? (
-        <Icon size={15} icon={Glyph} className="small" label={label} onClick={() => copy(text)} />
-      ) : (
-        <Button type="button" variant="plain" size="small" onClick={() => copy(text)}>
-          <Glyph size={14} />
-          {label}
-        </Button>
-      )}
-      <span className="visually-hidden" role="status">
-        {state === 'ok' ? label : ''}
-      </span>
-      {state === 'manual' && (
-        <div className="doc-manual" role="status">
-          <label>
-            {t('请选中并手动复制', 'Select and copy manually')}
-            <textarea
-              aria-label={t('待复制内容', 'Text to copy')}
-              readOnly
-              rows={3}
-              value={text}
-              onFocus={(e) => e.currentTarget.select()}
-            />
-          </label>
-          <Icon icon={X} size={15} className="small" label={t('关闭', 'Close')} onClick={clear} />
-        </div>
-      )}
-    </>
+    <CopyButton
+      text={text}
+      label={title || t('复制代码', 'Copy code')}
+      compact={compact}
+      variant="plain"
+      size="small"
+    />
   )
 }
 // Present literal source as React text. No HTML parsing, code evaluation or remote highlighter.
