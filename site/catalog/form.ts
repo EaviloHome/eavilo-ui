@@ -411,12 +411,12 @@ export const form: Entry[] = [
     name: 'ColorPicker',
     title: ['彩光选择器', 'Color picker'],
     summary: [
-      '拖动色相和饱和度滑块，或通过系统取色器和十六进制输入框指定颜色。',
-      'Adjust hue and saturation, open the system color picker or enter a hex color.',
+      '用滑块调整颜色和鲜艳度，或选择色块打开系统取色器。展开「精细调色」可查看色相角度、输入颜色代码。',
+      'Adjust color and vividness with the sliders or select the swatch to open the system color picker. Expand “Fine-tune color” to see the hue angle and enter a color code.',
     ],
     usage: [
-      '传入 #rrggbb。输入六位色值时可省略 #，按回车或移开焦点提交，Esc 或无效输入会恢复原值。滑块保留原色的 HSV 明度。灰色记住上次选择的色相，纯黑增加饱和度时从最大明度开始。',
-      'Pass #rrggbb. Type six hex digits with or without #. Enter or blur commits the color. Escape or invalid input restores the previous value. The sliders preserve HSV value and remember hue through gray. Increasing saturation from black starts at full value.',
+      '传入 #rrggbb。「精细调色」默认收起。输入六位颜色代码时可省略 #，按回车或移开焦点提交，Esc 或无效输入会恢复原值。滑块保留原色的 HSV 明度。灰色会记住上次选择的色相，从纯黑提高鲜艳度时使用最大明度。',
+      'Pass #rrggbb. Fine-tuning starts collapsed. Type six hex digits with or without #. Enter or blur commits the color. Escape or invalid input restores the previous value. The sliders preserve HSV value and remember hue through gray. Increasing vividness from black starts at full value.',
     ],
     props: [
       p.color,
@@ -429,7 +429,7 @@ export const form: Entry[] = [
       ],
       p.disabled,
     ],
-    keywords: '灯光 色相 饱和度 RGB HSV hex color picker hue saturation',
+    keywords: '灯光 颜色 鲜艳度 精细调色 色相 饱和度 RGB HSV hex color picker hue saturation vividness',
     styles: ['fields'],
   },
   {

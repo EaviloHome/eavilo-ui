@@ -170,11 +170,14 @@ test('ColorPicker preserves the supplied color and disables every control as a g
   ]) {
     const markup = html('ColorPicker', { value, onChange: noop, disabled: true })
     const inputs = markup.match(/<input [^>]*>/g)
-    assert.equal(inputs.length, 4)
+    assert.match(markup, /<fieldset class="color-picker" disabled/)
+    assert.match(markup, /aria-expanded="false"/)
+    assert.doesNotMatch(markup, /颜色代码|色相角度|°/)
+    assert.equal(inputs.length, 3)
     assert.ok(inputs.every((input) => input.includes('disabled')))
     assert.ok(inputs[0].includes('value="' + value.toLowerCase() + '"'))
-    assert.ok(inputs[2].includes('value="' + hue + '"'))
-    assert.ok(inputs[3].includes('value="' + saturation + '"'))
+    assert.ok(inputs[1].includes('value="' + hue + '"'))
+    assert.ok(inputs[2].includes('value="' + saturation + '"'))
   }
 })
 

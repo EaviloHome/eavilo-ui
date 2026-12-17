@@ -1302,9 +1302,9 @@ export default function Example() {
 
 ### Color picker `ColorPicker`
 
-Adjust hue and saturation, open the system color picker or enter a hex color.
+Adjust color and vividness with the sliders or select the swatch to open the system color picker. Expand “Fine-tune color” to see the hue angle and enter a color code.
 
-Pass #rrggbb. Type six hex digits with or without #. Enter or blur commits the color. Escape or invalid input restores the previous value. The sliders preserve HSV value and remember hue through gray. Increasing saturation from black starts at full value.
+Pass #rrggbb. Fine-tuning starts collapsed. Type six hex digits with or without #. Enter or blur commits the color. Escape or invalid input restores the previous value. The sliders preserve HSV value and remember hue through gray. Increasing vividness from black starts at full value.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

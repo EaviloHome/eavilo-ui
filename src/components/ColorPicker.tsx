@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useLocale } from '../locale.js'
+import { Fold } from './Fields.js'
 import { ColorInput, Input, Slider } from './Primitives.js'
 
 export interface ColorPickerProps {
@@ -37,9 +38,24 @@ function rgb(hue: number, saturation: number, level: number) {
 }
 
 const spectrum = 'linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)'
+const hueNames = [
+  ['红色', 'Red'],
+  ['橙色', 'Orange'],
+  ['黄色', 'Yellow'],
+  ['黄绿色', 'Yellow-green'],
+  ['绿色', 'Green'],
+  ['青绿色', 'Spring green'],
+  ['青色', 'Cyan'],
+  ['天蓝色', 'Sky blue'],
+  ['蓝色', 'Blue'],
+  ['蓝紫色', 'Violet'],
+  ['紫红色', 'Magenta'],
+  ['玫红色', 'Rose'],
+]
 
 export function ColorPicker({ value, onChange, disabled }: ColorPickerProps) {
-  const { t } = useLocale()
+  const { t, zh } = useLocale()
+  const hueId = useId()
   const color = hex(value) ?? '#000000'
   const [draft, setDraft] = useState<string | null>(null)
   // RGB loses the hue at zero saturation and maps both ends of the hue
@@ -58,50 +74,21 @@ export function ColorPicker({ value, onChange, disabled }: ColorPickerProps) {
     setPosition({ color: next, hue: h, saturation: s, level: brightness })
     commit(next)
   }
-  const hueLabel = t('色相', 'Hue')
-  const saturationLabel = t('饱和度', 'Saturation')
+  const hueName = hueNames[Math.round(hue / 30) % hueNames.length][zh ? 0 : 1]
+  const saturationLabel = t('鲜艳度', 'Vividness')
   return (
-    <div className="color-picker" role="group" aria-label={t('彩光颜色', 'Light color')}>
+    <fieldset className="color-picker" disabled={disabled} aria-label={t('彩光颜色', 'Light color')}>
       <div className="color-value">
+        <label htmlFor={hueId}>{t('颜色', 'Color')}</label>
         <ColorInput
           value={color}
           aria-label={t('选择颜色', 'Choose color')}
           disabled={disabled}
           onChange={(e) => commit(e.currentTarget.value)}
         />
-        <Input
-          type="text"
-          className="numeric"
-          value={draft ?? color.toUpperCase()}
-          aria-label={t('十六进制色值', 'Hex color')}
-          autoComplete="off"
-          spellCheck={false}
-          disabled={disabled}
-          onFocus={(e) => e.currentTarget.select()}
-          onChange={(e) => setDraft(e.currentTarget.value)}
-          onBlur={(e) => commit(hex(e.currentTarget.value))}
-          onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing) return
-            if (e.key === 'Enter') {
-              e.preventDefault()
-              e.currentTarget.blur()
-            }
-            if (e.key === 'Escape') {
-              e.preventDefault()
-              e.stopPropagation()
-              setDraft(null)
-            }
-          }}
-        />
-      </div>
-      <label>
-        <span>
-          {hueLabel}
-          <span className="numeric">{Math.round(hue)}°</span>
-        </span>
         <Slider
-          aria-label={hueLabel}
-          aria-valuetext={Math.round(hue) + '°'}
+          id={hueId}
+          aria-valuetext={hueName}
           background={spectrum}
           height={12}
           dir="ltr"
@@ -110,7 +97,7 @@ export function ColorPicker({ value, onChange, disabled }: ColorPickerProps) {
           disabled={disabled}
           onChange={(e) => adjust(e.currentTarget.valueAsNumber, saturation)}
         />
-      </label>
+      </div>
       <label>
         <span>
           {saturationLabel}
@@ -133,6 +120,40 @@ export function ColorPicker({ value, onChange, disabled }: ColorPickerProps) {
           onChange={(e) => adjust(hue, e.currentTarget.valueAsNumber)}
         />
       </label>
-    </div>
+      <Fold label={t('精细调色', 'Fine-tune color')}>
+        <div className="color-precision">
+          <span>
+            {t('色相角度', 'Hue angle')}
+            <span className="numeric">{Math.round(hue)}°</span>
+          </span>
+          <label>
+            {t('颜色代码', 'Color code')}
+            <Input
+              type="text"
+              className="numeric"
+              value={draft ?? color.toUpperCase()}
+              autoComplete="off"
+              spellCheck={false}
+              disabled={disabled}
+              onFocus={(e) => e.currentTarget.select()}
+              onChange={(e) => setDraft(e.currentTarget.value)}
+              onBlur={(e) => commit(hex(e.currentTarget.value))}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  e.currentTarget.blur()
+                }
+                if (e.key === 'Escape') {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  setDraft(null)
+                }
+              }}
+            />
+          </label>
+        </div>
+      </Fold>
+    </fieldset>
   )
 }

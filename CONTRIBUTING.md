@@ -9,6 +9,10 @@ Use Node.js 24 or newer. Install the pinned dependencies with `npm ci`, then run
 - Put additional states in `site/variants` and register them in `site/catalog/variants.ts`. Keep the source shown by the catalog runnable as copied.
 - Run `npm run docs` to refresh both Markdown references. Run `npm test` and `npm run build` before opening a pull request.
 
+## Interface copy
+
+Read each label in context. Describe what the person can do and what will happen. Use everyday words in Chinese and English. Keep the visible label, tooltip and accessible name consistent. Put technical values in optional controls when people only need them for precision. Let applications supply domain terms, permissions and consequences. Check both languages with real values, error states and narrow layouts.
+
 ## Browser behavior
 
 Check keyboard and touch interaction, focus restoration, reduced motion and narrow screens in both languages. The default browser is Google Chrome. To run the WebKit tests, install the Playwright WebKit browser first.

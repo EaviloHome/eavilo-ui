@@ -94,6 +94,9 @@
 .doc-style-note {
   margin-block-start: 38px;
 }
+.doc-article .color-picker .fold {
+  margin-block-start: 0;
+}
 .doc-article section > p,
 .doc-style-note p,
 .doc-disclosure p {
