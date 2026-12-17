@@ -46,7 +46,10 @@ const alternatives: Record<string, Alternative[]> = {
   Num: [{ file: 'NumAngle', title: ['角度与边界', 'Angle limits'] }],
   Swatches: [{ file: 'SwatchesCustom', title: ['自定义色板', 'Custom palette'] }],
   Scrollbar: [{ file: 'ScrollbarHorizontal', title: ['横向滚动', 'Horizontal scrolling'], wide: true }],
-  Pop: [{ file: 'PopDialog', title: ['打开对话框', 'Open a dialog'] }],
+  Pop: [
+    { file: 'PopReplace', title: ['原位展开', 'In-place menu'] },
+    { file: 'PopDialog', title: ['打开对话框', 'Open a dialog'] },
+  ],
   Toast: [{ file: 'ToastError', title: ['错误与重试', 'Retry a failure'] }],
   DevicePin: [
     {

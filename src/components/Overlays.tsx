@@ -5,6 +5,7 @@ import { Icon } from './Actions.js'
 import { Scrollbar } from './Scrollbar.js'
 import { useLocale } from '../locale.js'
 import { trackReflections, usePresence } from './motion.js'
+import { anchorPopup, type PopupPlacement } from './popup.js'
 // A pointer click in WebKit does not necessarily give the button focus.
 // Retain the initiating control just for this interaction, including a menu
 // trigger if the menu itself was removed when it opened the dialog.
@@ -226,32 +227,60 @@ export function Dialog({
   )
 }
 
+const popControls =
+  'button:enabled, a[href], input:enabled, select:enabled, textarea:enabled, [tabindex="0"]'
+
 export function Pop({
   button,
   children,
   side = 'end',
+  placement = 'below',
   className = '',
 }: {
   button: (open: boolean) => ReactNode
   children: ReactNode | ((close: () => void) => ReactNode)
   side?: 'start' | 'end'
+  placement?: PopupPlacement
   className?: string
 }) {
   const [open, set] = useState(false)
   const mounted = usePresence(open, 155)
   const ref = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLDivElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
+  const replace = placement === 'replace'
+  function close() {
+    set(false)
+    restoreControl(trigger.current?.querySelector(popControls) ?? null)
+  }
+  useLayoutEffect(() => {
+    if (!open || !replace) return
+    // The trigger wrapper may stretch across a toolbar. Measure the control itself.
+    const slot = trigger.current!
+    const control = slot.querySelector<HTMLElement>(popControls) ?? slot
+    const popup = menu.current!
+    const release = anchorPopup(control, popup, 'replace', () => set(false), side)
+    if (!popup.contains(document.activeElement)) {
+      const first = Array.from(popup.querySelectorAll<HTMLElement>(popControls)).find(
+        (node) => node.offsetWidth && !node.closest('[inert]'),
+      )
+      ;(first ?? popup).focus({ preventScroll: true })
+    }
+    return release
+  }, [open, replace, side])
   useEffect(() => {
     if (!open) return
     const outside = (e: Event) => {
-      if (e.target instanceof Node && !ref.current?.contains(e.target)) set(false)
+      // Tabbing back to the covered trigger must reveal it again.
+      const inside = replace ? menu.current : ref.current
+      if (e.target instanceof Node && !inside?.contains(e.target)) set(false)
     }
     const key = (e: KeyboardEvent) => {
       if (e.target instanceof Element && e.target.closest('.select-popup')) return
       if (e.key === 'Escape') {
         e.preventDefault()
         e.stopPropagation()
-        set(false)
-        ref.current?.querySelector('button')?.focus()
+        close()
       }
     }
     document.addEventListener('pointerdown', outside)
@@ -262,13 +291,30 @@ export function Pop({
       document.removeEventListener('focusin', outside)
       document.removeEventListener('keydown', key, true)
     }
-  }, [open])
+  }, [open, replace])
   return (
-    <div ref={ref} className={'popover ' + className}>
-      <div onClick={() => set(!open)}>{button(open)}</div>
+    <div ref={ref} className={'popover ' + className} data-placement={placement}>
+      <div
+        ref={trigger}
+        data-replaced={replace && open ? '' : undefined}
+        onMouseDown={(event) => {
+          // WebKit may focus an ancestor before click, closing and then reopening the menu.
+          if (open && event.button === 0) event.preventDefault()
+        }}
+        onClick={() => set(!open)}
+      >
+        {button(open)}
+      </div>
       {mounted && (
-        <div inert={!open} className={'pop-menu surface ' + side}>
-          {typeof children === 'function' ? children(() => set(false)) : children}
+        <div
+          ref={menu}
+          inert={!open}
+          popover={replace ? 'manual' : undefined}
+          tabIndex={replace ? -1 : undefined}
+          data-placement={placement}
+          className={'pop-menu surface ' + side}
+        >
+          {typeof children === 'function' ? children(replace ? close : () => set(false)) : children}
           <Scrollbar />
         </div>
       )}

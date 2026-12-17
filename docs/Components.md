@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 50 components and 22 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 50 components and 23 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -1581,14 +1581,15 @@ export default function Example() {
 
 ### Popover `Pop`
 
-Open a menu or short chooser next to its trigger.
+Open a menu or short list of choices below or over its trigger.
 
-Close by focusing or clicking outside, or pressing Escape. Call close() after choosing. Avoid clipping the menu with ancestor overflow.
+Use placement="replace" for short menus such as a scene switcher. If nearby controls or the button label need to stay visible, keep the default dropdown and make sure its container does not clip it. Call close() after choosing. Clicking or focusing outside the menu or pressing Escape also closes it.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `button` | `(open: boolean) => ReactNode` | Required | Render the trigger using the open state. |
 | `children` | `ReactNode \| ((close: () => void) => ReactNode)` | Required | Use a render function to receive close. |
+| `placement` | `'below' \| 'replace'` | `'below'` | The menu opens below the button by default. With replace, it covers the button without shifting nearby controls and can open upward when space is limited. |
 | `side` | `'start' \| 'end'` | `'end'` | Align with the start or end of the trigger. |
 | `className` | `string` | — | Extra class on the root element. |
 
@@ -1622,6 +1623,48 @@ export default function Example() {
             }}
           >
             {name(n)} {n === floor && <Check size={15} />}
+          </MenuItem>
+        ))
+      }
+    </Pop>
+  )
+}
+```
+
+#### In-place menu
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/pop/replace)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useState } from 'react'
+import { BookOpen, Check, Clapperboard, Moon } from 'lucide-react'
+import { MenuButton, MenuItem, Pop, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [scene, choose] = useState(0)
+  const scenes = [
+    { icon: BookOpen, label: t('阅读', 'Reading') },
+    { icon: Clapperboard, label: t('观影', 'Movie') },
+    { icon: Moon, label: t('晚安', 'Bedtime') },
+  ]
+  return (
+    <Pop placement="replace" button={(open) => <MenuButton {...scenes[scene]} expanded={open} />}>
+      {(close) =>
+        scenes.map(({ icon: Icon, label }, i) => (
+          <MenuItem
+            key={i}
+            aria-pressed={i === scene}
+            onClick={() => {
+              choose(i)
+              close()
+            }}
+          >
+            <Icon size={16} aria-hidden />
+            {label}
+            {i === scene && <Check size={15} aria-hidden />}
           </MenuItem>
         ))
       }
@@ -1703,7 +1746,7 @@ For selective styling, import `@eavilo/ui/styles/base.css`
 
 ```tsx
 import { useState } from 'react'
-import { House } from 'lucide-react'
+import { Check, House } from 'lucide-react'
 import { MenuButton, MenuItem, Pop, useLocale } from '@eavilo/ui'
 
 export default function Example() {
@@ -1711,17 +1754,23 @@ export default function Example() {
   const [home, choose] = useState(0)
   const homes = [t('栖木公寓', 'Grove Apartment'), t('湖畔小屋', 'Lake House')]
   return (
-    <Pop button={(open) => <MenuButton icon={House} label={homes[home]} expanded={open} />}>
+    <Pop
+      placement="replace"
+      side="start"
+      button={(open) => <MenuButton icon={House} label={homes[home]} expanded={open} />}
+    >
       {(close) =>
         homes.map((name, i) => (
           <MenuItem
             key={i}
+            aria-pressed={i === home}
             onClick={() => {
               choose(i)
               close()
             }}
           >
             {name}
+            {i === home && <Check size={15} aria-hidden />}
           </MenuItem>
         ))
       }

@@ -18,7 +18,11 @@
     min-width: 40px;
   }
 }
-.select-trigger[data-placement='replace'][aria-expanded='true'] {
+.popover[data-placement='replace'] > div:first-child {
+  transition: opacity 120ms ease-out;
+}
+.select-trigger[data-placement='replace'][aria-expanded='true'],
+.popover[data-placement='replace'] > div[data-replaced] {
   opacity: 0;
   pointer-events: none;
   transition: none;
@@ -26,27 +30,22 @@
 .select-trigger .lucide-chevron-down {
   margin-inline-start: auto;
 }
-.select-popup.surface {
-  --popup-edge: var(--r2);
-  --fly: translateY(var(--offset, -8px)) scale(0.97);
-  --clip: inset(0 round var(--r5));
-  position: fixed;
-  inset: auto;
-  z-index: 300;
+.select-popup.surface,
+.pop-menu[popover] {
   width: max-content;
+}
+.select-popup.surface,
+.popover[data-placement='replace'] > .pop-menu[popover] {
+  position: fixed;
+  inset: var(--popup-top) auto auto var(--popup-left);
+  max-height: var(--popup-height, min(336px, 80dvh));
+  transform-origin: var(--popup-origin);
+  z-index: 300;
   margin: 0;
-  padding: var(--popup-edge);
-  color: var(--text);
-  max-height: min(336px, 80dvh);
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   border-radius: var(--r5);
-  border: 1px solid var(--glass-line);
-  background: var(--menu-glass);
-  box-shadow: var(--glass-floating);
-  -webkit-backdrop-filter: blur(26px) saturate(130%);
-  backdrop-filter: blur(26px) saturate(130%);
+}
+.select-popup.surface,
+.pop-menu.surface[popover] {
   opacity: 0;
   transform: var(--fly);
   clip-path: var(--clip);
@@ -55,15 +54,37 @@
     transform 155ms var(--ease),
     clip-path 155ms var(--ease),
     border-color 160ms ease-out;
+}
+.pop-menu.surface[popover] {
+  min-width: min(var(--available-width), max(180px, var(--trigger-width)));
+  max-width: min(350px, var(--available-width));
+  color: inherit;
+}
+.select-popup.surface {
+  --popup-edge: var(--r2);
+  --fly: translateY(var(--offset, -8px)) scale(0.97);
+  --clip: inset(0 round var(--r5));
+  min-width: min(var(--available-width), max(184px, var(--trigger-width)));
+  max-width: var(--available-width);
+  padding: var(--popup-edge);
+  color: var(--text);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--glass-line);
+  background: var(--menu-glass);
+  box-shadow: var(--glass-floating);
+  -webkit-backdrop-filter: blur(26px) saturate(130%);
+  backdrop-filter: blur(26px) saturate(130%);
   outline: none;
   font: 500 var(--md)/1.4 var(--ui-font);
   text-align: start;
 }
-.select-popup[data-placement='replace'] {
+:is(.select-popup, .pop-menu)[data-placement='replace'] {
   --fly: none;
   --clip: var(--button-shape, inset(0 round var(--r5)));
 }
-.select-popup.surface[data-placed] {
+:is(.select-popup, .pop-menu).surface[data-placed] {
   opacity: 1;
   transform: none;
   clip-path: inset(-48px round var(--r5));
@@ -117,7 +138,7 @@
 .select-popup[inert] {
   pointer-events: none;
 }
-.select-popup.surface[data-measuring] {
+:is(.select-popup, .pop-menu).surface[data-measuring] {
   transition: none;
 }
 @supports not selector(:popover-open) {
@@ -133,10 +154,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   /* An opacity fade would briefly show two labels in the same slot. */
-  .select-trigger[data-placement='replace'] {
+  .select-trigger[data-placement='replace'],
+  .popover[data-placement='replace'] > div:first-child {
     transition: none !important;
   }
-  .select-popup.surface {
+  :is(.select-popup, .pop-menu).surface[popover] {
     transform: none;
     clip-path: none;
   }

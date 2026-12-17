@@ -224,6 +224,83 @@ test('Field errors stay associated with their inputs and clear when corrected', 
   await expect(input).not.toHaveAttribute('aria-describedby', /.+/)
 })
 
+test('Pop leaves the trigger visible by default and replaces it only when requested', async ({
+  page,
+}) => {
+  await open(page, 'pop')
+  const demo = stage(page)
+  const trigger = demo.locator('button[aria-expanded]')
+  const menu = demo.locator('.pop-menu')
+  await trigger.press('Enter')
+  await expect(trigger).toBeFocused()
+  await expect(menu).toHaveAttribute('data-placement', 'below')
+  const initial = (await trigger.boundingBox())!
+  expect((await menu.boundingBox())!.y).toBeCloseTo(initial.y + initial.height + 8, 0)
+  await trigger.click()
+  await expect(menu).toBeHidden()
+
+  await open(page, 'pop/replace')
+  const slot = (await trigger.boundingBox())!
+  await trigger.press('Enter')
+  await expect(menu).toHaveAttribute('data-placement', 'replace')
+  await expect(menu.getByRole('button').first()).toBeFocused()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  await expect(demo.locator('.popover > :first-child')).toHaveCSS('opacity', '0')
+  await expect(menu).toHaveCSS('clip-path', 'none')
+  expect(await trigger.boundingBox()).toEqual(slot)
+  const box = (await menu.boundingBox())!
+  expect(box.y).toBeCloseTo(slot.y, 0)
+  expect(box.x + box.width).toBeCloseTo(slot.x + slot.width, 0)
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  await expect(trigger).toHaveText('阅读')
+  await expect(menu).toBeHidden()
+  await trigger.press('Space')
+  await menu.getByRole('button', { name: '观影' }).press('Enter')
+  await expect(trigger).toHaveText('观影')
+  await expect(trigger).toBeFocused()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(demo.locator('.popover > :first-child')).toHaveCSS('opacity', '1')
+  await trigger.click()
+  const outside = page.locator('.doc-demo [aria-controls="example-source"]')
+  await outside.focus()
+  await expect(menu).toBeHidden()
+  await expect(outside).toBeFocused()
+})
+
+test('In-place Pop follows the start edge, escapes clipping and flips at the viewport edge', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await open(page, 'menu-button')
+  const demo = stage(page)
+  const trigger = demo.locator('button[aria-expanded]')
+  const menu = demo.locator('.pop-menu')
+  await page.addStyleTag({
+    content: '.doc-demo .popover { overflow: hidden; width: 240px }',
+  })
+  const before = (await trigger.boundingBox())!
+  await page.setViewportSize({ width: 1440, height: Math.ceil(before.y + before.height + 12) })
+  await trigger.press('Enter')
+  await expect(menu).toHaveCSS('opacity', '1')
+  const slot = (await trigger.boundingBox())!
+  const box = (await menu.boundingBox())!
+  expect(box.x).toBeCloseTo(slot.x, 0)
+  expect(box.y + box.height).toBeCloseTo(slot.y + slot.height, 0)
+  expect(box.y).toBeLessThan(slot.y)
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Enter')
+  await expect(menu.getByRole('button').first()).toBeFocused()
+  await page.setViewportSize({ width: 360, height: 640 })
+  await expect(menu).toBeInViewport({ ratio: 1 })
+  await menu.getByRole('button').last().click()
+  await expect(trigger).toHaveText('湖畔小屋')
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  await page.locator('h1').click()
+  await expect(menu).toBeHidden()
+})
+
 test('Replacing a Select keeps its slot, skips disabled items, cancels and commits by keyboard', async ({
   page,
 }) => {

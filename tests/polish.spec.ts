@@ -12,7 +12,14 @@ const overflow = (menu: Locator) =>
 
 test('Short menus fit their glass shell throughout the opening motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  for (const route of ['language', 'language/compact', 'select/replace', 'menu-button', 'pop']) {
+  for (const route of [
+    'language',
+    'language/compact',
+    'select/replace',
+    'menu-button',
+    'pop',
+    'pop/replace',
+  ]) {
     const stage = await demo(page, route)
     await stage.locator('button').first().click()
     const menu = stage.locator('.pop-menu,.select-popup')

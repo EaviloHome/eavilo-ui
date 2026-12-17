@@ -123,7 +123,7 @@ export const form: Entry[] = [
         'Use option or optgroup elements for a native field.',
       ],
     ],
-    keywords: '下拉 选择 框 选项 dropdown option room',
+    keywords: '下拉 选择 框 选项 原位展开 dropdown option room replace in-place',
     native: 'select',
   },
   {

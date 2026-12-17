@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type ComponentPropsWithRef } from 'react'
 import { Check, ChevronDown, type LucideIcon } from 'lucide-react'
+import { anchorPopup, type PopupPlacement } from './popup.js'
 import { usePresence } from './motion.js'
 import { Scrollbar } from './Scrollbar.js'
 
@@ -14,7 +15,7 @@ type PickerProps<V extends string> = {
   value: V
   label: string
   onValueChange: (value: V) => void
-  placement?: 'below' | 'replace'
+  placement?: PopupPlacement
   icon?: LucideIcon
   compact?: boolean
   className?: string
@@ -28,42 +29,6 @@ export type SelectProps<V extends string = string> =
 export function Select<V extends string = string>(props: SelectProps<V>) {
   if (props.options) return <Picker {...props} />
   return <select {...props} />
-}
-
-function position(button: HTMLElement, popup: HTMLElement, replace: boolean) {
-  const rect = button.getBoundingClientRect()
-  const gap = 8
-  const edge = 8
-  const viewport = window.visualViewport
-  const left = (viewport?.offsetLeft ?? 0) + edge
-  const top = (viewport?.offsetTop ?? 0) + edge
-  const right = left + (viewport?.width ?? innerWidth) - edge * 2
-  const bottom = top + (viewport?.height ?? innerHeight) - edge * 2
-  const maxWidth = Math.max(0, right - left)
-  const style = popup.style
-  style.minWidth = Math.min(maxWidth, Math.max(184, rect.width)) + 'px'
-  style.maxWidth = maxWidth + 'px'
-  const above = (replace ? rect.bottom : rect.top - gap) - top
-  const below = bottom - (replace ? rect.top : rect.bottom + gap)
-  const up = below < Math.min(336, popup.scrollHeight + 2) && above > below
-  style.maxHeight = Math.min(336, Math.max(0, up ? above : below)) + 'px'
-  const w = popup.offsetWidth,
-    h = popup.offsetHeight
-  const x = Math.max(
-    left,
-    Math.min(right - w, rect.left + rect.width / 2 > (left + right) / 2 ? rect.right - w : rect.left),
-  )
-  const y = Math.max(top, Math.min(bottom - h, up ? top + above - h : bottom - below))
-  style.left = x + 'px'
-  style.top = y + 'px'
-  style.transformOrigin = rect.left + rect.width / 2 - x + 'px ' + (up ? 'bottom' : 'top')
-  style.setProperty('--offset', up ? '8px' : '-8px')
-  if (replace) {
-    const cut = [rect.top - y, x + w - rect.right, y + h - rect.bottom, rect.left - x]
-      .map((n) => Math.max(0, n) + 'px')
-      .join(' ')
-    style.setProperty('--button-shape', 'inset(' + cut + ' round ' + rect.height / 2 + 'px)')
-  }
 }
 
 function Picker<V extends string>({
@@ -87,7 +52,6 @@ function Picker<V extends string>({
   const enabled = options.filter((o) => !o.disabled)
   const selected = options.find((o) => o.value === value)
   const current = enabled.find((o) => o.value === cursor) ?? enabled[0]
-  const replace = placement === 'replace'
   const blocked = disabled || !current
   const active = open && !blocked
   const visible = usePresence(active, 155)
@@ -123,77 +87,20 @@ function Picker<V extends string>({
     }
     const trigger = button.current!,
       menu = list.current!
-    // Stay in the original DOM tree (also inside Pop and dialog). The top layer escapes clipping.
-    // On a fresh open, measure without transitioning from the fallback clip. A rapid
-    // reopen can instead reverse the existing exit transition from its current frame.
-    const fresh = !menu.getClientRects().length
-    if (fresh) menu.dataset.measuring = ''
-    menu.showPopover?.()
-    const place = () => {
-      if (!trigger.offsetWidth) {
-        setOpen(false)
-        return
-      }
-      position(trigger, menu, replace)
-    }
-    place()
-    if (fresh) {
-      void menu.offsetWidth
-      delete menu.dataset.measuring
-    }
-    menu.dataset.placed = ''
+    const release = anchorPopup(trigger, menu, placement, () => setOpen(false))
     menu.focus({ preventScroll: true })
     const outside = (event: Event) => {
       const el = event.target
       if (el instanceof Node && !trigger.contains(el) && !menu.contains(el)) setOpen(false)
     }
-    const scroll = (event: Event) => {
-      if (event.target !== menu) place()
-    }
-    // The trigger may be inside a dialog or menu that's still scaling in. The top
-    // layer doesn't inherit that transform. Follow the finite entrance animations
-    // and batch resize writes outside ResizeObserver's own measurement pass.
-    const entering: Animation[] = []
-    for (let node: HTMLElement | null = trigger; node; node = node.parentElement) {
-      for (const animation of node.getAnimations()) {
-        if (animation.effect?.getComputedTiming().endTime !== Infinity) entering.push(animation)
-      }
-    }
-    let frame = 0
-    function schedule() {
-      if (frame) return
-      frame = requestAnimationFrame(() => {
-        frame = 0
-        place()
-        if (entering.some((animation) => animation.playState === 'running')) schedule()
-      })
-    }
-    const observer = new ResizeObserver(schedule)
-    observer.observe(trigger)
-    observer.observe(menu)
-    const settled = (event: TransitionEvent) => {
-      if (event.target instanceof Element && event.target.contains(trigger)) schedule()
-    }
-    document.addEventListener('transitionend', settled, true)
-    window.addEventListener('resize', place)
-    window.visualViewport?.addEventListener('resize', place)
-    window.visualViewport?.addEventListener('scroll', place)
-    document.addEventListener('scroll', scroll, true)
     document.addEventListener('pointerdown', outside, true)
     document.addEventListener('focusin', outside, true)
     return () => {
-      observer.disconnect()
-      cancelAnimationFrame(frame)
-      document.removeEventListener('transitionend', settled, true)
-      window.removeEventListener('resize', place)
-      window.visualViewport?.removeEventListener('resize', place)
-      window.visualViewport?.removeEventListener('scroll', place)
-      document.removeEventListener('scroll', scroll, true)
+      release()
       document.removeEventListener('pointerdown', outside, true)
       document.removeEventListener('focusin', outside, true)
-      delete menu.dataset.placed
     }
-  }, [active, open, replace])
+  }, [active, open, placement])
   useLayoutEffect(() => {
     const menu = list.current
     const item = menu?.querySelector<HTMLElement>('[data-pointed]')

@@ -52,12 +52,12 @@ export const navigation: Entry[] = [
     name: 'Pop',
     title: ['弹出菜单', 'Popover'],
     summary: [
-      '在触发按钮附近打开操作菜单或选择列表。',
-      'Open a menu or short chooser next to its trigger.',
+      '在按钮下方或原位展开操作菜单或选择列表。',
+      'Open a menu or short list of choices below or over its trigger.',
     ],
     usage: [
-      '点击外部、移出焦点或按 Esc 都可关闭。选择后调用 close()，避免外层设置 overflow: hidden 裁切菜单。',
-      'Close by focusing or clicking outside, or pressing Escape. Call close() after choosing. Avoid clipping the menu with ancestor overflow.',
+      '切换场景等短菜单适合用 placement="replace"。如果会挡住相邻操作，或需要对照按钮文字，保留默认下拉，并避免外层容器裁切菜单。选择后调用 close()。点击外部、移出焦点或按 Esc 也可关闭。',
+      'Use placement="replace" for short menus such as a scene switcher. If nearby controls or the button label need to stay visible, keep the default dropdown and make sure its container does not clip it. Call close() after choosing. Clicking or focusing outside the menu or pressing Escape also closes it.',
     ],
     props: [
       [
@@ -75,6 +75,13 @@ export const navigation: Entry[] = [
         'Use a render function to receive close.',
       ],
       [
+        'placement',
+        "'below' | 'replace'",
+        "'below'",
+        '默认在按钮下方展开。replace 覆盖按钮并保留其占位，下方空间不足时向上展开。',
+        'The menu opens below the button by default. With replace, it covers the button without shifting nearby controls and can open upward when space is limited.',
+      ],
+      [
         'side',
         "'start' | 'end'",
         "'end'",
@@ -83,7 +90,7 @@ export const navigation: Entry[] = [
       ],
       p.className,
     ],
-    keywords: '气泡 弹出层 菜单 下拉层 popup dropdown',
+    keywords: '气泡 弹出层 菜单 下拉层 原位展开 场景 popup dropdown replace in-place',
   },
   {
     name: 'MenuButton',
