@@ -177,3 +177,25 @@ test('ColorPicker preserves the supplied color and disables every control as a g
     assert.ok(inputs[3].includes('value="' + saturation + '"'))
   }
 })
+
+test('ChatComposer only enables requested capabilities and is safe to render on the server', () => {
+  const minimal = { value: { text: '' }, onChange: noop, onSend: noop, attachments: false }
+  const plain = html('ChatComposer', minimal)
+  assert.doesNotMatch(plain, /type="file"|listbox|语音输入|添加引用/)
+  assert.match(plain, /aria-label="发送"[^>]*disabled/)
+  const locked = html('ChatComposer', {
+    ...minimal,
+    attachments: true,
+    disabled: true,
+    value: { text: 'draft', references: [{ id: 'note', label: 'Details', text: '<b>quote</b>' }] },
+    models: [
+      { value: 'a', label: 'Unavailable', disabled: true },
+      { value: 'b', label: 'Basic' },
+    ],
+    dictation: () => assert.fail('Dictation requires a click'),
+  })
+  assert.match(locked, /&lt;b&gt;quote&lt;\/b&gt;/)
+  assert.match(locked, /切换模型 · Basic/)
+  assert.match(locked, /语音输入/)
+  assert.ok(locked.match(/<(?:button|textarea|input) [^>]*>/g).every((el) => el.includes('disabled')))
+})

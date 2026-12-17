@@ -2,7 +2,7 @@
 
 [npm](https://www.npmjs.com/package/@eavilo/ui) · [组件总览](https://ui.eavilo.com/?lang=zh#/components) · [快速开始](https://ui.eavilo.com/?lang=zh#/guide) · [中文组件手册](docs/组件用法.md) · [下载版本](https://github.com/EaviloHome/eavilo-ui/releases) · [English](README.md)
 
-Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深色 React 组件库。当前源码包含 **50 个组件、73 个交互示例**，支持简体中文与英文。展示和复制的 TSX 代码与实际运行的示例共用一份源码。
+Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深色 React 组件库。当前源码包含 **51 个组件、75 个交互示例**，支持简体中文与英文。展示和复制的 TSX 代码与实际运行的示例共用一份源码。
 
 [![组件总览](docs/images/overview-zh.png)](https://ui.eavilo.com/?lang=zh#/components)
 
@@ -12,6 +12,7 @@ Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深�
 
 点击顶栏的 `Language` 按钮即可原位切换语言。语言名称、代码和 HTML 语言标记在 `src/languages.ts` 中维护，新增语言时还要补齐应用文案。
 
+- [AI 对话输入框](docs/组件用法.md#chat-composer)支持选择、拖入和粘贴附件，输入 `@` 引用上下文，切换模型和语音听写。上传和消息发送由使用方接入。
 - [滚动条](https://ui.eavilo.com/?lang=zh#/components/scrollbar)默认在指针进入滚动区域时显示，移出时隐藏。将 `<Scrollbar />` 放在容器内的末尾，或在应用根部挂载一次 `<Scrollbar page />` 跟随整页滚动。[宽表示例](https://ui.eavilo.com/?lang=zh#/components/scrollbar/horizontal)用 `visibility="always"` 让横向滚动条始终显示在可见区域底部。
 - [平面图中的标记](https://ui.eavilo.com/?lang=zh#/components/device-badge/plan)以白底深色图标表示选中，其余标记用暖色图标提示通电。选中设备后可单独切换电源。
 - [彩光选择器](https://ui.eavilo.com/?lang=zh#/components/color-picker)支持调节色相和饱和度、输入六位十六进制色值，也可以点击色块打开系统取色器。

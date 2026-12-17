@@ -1,0 +1,78 @@
+.chat-files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 184px), 1fr));
+  gap: 8px;
+  max-height: min(148px, 36dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.chat-file,
+.chat-file-issues {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 4px;
+  padding: 4px;
+  font-size: var(--sm);
+  line-height: 1.35;
+}
+.chat-file {
+  background: var(--mist);
+  border-radius: var(--r3);
+}
+.chat-file-info {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding-inline-start: 4px;
+}
+.chat-file-info .numeric {
+  font-size: var(--xs);
+  overflow-wrap: anywhere;
+}
+.chat-file-thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r2);
+  background: var(--glass-input);
+}
+.chat-file-thumb img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  border-radius: inherit;
+  object-fit: cover;
+  corner-shape: inherit;
+}
+.chat-file-issues {
+  color: var(--warning);
+  justify-content: space-between;
+  padding-block: 0;
+  overflow-wrap: anywhere;
+}
+.chat-file-preview.dialog {
+  width: min(768px, calc(100% - 32px));
+}
+.chat-file-preview img {
+  width: 100%;
+  max-height: 68dvh;
+  object-fit: contain;
+  border-radius: var(--r2);
+}
+@media (pointer: coarse) {
+  .chat-file .icon.small,
+  .chat-file-thumb,
+  .chat-file-issues .icon.small {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+@supports (corner-shape: superellipse(1.25)) {
+  :where(.chat-file, .chat-file-thumb, .chat-file-preview img) {
+    corner-shape: superellipse(1.25);
+  }
+}

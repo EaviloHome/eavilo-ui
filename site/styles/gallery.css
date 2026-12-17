@@ -143,6 +143,9 @@
 .doc-preview.wide {
   width: min(100%, 220px);
 }
+.doc-stage[data-demo='chat-composer'] .doc-preview {
+  width: min(100%, 600px);
+}
 .doc-stage[data-demo='swatches'] .doc-preview {
   width: min(100%, 189px);
 }

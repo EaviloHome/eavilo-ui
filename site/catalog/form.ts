@@ -1,3 +1,4 @@
+import { chatComposer } from './chatComposer.ts'
 import type { Entry } from './schema.ts'
 import { props as p } from './props.ts'
 export const form: Entry[] = [
@@ -55,6 +56,7 @@ export const form: Entry[] = [
     keywords: '文本域 备注 说明 提示词 prompt multiline',
     native: 'textarea',
   },
+  chatComposer,
   {
     name: 'Select',
     title: ['选择器', 'Select'],

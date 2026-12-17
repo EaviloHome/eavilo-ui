@@ -2,7 +2,7 @@
 
 [npm](https://www.npmjs.com/package/@eavilo/ui) · [Live catalog](https://ui.eavilo.com/?lang=en#/components) · [Quick start](https://ui.eavilo.com/?lang=en#/guide) · [API reference](docs/Components.md) · [Releases](https://github.com/EaviloHome/eavilo-ui/releases) · [简体中文](README.zh-CN.md)
 
-A dark React component library for smart homes, floor plans and spatial editors. Try **50 components and 73 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
+A dark React component library for smart homes, floor plans and spatial editors. Try **51 components and 75 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
 
 [![Interactive controls in the Eavilo UI catalog](docs/images/overview-en.png)](https://ui.eavilo.com/?lang=en#/components)
 
@@ -12,6 +12,7 @@ Run `npm run dev` to use the local catalog. Try the in-place examples for [Pop](
 
 Open Language in the header to switch languages in place. Register locale codes, labels and HTML language tags in `src/languages.ts` and supply translated copy in each application.
 
+- [AI chat composer](docs/Components.md#chat-composer) accepts picked, dropped or pasted files, `@` references, model selection and optional dictation. Supply your own upload and send handlers.
 - [Scrollbar](https://ui.eavilo.com/?lang=en#/components/scrollbar) appears when the pointer enters a scrollable area and hides when it leaves. Add `<Scrollbar />` as the last child of the container or mount `<Scrollbar page />` once for the document. The [wide table](https://ui.eavilo.com/?lang=en#/components/scrollbar/horizontal) uses `visibility="always"` to keep the horizontal bar in view as you scroll through the rows.
 - [Floor plan markers](https://ui.eavilo.com/?lang=en#/components/device-badge/plan) show selection with a dark icon on a flat white disc. Warm icons on other devices indicate power.
 - [Color picker](https://ui.eavilo.com/?lang=en#/components/color-picker) adjusts hue and saturation, accepts six hex digits and opens the system color picker from the swatch.

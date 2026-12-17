@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 50 components and 23 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 51 components and 24 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.8`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.9`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -59,7 +59,7 @@ createRoot(document.getElementById('root')!).render(<App />)
 | Category | Components |
 | --- | --- |
 | Basics | [Button](#button) · [Icon button](#icon) · [Link button](#link-button) · [Logo](#logo) · [Language](#language) |
-| Forms | [Input](#input) · [Text area](#textarea) · [Select](#select) · [Choice](#choice) · [Checkbox](#checkbox) · [Toggle](#toggle) · [Setting switch](#switch) · [Slider](#slider) · [Number field](#num) · [Text field](#text-field) · [Color input](#color-input) · [Color picker](#color-picker) · [Swatches](#swatches) |
+| Forms | [Input](#input) · [Text area](#textarea) · [AI chat composer](#chat-composer) · [Select](#select) · [Choice](#choice) · [Checkbox](#checkbox) · [Toggle](#toggle) · [Setting switch](#switch) · [Slider](#slider) · [Number field](#num) · [Text field](#text-field) · [Color input](#color-input) · [Color picker](#color-picker) · [Swatches](#swatches) |
 | Layout | [Inline](#inline) · [Stack](#stack) · [Surface](#surface) · [Scrollbar](#scrollbar) · [Property row](#row) · [Collapsible section](#fold) |
 | Navigation | [Segments](#segments) · [Popover](#pop) · [Menu button](#menu-button) · [Menu item](#menu-item) · [Object row](#tree-item) · [Focus panel](#focus-panel) |
 | Feedback | [Rolling number](#rolling-number) · [Dialog](#dialog) · [Dialog actions](#dialog-actions) · [Tooltip](#tips) · [Toast](#toast) · [Hint](#hint) · [Inline error](#inline-error) · [Spinner](#spinner) · [Brand loader](#loader) · [Waiting](#waiting) · [Load failure](#failed) |
@@ -526,6 +526,204 @@ export default function Example() {
       aria-label={t('设计需求', 'Design brief')}
       placeholder={t('描述理想中的客厅…', 'Describe your living room…')}
     />
+  )
+}
+```
+
+<a id="chat-composer"></a>
+
+### AI chat composer `ChatComposer`
+
+Compose a message with attachments, references, a model picker and optional voice dictation.
+
+Type @ to find references, use the arrow keys to choose and press Enter to confirm. Escape dismisses suggestions, then removes the last reference. Enter sends and Shift+Enter adds a line. Choose, drop or paste files. Messages and attachments stay in the preview. Click the quote icon to reply to the last message or a selected passage. Clicking the microphone may send audio to your browser’s speech service.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `ChatDraft` | Required | Controlled draft with required text and optional model, references and files. Use a distinct React key per conversation to isolate temporary state. |
+| `onChange` | `(draft: ChatDraft) => void` | Required | Store the updated draft synchronously and preserve File identities. |
+| `onSend` | `(message: ChatMessage) => void` | Required | Receive the draft, resolved model and uploads with file and id pairs. The caller decides when to clear the draft. |
+| `models` | `readonly SelectOption[]` | — | Supply value, label and optional disabled. The first enabled model is the default if the draft omits one. |
+| `references` | `readonly ChatReference[]` | — | Choices with unique id, label and optional text. Set value.references directly to quote an external selection or message. |
+| `onOpenReference` | `(item: ChatReference) => void` | — | Open the source when clicked. By default the quote expands in place. |
+| `attachments` | `boolean` | `true` | Allow new files. Existing files can still be removed. |
+| `accept` | `string` | — | Comma-separated extensions or MIME types. Also validate on the server. |
+| `maxFiles` | `number` | — | Limit the number of attachments. |
+| `upload` | `ChatUpload` | — | Upload via (file, { signal, onProgress }) returning a Promise<string> with a file ID. Report 0–100 progress and honor abort on removal or unmount. Retry failures before sending. Omit to receive raw files with the message. |
+| `dictation` | `boolean \| ChatDictation` | `false` | Use true for browser recognition, subject to support and microphone permission. A custom driver receives lang, onText, onError and onEnd and returns stop and abort. Emit final text in increments. Finishing inserts at the cursor and cancelling keeps the original draft. |
+| `busy` | `boolean` | `false` | Lock the draft and replace Send with Stop while generating. |
+| `onStop` | `() => void` | — | Request cancellation. Omit to disable Stop. |
+| `label` | `string` | `消息 / Message` | Accessible name of the message field. |
+| `placeholder` | `string` | — | The default hint mentions @ when references are available. |
+| `maxLength` | `number` | — | Limit the message length in UTF-16 code units. |
+| `ref` | `Ref<HTMLTextAreaElement>` | — | Focus the text field or read the selection. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/chat-composer)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/chat-composer.css` · `@eavilo/ui/styles/layout.css` · `@eavilo/ui/styles/feedback.css`
+
+```tsx
+import { useRef, useState } from 'react'
+import { Quote } from 'lucide-react'
+import { ChatComposer, Hint, Icon, Inline, Stack, useLocale, type ChatDraft } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const references = [
+    {
+      id: 'reading',
+      label: t('阅读角', 'Reading nook'),
+      text: t('沙发旁的落地灯要能单独调光。', 'Dim the floor lamp by the sofa separately.'),
+    },
+    {
+      id: 'evening',
+      label: t('晚间场景', 'Evening scene'),
+      text: t('晚上十点后，走廊灯调至 20%。', 'Dim the hallway lights to 20% after 10 pm.'),
+    },
+    {
+      id: 'kitchen',
+      label: t('厨房', 'Kitchen'),
+      text: t('吊柜下方增加一条灯带。', 'Add a light strip under the cabinets.'),
+    },
+  ]
+  const field = useRef<HTMLTextAreaElement>(null)
+  const message = useRef<HTMLSpanElement>(null)
+  const [draft, setDraft] = useState<ChatDraft>({ text: '', model: 'auto' })
+  const [preview, setPreview] = useState<{ context: string; text: string }>()
+
+  function quote() {
+    const selection = window.getSelection()
+    const excerpt =
+      selection &&
+      message.current?.contains(selection.anchorNode) &&
+      message.current.contains(selection.focusNode)
+        ? selection.toString().trim()
+        : ''
+    const reply = {
+      id: 'last',
+      label: t('上一条消息', 'Previous message'),
+      text: excerpt || preview?.text,
+    }
+    const others = draft.references?.filter((item) => item.id !== reply.id) ?? []
+    setDraft({ ...draft, references: [...others, reply] })
+    field.current?.focus()
+  }
+  return (
+    <Stack>
+      {preview && (
+        <Inline between>
+          <Hint role="status">
+            <span>
+              {t('本地预览 · ', 'Local preview · ') + preview.context}
+              {preview.text && (
+                <>
+                  {' '}
+                  · <span ref={message}>{preview.text}</span>
+                </>
+              )}
+            </span>
+          </Hint>
+          {preview.text.trim() && (
+            <Icon
+              icon={Quote}
+              label={t('引用选中内容或整条消息', 'Quote selection or message')}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={quote}
+            />
+          )}
+        </Inline>
+      )}
+      <ChatComposer
+        ref={field}
+        value={draft}
+        onChange={setDraft}
+        references={references}
+        models={[
+          { value: 'auto', label: 'Auto' },
+          { value: 'mini', label: 'Eavilo Mini' },
+          { value: 'pro', label: 'Eavilo Pro' },
+        ]}
+        dictation
+        maxFiles={4}
+        onSend={({ model, text, references, files }) => {
+          const context = [
+            model,
+            ...(references ?? []).map((item) => item.label),
+            ...(files ?? []).map((file) => file.name),
+          ].join(' · ')
+          setPreview({ context, text })
+          setDraft({ text: '', model })
+        }}
+      />
+    </Stack>
+  )
+}
+```
+
+#### Quote and retry upload
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/chat-composer/upload)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/chat-composer.css` · `@eavilo/ui/styles/feedback.css`
+
+```tsx
+import { useState } from 'react'
+import { ChatComposer, Hint, Stack, useLocale, type ChatDraft, type ChatUpload } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [draft, setDraft] = useState<ChatDraft>({
+    text: '',
+    references: [
+      {
+        id: 'reply',
+        label: t('上一条消息', 'Previous message'),
+        text: t(
+          '请保留客厅现有的书柜，调整沙发的位置。',
+          'Keep the living room bookcase and move the sofa.',
+        ),
+      },
+    ],
+  })
+  const [busy, setBusy] = useState(false)
+  const [attempted] = useState(() => new WeakSet<File>())
+  const upload: ChatUpload = async (file, { signal, onProgress }) => {
+    for (let percent = 10; percent <= 100; percent += 10) {
+      await new Promise((resolve) => setTimeout(resolve, 150))
+      signal.throwIfAborted()
+      onProgress(percent)
+      if (percent === 50 && !attempted.has(file)) {
+        attempted.add(file)
+        throw Error('Simulated upload failure')
+      }
+    }
+    return 'demo-' + file.name
+  }
+  return (
+    <Stack>
+      <ChatComposer
+        value={draft}
+        onChange={setDraft}
+        accept="image/*,.txt"
+        maxFiles={2}
+        upload={upload}
+        busy={busy}
+        onStop={() => setBusy(false)}
+        onSend={() => setBusy(true)}
+      />
+      <Hint role="status">
+        {busy
+          ? t('正在模拟生成，点停止可继续编辑。', 'Simulating a response. Press Stop to edit again.')
+          : t(
+              '选择图片或 TXT 文件试用。首次上传会模拟失败，点击重试即可完成。文件仅保留在本地。',
+              'Choose an image or TXT file. The first upload simulates a failure. Retry to finish. Files stay on this device.',
+            )}
+      </Hint>
+    </Stack>
   )
 }
 ```

@@ -40,6 +40,7 @@ const alternatives: Record<string, Alternative[]> = {
     { file: 'SliderBackground', title: ['背景与高度', 'Background and height'] },
   ],
   Logo: [{ file: 'LogoMark', title: ['图形标记', 'Symbol'] }],
+  ChatComposer: [{ file: 'ChatComposerUpload', title: ['引用与上传重试', 'Quote and retry upload'] }],
   Input: [{ file: 'InputPassword', title: ['密码可见性', 'Reveal password'] }],
   Language: [{ file: 'LanguageCompact', title: ['图标入口', 'Compact trigger'] }],
   Select: [{ file: 'SelectReplace', title: ['原位展开', 'In-place picker'] }],
