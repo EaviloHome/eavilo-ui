@@ -2,7 +2,7 @@
 
 [npm](https://www.npmjs.com/package/@eavilo/ui) · [Live catalog](https://ui.eavilo.com/?lang=en#/components) · [Quick start](https://ui.eavilo.com/?lang=en#/guide) · [API reference](docs/Components.md) · [Releases](https://github.com/EaviloHome/eavilo-ui/releases) · [简体中文](README.zh-CN.md)
 
-A dark React component library for smart homes, floor plans and spatial editors. Try **49 components and 70 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
+A dark React component library for smart homes, floor plans and spatial editors. Try **50 components and 72 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
 
 [![Interactive controls in the Eavilo UI catalog](docs/images/overview-en.png)](https://ui.eavilo.com/?lang=en#/components)
 
@@ -10,6 +10,7 @@ A dark React component library for smart homes, floor plans and spatial editors.
 
 Run `npm run dev` to use the local catalog. Try `placement="replace"` in the Select example or open Language in the header. The default `placement="below"` leaves the button visible. Native forms still accept `option` children and `onChange`. Register locale codes, labels and HTML language tags in `src/languages.ts` and supply translated copy in each application.
 
+- [Scrollbar](https://ui.eavilo.com/?lang=en#/components/scrollbar) overlays a scrollable container without taking up space. Add `<Scrollbar />` as its last child or mount `<Scrollbar page />` once for the document. In the [wide table](https://ui.eavilo.com/?lang=en#/components/scrollbar/horizontal), the horizontal track stays at the bottom of the visible rows.
 - [Floor plan markers](https://ui.eavilo.com/?lang=en#/components/device-badge/plan) show selection with a dark icon on a flat white disc. Warm icons on other devices indicate power.
 - [Color picker](https://ui.eavilo.com/?lang=en#/components/color-picker) adjusts hue and saturation, accepts six hex digits and opens the system color picker from the swatch.
 - [Read-only device rows](https://ui.eavilo.com/?lang=en#/components/device-row/inspect) open details from the entire row. Omit `onChange` to hide the power switch and keep `checked` for the icon highlight.

@@ -35,7 +35,8 @@
   padding: 2px 12px 2px 2px;
   border-bottom: 1px solid var(--line);
 }
-.device-row:last-child {
+.device-row:last-child,
+.device-row:has(+ .ev-scrollbars:last-child) {
   border-bottom: 0;
 }
 .device-item {

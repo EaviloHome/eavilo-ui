@@ -1,0 +1,107 @@
+/* Preserve a positioned host (including the browser's dialog / popover defaults). */
+:where([data-ev-scroll-host]:not(html, dialog, [popover])) {
+  position: relative;
+}
+[data-ev-scroll-host] {
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+}
+[data-ev-scroll-host]::-webkit-scrollbar {
+  display: none;
+}
+.ev-scrollbars {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: clip;
+  pointer-events: none;
+  user-select: none;
+  overflow-anchor: none;
+  contain: strict;
+}
+.ev-scrollbars[data-page] {
+  position: fixed;
+  z-index: 40;
+}
+.ev-scrollbar {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.ev-scrollbar::before,
+.ev-scrollbar-thumb,
+.ev-scrollbar-thumb::before {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--pill);
+  corner-shape: round;
+}
+.ev-scrollbar::before,
+.ev-scrollbar-thumb::before {
+  content: '';
+  inset: 1px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+.ev-scrollbar-thumb::before {
+  inset: 0 5px;
+  opacity: 1;
+  background: color-mix(in srgb, var(--text) 32%, transparent);
+  transition:
+    background 120ms ease-out,
+    inset 140ms var(--ease);
+}
+.ev-scrollbar[data-axis='x'] .ev-scrollbar-thumb::before {
+  inset: 5px 0;
+}
+.ev-scrollbar[data-axis='x'] .ev-scrollbar-thumb {
+  right: auto;
+}
+.ev-scrollbars:is([data-always], [data-scrolling]) > .ev-scrollbar,
+.ev-scrollbar[data-dragging] {
+  opacity: 1;
+  transition-duration: 70ms;
+}
+@media (any-hover: hover) {
+  .ev-scrollbar {
+    pointer-events: auto;
+    touch-action: none;
+    cursor: default;
+  }
+  .ev-scrollbar:is(:hover, [data-dragging]),
+  .ev-scrollbar:is(:hover, [data-dragging])::before {
+    opacity: 1;
+    transition-duration: 70ms;
+  }
+  .ev-scrollbar:is(:hover, [data-dragging]) .ev-scrollbar-thumb::before {
+    inset: 0 3px;
+    background: color-mix(in srgb, var(--text) 55%, transparent);
+  }
+  .ev-scrollbar[data-axis='x']:is(:hover, [data-dragging]) .ev-scrollbar-thumb::before {
+    inset: 3px 0;
+  }
+  .ev-scrollbar[data-dragging] .ev-scrollbar-thumb::before {
+    background: var(--gray7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ev-scrollbar,
+  .ev-scrollbar::before,
+  .ev-scrollbar-thumb::before {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-ev-scroll-host] {
+    scrollbar-width: auto;
+  }
+  [data-ev-scroll-host]::-webkit-scrollbar {
+    display: revert;
+  }
+  .ev-scrollbars {
+    display: none;
+  }
+}

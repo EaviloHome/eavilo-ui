@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type ComponentPropsWithRef } from 'react'
 import { Check, ChevronDown, type LucideIcon } from 'lucide-react'
 import { usePresence } from './motion.js'
+import { Scrollbar } from './Scrollbar.js'
 
 export type SelectOption<V extends string = string> = {
   value: V
@@ -295,6 +296,7 @@ function Picker<V extends string>({
             {o.value === value && <Check size={16} aria-hidden />}
           </div>
         ))}
+        {visible && <Scrollbar />}
       </div>
     </>
   )

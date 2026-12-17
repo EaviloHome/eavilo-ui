@@ -57,6 +57,49 @@ export const layout: Entry[] = [
     native: 'div',
   },
   {
+    name: 'Scrollbar',
+    title: ['滚动条', 'Scrollbar'],
+    summary: [
+      '细滚动条浮在内容边缘，不占布局宽度。指针靠近时滑块变粗并显示底槽，拖动时颜色加深。横向滚动条贴在可见区域底部。',
+      'A thin scrollbar overlays the content without taking up space. Move near the edge to widen the thumb and reveal the track. Drag to darken the thumb. The horizontal track stays at the bottom of the visible area.',
+    ],
+    usage: [
+      '将 Scrollbar 作为滚动容器的最后一个子元素。限制容器尺寸并设置 overflow: auto，配合 tabIndex={0} 和无障碍名称，方便键盘用户滚动。整页滚动时在应用根部挂载一次并启用 page。默认根据浏览器原生滚动条是否占位推断系统偏好，无法直接区分鼠标和触控板。',
+      'Place Scrollbar as the last child of a size-constrained container with overflow: auto. Give the container an accessible name and tabIndex={0} for keyboard scrolling. For the whole document, mount it once at the app root with page enabled. The default mode infers system preferences from whether native scrollbars reserve space. It cannot directly identify a mouse or trackpad.',
+    ],
+    props: [
+      [
+        'page',
+        'boolean',
+        'false',
+        '启用后跟随文档滚动。默认跟随直接父元素。',
+        'Follow document scrolling. By default the scrollbar follows its parent element.',
+      ],
+      [
+        'visibility',
+        "'system' | 'always' | 'scroll'",
+        "'system'",
+        'system 在原生滚动条占位时常显，否则按 scroll 处理。always 常显，scroll 在滚动或指针靠近边缘时显示。',
+        'Use always to keep the bar visible or scroll to show it on scroll or edge hover. The system mode uses always when native scrollbars take up space and scroll otherwise.',
+      ],
+      [
+        'minThumbSize',
+        'number',
+        '24',
+        '滑块的最小长度，单位为 px。轨道过短时会为拖动留出空间。',
+        'Minimum thumb length in pixels. Short tracks still leave room to drag.',
+      ],
+      [
+        'maxThumbRatio',
+        'number',
+        '0.6',
+        '限制滑块占轨道的比例，避免内容略微溢出时滑块几乎填满轨道。最小长度优先。',
+        'Cap the fraction of the track covered by the thumb when content barely overflows. The minimum length takes priority.',
+      ],
+    ],
+    keywords: '滚动区域 横向 纵向 吸附 触控板 鼠标 scroll area overflow overlay thumb track sticky',
+  },
+  {
     name: 'Row',
     title: ['属性行', 'Property row'],
     summary: [

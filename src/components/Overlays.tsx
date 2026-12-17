@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { Icon } from './Actions.js'
+import { Scrollbar } from './Scrollbar.js'
 import { useLocale } from '../locale.js'
 import { trackReflections, usePresence } from './motion.js'
 // A pointer click in WebKit does not necessarily give the button focus.
@@ -219,6 +220,7 @@ export function Dialog({
       </div>
       {subtitle && <p className="muted">{subtitle}</p>}
       {children}
+      <Scrollbar />
     </dialog>,
     document.body,
   )
@@ -267,6 +269,7 @@ export function Pop({
       {mounted && (
         <div inert={!open} className={'pop-menu surface ' + side}>
           {typeof children === 'function' ? children(() => set(false)) : children}
+          <Scrollbar />
         </div>
       )}
     </div>

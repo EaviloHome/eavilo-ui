@@ -1,5 +1,6 @@
 @import '@fontsource-variable/inter/index.css';
 @import './select.css';
+@import './scrollbar.css';
 @import './glass.css';
 @import './slider.css';
 @import './filled-slider.css';

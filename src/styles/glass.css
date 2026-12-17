@@ -132,8 +132,8 @@
 :where(.btn:not(.plain), .surface)::after {
   --glass-outline: linear-gradient(140deg, #ffffff1f, transparent 29% 69%, #ffffff10);
 }
-/* A scrollable menu paints its edge on the frame, not on its moving content. */
-.surface:is(.select-popup, .pop-menu)::after {
+/* Use the stationary frame border when the surface itself scrolls. */
+.surface:is(.select-popup, .pop-menu, [data-ev-scroll-host])::after {
   content: none;
 }
 :where(.icon) {

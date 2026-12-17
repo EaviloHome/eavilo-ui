@@ -20,6 +20,7 @@ const wide = new Set([
   'ColorPicker',
   'Swatches',
   'Stack',
+  'Scrollbar',
   'Fold',
   'Row',
   'Inline',

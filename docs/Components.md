@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 49 components and 21 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 50 components and 22 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.5`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.2.6`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -60,7 +60,7 @@ createRoot(document.getElementById('root')!).render(<App />)
 | --- | --- |
 | Basics | [Button](#button) · [Icon button](#icon) · [Link button](#link-button) · [Logo](#logo) · [Language](#language) |
 | Forms | [Input](#input) · [Text area](#textarea) · [Select](#select) · [Choice](#choice) · [Checkbox](#checkbox) · [Toggle](#toggle) · [Setting switch](#switch) · [Slider](#slider) · [Number field](#num) · [Text field](#text-field) · [Color input](#color-input) · [Color picker](#color-picker) · [Swatches](#swatches) |
-| Layout | [Inline](#inline) · [Stack](#stack) · [Surface](#surface) · [Property row](#row) · [Collapsible section](#fold) |
+| Layout | [Inline](#inline) · [Stack](#stack) · [Surface](#surface) · [Scrollbar](#scrollbar) · [Property row](#row) · [Collapsible section](#fold) |
 | Navigation | [Segments](#segments) · [Popover](#pop) · [Menu button](#menu-button) · [Menu item](#menu-item) · [Object row](#tree-item) · [Focus panel](#focus-panel) |
 | Feedback | [Rolling number](#rolling-number) · [Dialog](#dialog) · [Dialog actions](#dialog-actions) · [Tooltip](#tips) · [Toast](#toast) · [Hint](#hint) · [Inline error](#inline-error) · [Spinner](#spinner) · [Brand loader](#loader) · [Waiting](#waiting) · [Load failure](#failed) |
 | Smart home | [3D device pin](#device-pin) · [2D device badge](#device-badge) · [Device row](#device-row) · [Scene button](#scene-button) · [Power row](#power-row) · [Value control](#range-field) · [Thermostat](#thermostat) · [Light tones](#tone-picker) · [Device controls](#device-group) |
@@ -1274,6 +1274,134 @@ export default function Example() {
           onClick={() => set(zoom + 10)}
         />
       </Inline>
+    </Surface>
+  )
+}
+```
+
+<a id="scrollbar"></a>
+
+### Scrollbar
+
+A thin scrollbar overlays the content without taking up space. Move near the edge to widen the thumb and reveal the track. Drag to darken the thumb. The horizontal track stays at the bottom of the visible area.
+
+Place Scrollbar as the last child of a size-constrained container with overflow: auto. Give the container an accessible name and tabIndex={0} for keyboard scrolling. For the whole document, mount it once at the app root with page enabled. The default mode infers system preferences from whether native scrollbars reserve space. It cannot directly identify a mouse or trackpad.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `page` | `boolean` | `false` | Follow document scrolling. By default the scrollbar follows its parent element. |
+| `visibility` | `'system' \| 'always' \| 'scroll'` | `'system'` | Use always to keep the bar visible or scroll to show it on scroll or edge hover. The system mode uses always when native scrollbars take up space and scroll otherwise. |
+| `minThumbSize` | `number` | `24` | Minimum thumb length in pixels. Short tracks still leave room to drag. |
+| `maxThumbRatio` | `number` | `0.6` | Cap the fraction of the track covered by the thumb when content barely overflows. The minimum length takes priority. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/scrollbar)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/fields.css`
+
+```tsx
+import { Row, Scrollbar, Surface, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const rooms = [
+    [t('客厅', 'Living room'), '26.8'],
+    [t('餐厅', 'Dining room'), '12.0'],
+    [t('主卧', 'Main bedroom'), '17.5'],
+    [t('书房', 'Study'), '10.2'],
+    [t('厨房', 'Kitchen'), '8.4'],
+    [t('阳台', 'Balcony'), '5.6'],
+  ]
+  return (
+    <Surface
+      role="region"
+      aria-label={t('房间面积', 'Room areas')}
+      tabIndex={0}
+      style={{ maxHeight: 120, overflowY: 'auto', padding: '8px 20px' }}
+    >
+      {rooms.map(([name, area]) => (
+        <Row key={name} title={name}>
+          <span className="numeric">{area} m²</span>
+        </Row>
+      ))}
+      <Scrollbar />
+    </Surface>
+  )
+}
+```
+
+#### Horizontal scrolling
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/scrollbar/horizontal)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { Scrollbar, Surface, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const readings = [
+    { room: t('客厅', 'Living room'), values: [20, 19, 20, 22, 24, 25, 23, 22] },
+    { room: t('餐厅', 'Dining room'), values: [21, 20, 21, 22, 23, 24, 23, 22] },
+    { room: t('厨房', 'Kitchen'), values: [20, 19, 21, 24, 26, 23, 26, 22] },
+    { room: t('主卧', 'Main bedroom'), values: [21, 21, 22, 23, 24, 24, 23, 21] },
+    { room: t('书房', 'Study'), values: [19, 18, 19, 22, 24, 24, 23, 22] },
+    { room: t('客卧', 'Guest room'), values: [18, 17, 18, 20, 21, 22, 21, 19] },
+    { room: t('阳台', 'Balcony'), values: [16, 15, 16, 22, 26, 27, 24, 21] },
+  ]
+  return (
+    <Surface
+      role="region"
+      aria-label={t('室温记录', 'Temperature log')}
+      tabIndex={0}
+      style={{ width: '100%', maxHeight: 180, overflowY: 'auto' }}
+    >
+      <div
+        role="group"
+        aria-label={t('按时间查看', 'Browse by time')}
+        tabIndex={0}
+        style={{ overflowX: 'auto', paddingBottom: 12, outlineOffset: -2 }}
+      >
+        <table
+          className="numeric"
+          style={{
+            width: 832,
+            tableLayout: 'fixed',
+            borderSpacing: '20px 12px',
+            textAlign: 'center',
+            fontSize: 'var(--sm)',
+          }}
+        >
+          <thead>
+            <tr>
+              <th scope="col" style={{ width: 112 }}>
+                {t('房间', 'Room')}
+              </th>
+              {['00', '03', '06', '09', '12', '15', '18', '21'].map((hour) => (
+                <th key={hour} scope="col">
+                  {hour}:00
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {readings.map(({ room, values }) => (
+              <tr key={room}>
+                <th scope="row">{room}</th>
+                {values.map((value, i) => (
+                  <td className="muted" key={i}>
+                    {value} °C
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <Scrollbar visibility="always" />
+      </div>
+      <Scrollbar visibility="always" />
     </Surface>
   )
 }
