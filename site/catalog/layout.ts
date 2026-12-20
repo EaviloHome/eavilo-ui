@@ -3,6 +3,8 @@ import { props as p } from './props.ts'
 export const layout: Entry[] = [
   {
     name: 'Inline',
+    kind: 'basic',
+    wide: true,
     title: ['横向排列', 'Inline'],
     summary: [
       '横向排列一组控件，默认垂直居中，间距为 8 px。',
@@ -23,6 +25,8 @@ export const layout: Entry[] = [
   },
   {
     name: 'Stack',
+    kind: 'basic',
+    wide: true,
     title: ['纵向排列', 'Stack'],
     summary: [
       '垂直组织表单字段或设置项，相邻内容间距为 16 px。',
@@ -43,6 +47,7 @@ export const layout: Entry[] = [
   },
   {
     name: 'Surface',
+    kind: 'basic',
     title: ['浮层容器', 'Surface'],
     summary: [
       '为工具条、面板或组合控件提供统一的背景、阴影和圆角。',
@@ -58,6 +63,8 @@ export const layout: Entry[] = [
   },
   {
     name: 'Scrollbar',
+    kind: 'basic',
+    wide: true,
     title: ['滚动条', 'Scrollbar'],
     summary: [
       '默认在指针进入滚动区域时显示细滑块，移出时隐藏，不占布局宽度。靠近边缘时滑块变粗并显示底槽。拖动时滑块颜色加深，移出区域也保持可见。',
@@ -102,6 +109,8 @@ export const layout: Entry[] = [
   },
   {
     name: 'Row',
+    kind: 'basic',
+    wide: true,
     title: ['属性行', 'Property row'],
     summary: [
       '把属性名称和对应的值或控件分列在同一行。',
@@ -117,6 +126,8 @@ export const layout: Entry[] = [
   },
   {
     name: 'Fold',
+    kind: 'basic',
+    wide: true,
     title: ['折叠区块', 'Collapsible section'],
     summary: [
       '将相关属性放入可展开的分组，标题可以显示项目数量。',

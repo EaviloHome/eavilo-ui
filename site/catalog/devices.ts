@@ -3,6 +3,7 @@ import { props as p } from './props.ts'
 export const devices: Entry[] = [
   {
     name: 'DevicePin',
+    kind: 'composite',
     title: ['三维设备标记', '3D device pin'],
     summary: [
       '在三维视图上标记设备位置，并区分关闭、开启与选中状态。',
@@ -40,6 +41,7 @@ export const devices: Entry[] = [
   },
   {
     name: 'DeviceBadge',
+    kind: 'composite',
     title: ['二维设备标记', '2D device badge'],
     summary: [
       '在 SVG 平面图上显示玻璃质感的设备图标。',
@@ -63,6 +65,8 @@ export const devices: Entry[] = [
   },
   {
     name: 'DeviceRow',
+    kind: 'composite',
+    wide: true,
     title: ['设备列表项', 'Device row'],
     summary: [
       '展示设备名称、房间和读数，可选配独立开关。',
@@ -107,6 +111,7 @@ export const devices: Entry[] = [
   },
   {
     name: 'SceneButton',
+    kind: 'composite',
     title: ['场景按钮', 'Scene button'],
     summary: [
       '执行一个住宅场景，成功后显示确认图标。',
@@ -140,6 +145,8 @@ export const devices: Entry[] = [
   },
   {
     name: 'PowerRow',
+    kind: 'composite',
+    wide: true,
     title: ['电源控制', 'Power row'],
     summary: [
       '把设备图标、开关名称、状态读数和电源开关放在一行。',
@@ -162,6 +169,8 @@ export const devices: Entry[] = [
   },
   {
     name: 'RangeField',
+    kind: 'composite',
+    wide: true,
     title: ['读数控制组', 'Value control'],
     summary: [
       '在调节器上方并列显示名称和格式化读数。',
@@ -181,6 +190,8 @@ export const devices: Entry[] = [
   },
   {
     name: 'Thermostat',
+    kind: 'composite',
+    wide: true,
     title: ['温度调节', 'Thermostat'],
     summary: [
       '通过加减按钮逐步设置目标温度。',
@@ -209,6 +220,8 @@ export const devices: Entry[] = [
   },
   {
     name: 'TonePicker',
+    kind: 'composite',
+    wide: true,
     title: ['灯光色调', 'Light tones'],
     summary: [
       '从烛光、暖白、自然光等六种预设灯色中选择。',
@@ -228,6 +241,8 @@ export const devices: Entry[] = [
   },
   {
     name: 'DeviceGroup',
+    kind: 'composite',
+    wide: true,
     title: ['设备控制组', 'Device controls'],
     summary: [
       '把同一台设备的开关、亮度和色调组合成一个可整体禁用的区域。',

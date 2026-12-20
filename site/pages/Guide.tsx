@@ -13,6 +13,8 @@ import {
   repositoryUrl,
   releaseUrl,
 } from '../catalog/guide'
+import { catalogPath } from '../catalog'
+import { kinds, kindLabels } from '../catalog/schema'
 import { CodeBlock } from '../Code'
 export function Guide() {
   const { t } = useLocale()
@@ -125,10 +127,14 @@ export function Guide() {
             'Examples use temporary browser state with no account, billing or device connections. Reset restores the initial values. Language and view preferences persist on this device.',
           )}
         </p>
-        <a className="doc-forward" href="#/components">
-          {t('浏览全部组件', 'Explore all components')}
-          <ArrowRight size={16} />
-        </a>
+        <div className="catalog-links">
+          {kinds.map((kind) => (
+            <a key={kind} className="doc-forward" href={catalogPath(kind)}>
+              {t(...kindLabels[kind])}
+              <ArrowRight size={16} />
+            </a>
+          ))}
+        </div>
       </section>
     </article>
   )

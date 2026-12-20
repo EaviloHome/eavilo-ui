@@ -11,9 +11,9 @@ import { Button, Dialog, Icon, Input, Language, Logo, useLocale } from '@eavilo/
 import { ChevronDown, LayoutGrid, Menu, Search, X } from 'lucide-react'
 import { version } from '../package.json'
 import { releaseUrl } from './catalog/guide'
-import { components, componentPath, findItems, sections } from './catalog'
-import { groups, type Group, type Item } from './catalog/schema'
-import { groupPath, readPage, useHash, type Page } from './navigation'
+import { catalogs, catalogPath, componentPath, findItems } from './catalog'
+import { groups, kindLabels, kinds, type Group, type Item } from './catalog/schema'
+import { pageKind, readPage, useHash, type Page } from './navigation'
 import { Gallery } from './pages/Gallery'
 import { Detail } from './pages/Detail'
 import { Guide } from './pages/Guide'
@@ -48,8 +48,10 @@ function Section({ group, items, active }: { group: Group; items: Item[]; active
     </div>
   )
 }
-function Sidebar({ view }: { view: Page }) {
+function Sidebar({ view, matching }: { view: Page; matching: boolean }) {
   const { t } = useLocale()
+  const kind = pageKind(view) ?? 'basic'
+  const catalog = catalogs[kind]
   const active = view.page === 'component' ? view.item.id : undefined
   const nav = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -60,18 +62,18 @@ function Sidebar({ view }: { view: Page }) {
       bounds = pane.getBoundingClientRect()
     if (box.top < bounds.top + 12 || box.bottom > bounds.bottom - 12)
       pane.scrollTop += box.top - bounds.top - bounds.height / 2
-  }, [active, view.page])
+  }, [active, view.page, kind])
   return (
     <nav ref={nav} aria-label={t('组件目录', 'Component directory')} className="doc-nav">
       <a
         className="nav-overview"
-        aria-current={view.page === 'index' ? 'page' : undefined}
-        href={groupPath()}
+        aria-current={!matching && view.page === 'index' && !view.group ? 'page' : undefined}
+        href={catalogPath(kind)}
       >
         <LayoutGrid size={16} />
-        {t('组件总览', 'Overview')} <small className="numeric">{components.length}</small>
+        {t('组件目录', 'Directory')} <small className="numeric">{catalog.items.length}</small>
       </a>
-      {sections.map((s) => (
+      {catalog.sections.map((s) => (
         <Section key={s.group} {...s} active={active} />
       ))}
     </nav>
@@ -95,9 +97,10 @@ export function App() {
     }
   })
   const matching = !!query.trim()
-  const view: Page = matching ? { page: 'index' } : route
+  const kind = pageKind(route) ?? 'basic'
+  const view: Page = matching ? { page: 'index', kind } : route
   const active = view.page === 'index' ? view.group : undefined
-  const items = findItems(query, active)
+  const items = findItems(query, active, matching ? undefined : kind)
   const main = useRef<HTMLElement>(null)
   const previous = useRef<HTMLElement | null>(null)
   const lastHash = useRef(hash)
@@ -112,9 +115,7 @@ export function App() {
             ? t('页面不存在', 'Page not found')
             : matching
               ? t('搜索结果', 'Search results')
-              : active
-                ? t(...groups[active])
-                : t('组件总览', 'Component overview')
+              : t(...kindLabels[kind])
   const startSearch = () => {
     if (document.activeElement !== search.current)
       previous.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -213,9 +214,9 @@ export function App() {
       /* temporary preference */
     }
   }
-  const section = view.page === 'guide' || view.page === 'foundations' ? view.page : 'components'
+  const section = matching ? undefined : (pageKind(route) ?? route.page)
   const pages = [
-    ['components', t('组件', 'Components')],
+    ...kinds.map((key) => [key, t(...kindLabels[key])] as const),
     ['foundations', t('设计基础', 'Foundations')],
     ['guide', t('快速开始', 'Quick start')],
   ] as const
@@ -240,7 +241,7 @@ export function App() {
             onClick={() => openMenu(true)}
             aria-expanded={menu}
           />
-          <a href="#/components" className="doc-brand" aria-label="Eavilo UI">
+          <a href={catalogPath('basic')} className="doc-brand" aria-label="Eavilo UI">
             <Logo width={99} />
             <span>UI</span>
           </a>
@@ -309,7 +310,7 @@ export function App() {
       </header>
       <div className="doc-body">
         <aside className="doc-rail" data-glass="panel">
-          <Sidebar view={view} />
+          <Sidebar view={view} matching={matching} />
         </aside>
         {menu && (
           <Dialog
@@ -324,13 +325,13 @@ export function App() {
                 </a>
               ))}
             </div>
-            <Sidebar view={view} />
+            <Sidebar view={view} matching={matching} />
           </Dialog>
         )}
         <main ref={main} id="content" className="doc-main" tabIndex={-1}>
           {view.page === 'index' ? (
             <Gallery
-              {...{ title, items, query, list, layout, active }}
+              {...{ title, kind, items, query, list, layout, active }}
               clear={() => {
                 setQuery('')
                 search.current?.focus()
@@ -345,7 +346,7 @@ export function App() {
           ) : (
             <div className="doc-missing">
               <h1>{title}</h1>
-              <a href={groupPath()}>{zh ? '返回组件总览' : 'Back to all components'}</a>
+              <a href={catalogPath('basic')}>{zh ? '返回基础组件' : 'Back to basic components'}</a>
             </div>
           )}
         </main>

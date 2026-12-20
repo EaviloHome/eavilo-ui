@@ -1,10 +1,10 @@
 # Eavilo UI
 
-[npm](https://www.npmjs.com/package/@eavilo/ui) · [Live catalog](https://ui.eavilo.com/?lang=en#/components) · [Quick start](https://ui.eavilo.com/?lang=en#/guide) · [API reference](docs/Components.md) · [Releases](https://github.com/EaviloHome/eavilo-ui/releases) · [简体中文](README.zh-CN.md)
+[npm](https://www.npmjs.com/package/@eavilo/ui) · [Basic components](https://ui.eavilo.com/?lang=en#/basic) · [Composite components](https://ui.eavilo.com/?lang=en#/composite) · [Quick start](https://ui.eavilo.com/?lang=en#/guide) · [API reference](docs/Components.md) · [Releases](https://github.com/EaviloHome/eavilo-ui/releases) · [简体中文](README.zh-CN.md)
 
-A dark React component library for smart homes, floor plans and spatial editors. Try **54 components and 79 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
+A dark React component library for smart homes, floor plans and spatial editors. Explore buttons, inputs and layouts under Basic components. Composite components combine controls for chat, color selection and devices. Search both pages in English or Simplified Chinese. Each example runs the TSX shown beside it.
 
-[![Interactive controls in the Eavilo UI catalog](docs/images/overview-en.png)](https://ui.eavilo.com/?lang=en#/components)
+[![Eavilo UI basic components](docs/images/overview-en.png)](https://ui.eavilo.com/?lang=en#/basic)
 
 ## Try the controls
 
@@ -25,7 +25,7 @@ Open Language in the header to switch languages in place. Register locale codes,
 - [Segments](https://ui.eavilo.com/?lang=en#/components/segments) uses `options`, `value` and `onValueChange`. Use text, icons or both in each label.
 - [Curtain position](https://ui.eavilo.com/?lang=en#/components/range-field) shows the glass thumb expanding on press and settling on release.
 - [Device pins in a home](https://ui.eavilo.com/?lang=en#/components/device-pin/home) lets you change the selected device and toggle power against a sample rendering.
-- [Smart home](https://ui.eavilo.com/?lang=en#/group/devices) includes a thermostat, light colors, scenes, readouts and device rows.
+- [Smart home](https://ui.eavilo.com/?lang=en#/composite/devices) includes a thermostat, light colors, scenes, readouts and device rows.
 - [Dimensions](https://ui.eavilo.com/?lang=en#/components/num) handles unit conversion, limits and keyboard editing.
 - [Foundations](https://ui.eavilo.com/?lang=en#/foundations) shows the current theme, type, radii and interaction timing.
 
@@ -78,7 +78,7 @@ npm ci
 npm run dev
 ```
 
-Open [the local catalog](http://127.0.0.1:4315/?lang=en#/components). The project runs independently. For a local package run `npm run build` followed by `npm pack ./dist`. The workspace manifest is private to prevent accidental publication of development files to npm.
+Open [the local catalog](http://127.0.0.1:4315/?lang=en#/basic). The project runs independently. For a local package run `npm run build` followed by `npm pack ./dist`. The workspace manifest is private to prevent accidental publication of development files to npm.
 
 | Command | Output |
 | --- | --- |

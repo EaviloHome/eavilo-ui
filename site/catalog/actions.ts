@@ -1,8 +1,9 @@
 import type { Entry } from './schema.ts'
 import { props as p } from './props.ts'
-export const basic: Entry[] = [
+export const actions: Entry[] = [
   {
     name: 'Button',
+    kind: 'basic',
     title: ['按钮', 'Button'],
     summary: [
       '触发一次操作，例如保存草稿或发布住宅。',
@@ -33,6 +34,7 @@ export const basic: Entry[] = [
   },
   {
     name: 'CopyButton',
+    kind: 'composite',
     title: ['复制按钮', 'Copy button'],
     summary: ['把指定的文字复制到剪贴板。', 'Copy text to the clipboard.'],
     usage: [
@@ -58,6 +60,7 @@ export const basic: Entry[] = [
   },
   {
     name: 'Icon',
+    kind: 'basic',
     title: ['图标按钮', 'Icon button'],
     summary: [
       '在紧凑的工具栏中显示带名称和快捷键提示的动作。',
@@ -82,6 +85,7 @@ export const basic: Entry[] = [
   },
   {
     name: 'LinkButton',
+    kind: 'basic',
     title: ['链接按钮', 'Link button'],
     summary: [
       '以按钮样式呈现可复制地址、可在新标签页打开的链接。',
@@ -105,6 +109,7 @@ export const basic: Entry[] = [
   },
   {
     name: 'Logo',
+    kind: 'basic',
     title: ['品牌标识', 'Logo'],
     summary: ['使用 Eavilo 自有字标和图形标记。', 'Render the Eavilo wordmark or compact symbol.'],
     usage: [
@@ -128,6 +133,7 @@ export const basic: Entry[] = [
   },
   {
     name: 'Language',
+    kind: 'composite',
     title: ['语言切换', 'Language'],
     summary: [
       '点击语言按钮，在原位展开语言列表。选择简体中文或 English 后更新页面。',

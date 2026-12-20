@@ -1,10 +1,10 @@
 # Eavilo UI
 
-[npm](https://www.npmjs.com/package/@eavilo/ui) · [组件总览](https://ui.eavilo.com/?lang=zh#/components) · [快速开始](https://ui.eavilo.com/?lang=zh#/guide) · [中文组件手册](docs/组件用法.md) · [下载版本](https://github.com/EaviloHome/eavilo-ui/releases) · [English](README.md)
+[npm](https://www.npmjs.com/package/@eavilo/ui) · [基础组件](https://ui.eavilo.com/?lang=zh#/basic) · [复合组件](https://ui.eavilo.com/?lang=zh#/composite) · [快速开始](https://ui.eavilo.com/?lang=zh#/guide) · [中文组件手册](docs/组件用法.md) · [下载版本](https://github.com/EaviloHome/eavilo-ui/releases) · [English](README.md)
 
-Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深色 React 组件库。当前源码包含 **54 个组件、79 个交互示例**，支持简体中文与英文。展示和复制的 TSX 代码与实际运行的示例共用一份源码。
+Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深色 React 组件库。基础组件提供按钮、表单控件与布局容器。复合组件把多个控件组合成对话输入、调色和设备控制等交互。两个页面共用中英文搜索，详情页展示当前示例使用的 TSX 源码。
 
-[![组件总览](docs/images/overview-zh.png)](https://ui.eavilo.com/?lang=zh#/components)
+[![基础组件预览](docs/images/overview-zh.png)](https://ui.eavilo.com/?lang=zh#/basic)
 
 ## 查看组件
 
@@ -25,7 +25,7 @@ Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深�
 - [分段选择](https://ui.eavilo.com/?lang=zh#/components/segments)通过 `options`、`value` 和 `onValueChange` 管理一组选择。选项可以显示文字、图标或两者的组合。
 - [窗帘开合度](https://ui.eavilo.com/?lang=zh#/components/range-field)演示滑块按住放大、松开回弹的透明玻璃效果。
 - [住宅中的设备标记](https://ui.eavilo.com/?lang=zh#/components/device-pin/home)可以独立切换设备选中和通电状态。住宅背景为静态渲染图。
-- [智能家居](https://ui.eavilo.com/?lang=zh#/group/devices)提供温控、灯光色调、场景、读数和设备列表。
+- [智能家居](https://ui.eavilo.com/?lang=zh#/composite/devices)提供温控、灯光色调、场景、读数和设备列表。
 - [尺寸输入](https://ui.eavilo.com/?lang=zh#/components/num)演示单位换算、范围限制和键盘编辑。
 - [设计基础](https://ui.eavilo.com/?lang=zh#/foundations)列出当前主题色、字体、圆角与交互时间。
 
@@ -78,7 +78,7 @@ npm ci
 npm run dev
 ```
 
-访问[本机组件站](http://127.0.0.1:4315/?lang=zh#/components)。macOS 也可以双击 `preview.command`。单独打包时使用 `npm run build`，再执行 `npm pack ./dist`。根目录的 `private` 用于避免将开发文件误发布到 npm。
+访问[本机组件站](http://127.0.0.1:4315/?lang=zh#/basic)。macOS 也可以双击 `preview.command`。单独打包时使用 `npm run build`，再执行 `npm pack ./dist`。根目录的 `private` 用于避免将开发文件误发布到 npm。
 
 | 命令 | 作用 |
 | --- | --- |

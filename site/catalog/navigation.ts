@@ -3,6 +3,7 @@ import { props as p } from './props.ts'
 export const navigation: Entry[] = [
   {
     name: 'Segments',
+    kind: 'basic',
     title: ['分段选择', 'Segments'],
     summary: [
       '把一组互斥视图放在同一条控件中，例如平面、三维和分屏。',
@@ -37,6 +38,7 @@ export const navigation: Entry[] = [
   },
   {
     name: 'Pop',
+    kind: 'basic',
     title: ['弹出菜单', 'Popover'],
     summary: [
       '在按钮下方或原位展开操作菜单或选择列表。',
@@ -81,6 +83,7 @@ export const navigation: Entry[] = [
   },
   {
     name: 'MenuButton',
+    kind: 'basic',
     title: ['菜单按钮', 'Menu button'],
     summary: [
       '显示当前菜单名称、图标和展开指示。',
@@ -100,6 +103,8 @@ export const navigation: Entry[] = [
   },
   {
     name: 'MenuItem',
+    kind: 'basic',
+    wide: true,
     title: ['菜单项', 'Menu item'],
     summary: [
       '提供整行可点击的菜单动作，支持前置图标和禁用状态。',
@@ -115,6 +120,8 @@ export const navigation: Entry[] = [
   },
   {
     name: 'TreeItem',
+    kind: 'composite',
+    wide: true,
     title: ['对象行', 'Object row'],
     summary: [
       '列出场景中的房间、家具或设备，在右侧显示面积或状态。',
@@ -150,6 +157,8 @@ export const navigation: Entry[] = [
   },
   {
     name: 'FocusPanel',
+    kind: 'basic',
+    wide: true,
     title: ['焦点面板', 'Focus panel'],
     summary: [
       '打开侧栏时把焦点移入内容区，关闭时返回触发控件。',

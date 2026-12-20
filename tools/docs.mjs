@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { sections, components, exampleStyles } from '../site/catalog/index.ts'
-import { groups } from '../site/catalog/schema.ts'
+import { catalogs, catalogPath, sections, components, exampleStyles } from '../site/catalog/index.ts'
+import { groups, kinds, kindLabels } from '../site/catalog/schema.ts'
 import { examplePath, variants } from '../site/catalog/variants.ts'
 import { bootstrap, installPackage, installVersion, npmUrl, localeApi } from '../site/catalog/guide.ts'
 
@@ -25,14 +25,23 @@ async function generate(index) {
       'Generated from the live TSX examples and catalog. Run `npm run docs` after changing an example or prop.',
     ),
     '',
-    t(
-      '[接入指南](../README.zh-CN.md) · [English](Components.md) · [组件总览](' +
-        base +
-        '?lang=zh#/components)',
-      '[Setup](../README.md) · [简体中文](组件用法.md) · [Live catalog](' +
-        base +
-        '?lang=en#/components)',
-    ),
+    [
+      t(
+        '[接入指南](../README.zh-CN.md) · [English](Components.md)',
+        '[Setup](../README.md) · [简体中文](组件用法.md)',
+      ),
+      ...kinds.map(
+        (kind) =>
+          '[' +
+          kindLabels[kind][index] +
+          '](' +
+          base +
+          '?lang=' +
+          t('zh', 'en') +
+          catalogPath(kind) +
+          ')',
+      ),
+    ].join(' · '),
     '',
     t('## 开始使用', '## Get started'),
     '',
@@ -84,8 +93,6 @@ async function generate(index) {
     '',
     t('## 目录', '## Index'),
     '',
-    t('| 分类 | 组件 |', '| Category | Components |'),
-    '| --- | --- |',
   )
   function propTable(props) {
     add(
@@ -105,14 +112,27 @@ async function generate(index) {
           ' |',
       )
   }
-  for (const { group, items } of sections) {
+  for (const kind of kinds) {
+    const page = catalogs[kind]
     add(
-      '| ' +
-        groups[group][index] +
-        ' | ' +
-        items.map((i) => '[' + i.title[index] + '](#' + i.id + ')').join(' · ') +
-        ' |',
+      '### ' + kindLabels[kind][index] + ' (' + page.items.length + ')',
+      '',
+      t('| 分类 | 组件 |', '| Category | Components |'),
+      '| --- | --- |',
     )
+    for (const { group, items } of page.sections) {
+      const url = base + '?lang=' + t('zh', 'en') + catalogPath(kind, group)
+      add(
+        '| [' +
+          groups[group][index] +
+          '](' +
+          url +
+          ') | ' +
+          items.map((i) => '[' + i.title[index] + '](#' + i.id + ')').join(' · ') +
+          ' |',
+      )
+    }
+    if (kind !== kinds.at(-1)) add('')
   }
   for (const { group, items } of sections) {
     add('', '## ' + groups[group][index])

@@ -4,7 +4,15 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import ts from 'typescript'
 import * as ui from '../dist/index.js'
-import { components, sections, findItems, exampleStyles } from '../site/catalog/index.ts'
+import {
+  catalogs,
+  catalogPath,
+  components,
+  sections,
+  findItems,
+  exampleStyles,
+} from '../site/catalog/index.ts'
+import { kinds, kindLabels } from '../site/catalog/schema.ts'
 import { variants, examplePath } from '../site/catalog/variants.ts'
 import {
   npmUrl,
@@ -69,6 +77,33 @@ test('Each public component has a catalog entry and runnable source. Helpers hav
     sorted(readdirSync('site/variants')),
     sorted(components.flatMap((i) => variants(i).map((v) => v.file + '.tsx'))),
   )
+})
+
+test('Each public component is discoverable on exactly one page, including its sidebar and filters', () => {
+  const publicNames = sorted(Object.keys(ui).filter((name) => /^[A-Z]/.test(name)))
+  const onPages = kinds.flatMap((kind) => {
+    const { items, sections } = catalogs[kind]
+    assert.ok(items.length > 0 && sections.every((s) => s.items.length))
+    assert.ok(items.every((item) => item.kind === kind))
+    const visible = findItems('', undefined, kind).map((i) => i.name)
+    assert.deepEqual(sorted(visible), sorted(items.map((i) => i.name)))
+    for (const { group, items: filtered } of sections) {
+      assert.deepEqual(findItems('', group, kind), filtered)
+    }
+    return visible
+  })
+  assert.deepEqual(
+    sorted(onPages),
+    publicNames,
+    'Each public component needs a single basic or composite preview',
+  )
+  for (const [index, path] of ['docs/组件用法.md', 'docs/Components.md'].entries()) {
+    const doc = read(path)
+    for (const kind of kinds) {
+      assert.ok(doc.includes(kindLabels[kind][index]))
+      assert.ok(doc.includes(catalogPath(kind) + ')'))
+    }
+  }
 })
 
 test('English and Chinese guides contain every exact example with working styles and routes', () => {

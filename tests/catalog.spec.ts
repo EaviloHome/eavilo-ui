@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
-import { components, sections } from '../site/catalog'
+import { catalogs, catalogPath, components, componentPath } from '../site/catalog'
+import { kindLabels, kinds } from '../site/catalog/schema'
 import { installPackage, installVersion, releaseUrl, repositoryUrl, npmUrl } from '../site/catalog/guide'
 import { examplePath, variants } from '../site/catalog/variants'
 
@@ -34,7 +35,7 @@ const fits = async (page: Page) => {
   const overflow = await page.evaluate(() =>
     Array.from(
       document.querySelectorAll<HTMLElement>(
-        'html,.doc-card,.doc-preview,.doc-demo,.doc-header,.doc-table-frame,.doc-colors,.doc-cases,.doc-filters,.doc-install pre',
+        'html,.doc-top,.doc-right,.catalog-switch,.mobile-pages,.doc-card,.doc-preview,.doc-demo,.doc-header,.doc-table-frame,.doc-colors,.doc-cases,.doc-filters,.doc-install pre',
       ),
     )
       .filter((el) => el.scrollWidth > el.clientWidth + 2)
@@ -62,27 +63,78 @@ test('Quick start shows the matching release archive, npm commands and source in
     await fits(page)
   }
 })
-test('Overview exposes every component, categories, view preference and bilingual search', async ({
+test('Both directories list only their own components and each category filters that page', async ({
   page,
 }) => {
   await page.goto('/')
   const cards = page.locator('.doc-card')
-  await expect(cards).toHaveCount(components.length)
-  await expect(page.locator('.doc-rail [href^="#/components/"]')).toHaveCount(components.length)
+  const cardLinks = page.locator('.doc-card-caption')
+  const sidebar = page.locator('.doc-rail .nav-section a')
+  const links = (locator: typeof cards) =>
+    locator.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')).sort())
+  await expect(cards).toHaveCount(catalogs.basic.items.length)
   await button(page, '列表视图').click()
-  await expect(page.locator('.doc-card-caption p')).toHaveCount(components.length)
+  await expect(page.locator('.doc-card-caption p')).toHaveCount(catalogs.basic.items.length)
   await page.reload()
   await expect(button(page, '列表视图')).toHaveAttribute('aria-pressed', 'true')
-  await button(page, '网格视图').click()
-  for (const section of sections) {
-    await page.locator('.doc-filters a[href="#/group/' + section.group + '"]').click()
-    await expect(cards).toHaveCount(section.items.length)
+  for (const kind of kinds) {
+    const { items, sections } = catalogs[kind]
+    const tab = page.locator('.top-pages a[href="' + catalogPath(kind) + '"]')
+    await tab.click()
+    await expect(tab).toHaveAttribute('aria-current', 'page')
+    await expect(page.locator('h1')).toHaveText(kindLabels[kind][0])
+    await expect(cards).toHaveCount(items.length)
+    expect(await links(cardLinks)).toEqual(items.map(componentPath).sort())
+    expect(await links(sidebar)).toEqual(items.map(componentPath).sort())
+    await expect(button(page, '列表视图')).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.doc-filters a')).toHaveCount(sections.length + 1)
+    for (const section of sections) {
+      await page.locator('.doc-filters a[href="' + catalogPath(kind, section.group) + '"]').click()
+      await expect(cards).toHaveCount(section.items.length)
+      expect(await links(cardLinks)).toEqual(section.items.map(componentPath).sort())
+    }
   }
+  await button(page, '网格视图').click()
+  await page.reload()
+  await expect(button(page, '网格视图')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.doc-filters a[aria-current]')).toHaveText('智能家居')
+})
+
+test('Navigation keeps the selected page on detail links and restores the category on Back', async ({
+  page,
+}) => {
+  await page.goto('/#/group/devices')
+  await expect(view(page, 'device-row')).toBeVisible()
+  await page.locator('.doc-card-caption[href="#/components/device-row"]').click()
+  await page.locator('.doc-trail a').last().click()
+  await expect(page).toHaveURL(/#\/composite\/devices$/)
+  await page.locator('.top-pages a[href="#/basic"]').click()
+  await page.locator('.doc-filters a[href="#/basic/layout"]').click()
+  await page.locator('.doc-card-caption[href="#/components/row"]').click()
+  await expect(page.locator('.doc-trail a').first()).toHaveAttribute('href', '#/basic')
+  await page.goBack()
+  await expect(page.locator('.doc-filters a[aria-current]')).toHaveText('布局容器')
+  await expect(page.locator('main')).toBeFocused()
+  await page.goto('/#/basic/devices')
+  await expect(page.locator('.doc-missing')).toBeVisible()
+})
+
+test('Search crosses directories and a detail page keeps its type, group and language', async ({
+  page,
+}) => {
+  await page.goto('/#/basic/form')
+  await expect(page.locator('.doc-filters a[aria-current]')).toHaveText('表单输入')
+  const cards = page.locator('.doc-card')
   await page.keyboard.press('Control+k')
   const field = page.getByRole('searchbox')
   await expect(field).toBeFocused()
   await field.fill('灯光')
   await expect(view(page, 'device-pin')).toBeVisible()
+  await expect(page.locator('.doc-card:has([data-demo=device-pin]) .result-kind')).toHaveText('复合组件')
+  await field.press('Escape')
+  await expect(page.locator('.doc-filters a[aria-current]')).toHaveText('表单输入')
+  await expect(view(page, 'device-pin')).toHaveCount(0)
+  await page.keyboard.press('Control+k')
   await field.fill('not_a_known_control')
   await expect(cards).toHaveCount(0)
   await page.locator('.doc-empty button').click()
@@ -91,6 +143,9 @@ test('Overview exposes every component, categories, view preference and bilingua
   await field.press('Enter')
   await expect(page).toHaveURL(/#\/components\/device-pin$/)
   await expect(page.locator('h1')).toContainText('三维设备标记')
+  await expect(page.locator('.top-pages a[aria-current]')).toHaveText('复合组件')
+  await expect(page.locator('.doc-trail a').first()).toHaveAttribute('href', '#/composite')
+  await expect(page.locator('.doc-trail a').last()).toHaveAttribute('href', '#/composite/devices')
   await page.keyboard.press('/')
   await field.fill('温度')
   await expect(view(page, 'thermostat')).toBeVisible()
@@ -117,7 +172,7 @@ for (const [lang, w] of [
       test.setTimeout(95000)
       await page.setViewportSize({ width: w, height: 844 })
       await page.goto('/?lang=' + lang)
-      await expect(page.locator('.doc-card')).toHaveCount(components.length)
+      await expect(page.locator('.doc-card')).toHaveCount(catalogs.basic.items.length)
       for (const item of components) {
         const demos = [null, ...variants(item)]
         for (const [index, alt] of demos.entries()) {
@@ -202,6 +257,10 @@ test('Small touchscreen supports directory, search, direct links and a modal dev
   try {
     const page = await context.newPage()
     await page.goto('/')
+    await page.locator('.catalog-switch a[href="#/composite"]').tap()
+    await expect(page.locator('.doc-card')).toHaveCount(catalogs.composite.items.length)
+    await page.locator('.doc-filters a[href="#/composite/devices"]').tap()
+    await expect(view(page, 'device-row')).toBeVisible()
     await button(page, '打开目录').tap()
     await page.locator('dialog a[href="#/components/device-row"]').tap()
     await expect(page.locator('dialog[open]')).toHaveCount(0)
@@ -222,15 +281,20 @@ test('Small touchscreen supports directory, search, direct links and a modal dev
 test('Responsive grid, tabular view and long labels stay within phone and desktop widths', async ({
   page,
 }) => {
-  await page.goto('/?lang=en')
-  await expect(page.locator('.doc-card')).toHaveCount(components.length)
-  for (const name of ['Grid view', 'List view']) {
-    await button(page, name).click()
-    for (const width of [
-      320, 360, 390, 620, 621, 760, 845, 861, 999, 1001, 1151, 1280, 1400, 1680, 1920,
-    ]) {
-      await page.setViewportSize({ width, height: 860 })
-      await fits(page)
+  for (const kind of kinds) {
+    await page.goto('/?lang=en' + catalogPath(kind))
+    await expect(page.locator('.doc-card')).toHaveCount(catalogs[kind].items.length)
+    for (const name of ['Grid view', 'List view']) {
+      await button(page, name).click()
+      for (const width of [
+        320, 360, 390, 620, 621, 760, 845, 861, 999, 1001, 1151, 1280, 1400, 1680, 1920,
+      ]) {
+        await page.setViewportSize({ width, height: 860 })
+        await expect(
+          page.locator(width <= 1000 ? '.catalog-switch [aria-current]' : '.top-pages [aria-current]'),
+        ).toBeVisible()
+        await fits(page)
+      }
     }
   }
   await page.goto('/#/components/device-row/offline')
@@ -244,7 +308,7 @@ test('Responsive grid, tabular view and long labels stay within phone and deskto
 test('No automated accessibility violations on all pages and example variants', async ({ page }) => {
   test.setTimeout(180000)
   const paths = [
-    '#/components',
+    ...kinds.map((kind) => catalogPath(kind)),
     '#/foundations',
     '#/guide',
     ...components.flatMap((item) => [null, ...variants(item)].map((_, i) => examplePath(item, i))),

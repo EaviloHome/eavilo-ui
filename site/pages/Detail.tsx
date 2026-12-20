@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, ChevronRight, Code2, RotateCcw } from 'lucide-react'
 import { Button, Icon, useLocale } from '@eavilo/ui'
-import { componentPath, components, exampleStyles } from '../catalog'
+import { componentPath, catalogs, catalogPath, exampleStyles } from '../catalog'
 import { variants, examplePath } from '../catalog/variants'
-import { groups, type Item } from '../catalog/schema'
-import { groupPath } from '../navigation'
+import { groups, kindLabels, type Item } from '../catalog/schema'
 import { example } from '../examples'
 import { Stage } from './Gallery'
 import { CodeBlock, CopyCode } from '../Code'
@@ -60,8 +59,10 @@ export function Detail({ item, variant }: { item: Item; variant: number }) {
   const { t } = useLocale()
   const [revision, reset] = useState(0)
   const [open, show] = useState(false)
-  const prev = components[components.indexOf(item) - 1],
-    next = components[components.indexOf(item) + 1]
+  const { items } = catalogs[item.kind]
+  const index = items.indexOf(item)
+  const prev = items[index - 1],
+    next = items[index + 1]
   const { source, alternate, image } = example(item, variant)
   const cases = variants(item)
   const title = t(...item.title)
@@ -69,9 +70,9 @@ export function Detail({ item, variant }: { item: Item; variant: number }) {
   return (
     <article className="doc-article doc-detail">
       <nav className="doc-trail" aria-label={t('当前位置', 'Breadcrumbs')}>
-        <a href={groupPath()}>{t('组件总览', 'Overview')}</a>
+        <a href={catalogPath(item.kind)}>{t(...kindLabels[item.kind])}</a>
         <ChevronRight size={14} />
-        <a href={groupPath(item.group)}>{t(...groups[item.group])}</a>
+        <a href={catalogPath(item.kind, item.group)}>{t(...groups[item.group])}</a>
       </nav>
       <h1>
         {title}

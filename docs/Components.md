@@ -2,7 +2,7 @@
 
 Generated from the live TSX examples and catalog. Run `npm run docs` after changing an example or prop.
 
-[Setup](../README.md) · [简体中文](组件用法.md) · [Live catalog](https://ui.eavilo.com/?lang=en#/components)
+[Setup](../README.md) · [简体中文](组件用法.md) · [Basic components](https://ui.eavilo.com/?lang=en#/basic) · [Composite components](https://ui.eavilo.com/?lang=en#/composite)
 
 ## Get started
 
@@ -55,16 +55,27 @@ createRoot(document.getElementById('root')!).render(<App />)
 
 ## Index
 
+### Basic components (34)
+
 | Category | Components |
 | --- | --- |
-| Basics | [Button](#button) · [Copy button](#copy-button) · [Icon button](#icon) · [Link button](#link-button) · [Logo](#logo) · [Language](#language) |
-| Forms | [Input](#input) · [Code input](#code-input) · [Text area](#textarea) · [AI chat composer](#chat-composer) · [Select](#select) · [Choice](#choice) · [Checkbox](#checkbox) · [Toggle](#toggle) · [Setting switch](#switch) · [Slider](#slider) · [Split slider](#split-slider) · [Number field](#num) · [Text field](#text-field) · [Color input](#color-input) · [Color picker](#color-picker) · [Swatches](#swatches) |
-| Layout | [Inline](#inline) · [Stack](#stack) · [Surface](#surface) · [Scrollbar](#scrollbar) · [Property row](#row) · [Collapsible section](#fold) |
-| Navigation | [Segments](#segments) · [Popover](#pop) · [Menu button](#menu-button) · [Menu item](#menu-item) · [Object row](#tree-item) · [Focus panel](#focus-panel) |
-| Feedback | [Rolling number](#rolling-number) · [Dialog](#dialog) · [Dialog actions](#dialog-actions) · [Tooltip](#tips) · [Toast](#toast) · [Hint](#hint) · [Inline error](#inline-error) · [Spinner](#spinner) · [Brand loader](#loader) · [Waiting](#waiting) · [Load failure](#failed) |
-| Smart home | [3D device pin](#device-pin) · [2D device badge](#device-badge) · [Device row](#device-row) · [Scene button](#scene-button) · [Power row](#power-row) · [Value control](#range-field) · [Thermostat](#thermostat) · [Light tones](#tone-picker) · [Device controls](#device-group) |
+| [Actions](https://ui.eavilo.com/?lang=en#/basic/actions) | [Button](#button) · [Icon button](#icon) · [Link button](#link-button) · [Logo](#logo) |
+| [Forms](https://ui.eavilo.com/?lang=en#/basic/form) | [Input](#input) · [Code input](#code-input) · [Text area](#textarea) · [Select](#select) · [Choice](#choice) · [Checkbox](#checkbox) · [Toggle](#toggle) · [Slider](#slider) · [Split slider](#split-slider) · [Color input](#color-input) |
+| [Layout](https://ui.eavilo.com/?lang=en#/basic/layout) | [Inline](#inline) · [Stack](#stack) · [Surface](#surface) · [Scrollbar](#scrollbar) · [Property row](#row) · [Collapsible section](#fold) |
+| [Navigation](https://ui.eavilo.com/?lang=en#/basic/navigation) | [Segments](#segments) · [Popover](#pop) · [Menu button](#menu-button) · [Menu item](#menu-item) · [Focus panel](#focus-panel) |
+| [Feedback](https://ui.eavilo.com/?lang=en#/basic/feedback) | [Rolling number](#rolling-number) · [Dialog](#dialog) · [Dialog actions](#dialog-actions) · [Tooltip](#tips) · [Toast](#toast) · [Hint](#hint) · [Inline error](#inline-error) · [Spinner](#spinner) · [Brand loader](#loader) |
 
-## Basics
+### Composite components (20)
+
+| Category | Components |
+| --- | --- |
+| [Actions](https://ui.eavilo.com/?lang=en#/composite/actions) | [Copy button](#copy-button) · [Language](#language) |
+| [Forms](https://ui.eavilo.com/?lang=en#/composite/form) | [AI chat composer](#chat-composer) · [Setting switch](#switch) · [Number field](#num) · [Text field](#text-field) · [Color picker](#color-picker) · [Swatches](#swatches) |
+| [Navigation](https://ui.eavilo.com/?lang=en#/composite/navigation) | [Object row](#tree-item) |
+| [Feedback](https://ui.eavilo.com/?lang=en#/composite/feedback) | [Waiting](#waiting) · [Load failure](#failed) |
+| [Smart home](https://ui.eavilo.com/?lang=en#/composite/devices) | [3D device pin](#device-pin) · [2D device badge](#device-badge) · [Device row](#device-row) · [Scene button](#scene-button) · [Power row](#power-row) · [Value control](#range-field) · [Thermostat](#thermostat) · [Light tones](#tone-picker) · [Device controls](#device-group) |
+
+## Actions
 
 <a id="button"></a>
 

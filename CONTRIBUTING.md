@@ -5,9 +5,10 @@
 Use Node.js 24 or newer. Install the pinned dependencies with `npm ci`, then run `npm run dev`. The catalog is served on [127.0.0.1:4315](http://127.0.0.1:4315/). The demos need no accounts, tokens, network APIs or hardware.
 
 - Keep components in `src/components` and export public components from `src/index.ts`. Let the application own geometry, hardware access and storage.
+- Give each public component one catalog entry. Use `kind: 'basic'` for reusable controls, layout and feedback primitives, or `kind: 'composite'` for controls combined into a task or device interaction. Set `wide: true` when the example needs the full preview width. This entry determines the preview page, filters, sidebar, breadcrumb and handbook index.
 - Register bilingual names, prop descriptions, usage notes and the stylesheet list in `site/catalog`. Write a working example in `site/examples` using only the public package, React and Lucide.
 - Put additional states in `site/variants` and register them in `site/catalog/variants.ts`. Keep the source shown by the catalog runnable as copied.
-- Run `npm run docs` to refresh both Markdown references. Run `npm test` and `npm run build` before opening a pull request.
+- Run `npm run docs` to refresh both Markdown references. Run `npm run build` to check the public exports, both catalogs and generated references. Run `npm run e2e` to verify the live previews and navigation.
 
 ## Interface copy
 
@@ -41,7 +42,7 @@ The workspace stays private. Publish only the built `@eavilo/ui` package from a 
 
 ## 简体中文
 
-使用 Node.js 24 或更新版本。依次执行 `npm ci` 和 `npm run dev` 启动组件站。新增组件时，在 `src/components` 编写实现，从 `src/index.ts` 导出，在 `site/catalog` 登记中英文用法、参数与所需样式。基础示例放在 `site/examples`，其他状态放在 `site/variants`。执行 `npm run docs`、`npm test` 和 `npm run build` 同步手册并检查结果。
+使用 Node.js 24 或更新版本。依次执行 `npm ci` 和 `npm run dev` 启动组件站。新增组件时，在 `src/components` 编写实现，从 `src/index.ts` 导出，在 `site/catalog` 登记一次中英文用法、参数与所需样式。通用控件、布局和基础反馈选择 `kind: 'basic'`。把多个控件组合成具体操作或设备交互时选择 `kind: 'composite'`。示例需要填满可用宽度时，设置 `wide: true`。目录自动生成所属页面、筛选项、侧栏、面包屑和手册索引。基础示例放在 `site/examples`，其他状态放在 `site/variants`。执行 `npm run docs`、`npm test` 和 `npm run build` 同步手册并检查结果。
 
 界面改动请说明使用场景，附上改动前后的截图，检查中英文、键盘、触屏、窄屏与减少动态效果设置。演示数据不包含个人信息或真实设备凭证。
 

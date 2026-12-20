@@ -4,6 +4,8 @@ import { props as p } from './props.ts'
 export const form: Entry[] = [
   {
     name: 'Input',
+    kind: 'basic',
+    wide: true,
     title: ['输入框', 'Input'],
     summary: [
       '输入单行文字、邮箱、密码或搜索词。',
@@ -32,6 +34,7 @@ export const form: Entry[] = [
   },
   {
     name: 'CodeInput',
+    kind: 'basic',
     title: ['验证码输入框', 'Code input'],
     summary: [
       '分组显示短码，可以逐位输入，也可以一次粘贴整串。',
@@ -95,6 +98,8 @@ export const form: Entry[] = [
   },
   {
     name: 'Textarea',
+    kind: 'basic',
+    wide: true,
     title: ['多行文本', 'Text area'],
     summary: ['编辑一段说明、备注或设计需求。', 'Write a description, a note or a design brief.'],
     usage: [
@@ -122,6 +127,8 @@ export const form: Entry[] = [
   chatComposer,
   {
     name: 'Select',
+    kind: 'basic',
+    wide: true,
     title: ['选择器', 'Select'],
     summary: [
       '用原生选项或受控弹层选择房间、楼层和语言。',
@@ -193,6 +200,8 @@ export const form: Entry[] = [
   },
   {
     name: 'Choice',
+    kind: 'basic',
+    wide: true,
     title: ['选择项', 'Choice'],
     summary: [
       '用整行按钮选择方案或文件格式，也可触发单次操作。',
@@ -221,6 +230,7 @@ export const form: Entry[] = [
   },
   {
     name: 'Checkbox',
+    kind: 'basic',
     title: ['复选框', 'Checkbox'],
     summary: [
       '选择一个或多个独立选项，例如要纳入联动的设备。',
@@ -254,6 +264,7 @@ export const form: Entry[] = [
   },
   {
     name: 'Toggle',
+    kind: 'basic',
     title: ['开关', 'Toggle'],
     summary: [
       '在开启和关闭两种状态间切换，适合紧凑的工具区。',
@@ -268,6 +279,8 @@ export const form: Entry[] = [
   },
   {
     name: 'Switch',
+    kind: 'composite',
+    wide: true,
     title: ['设置开关', 'Setting switch'],
     summary: [
       '在属性面板中把设置名称与开关左右对齐。',
@@ -287,6 +300,8 @@ export const form: Entry[] = [
   },
   {
     name: 'Slider',
+    kind: 'basic',
+    wide: true,
     title: ['滑块', 'Slider'],
     summary: [
       '用透明滑块或填充条调节数值，可设置高度、纯色背景和静态或流动渐变。',
@@ -352,6 +367,8 @@ export const form: Entry[] = [
   },
   {
     name: 'SplitSlider',
+    kind: 'basic',
+    wide: true,
     title: ['双句柄滑块', 'Split slider'],
     summary: [
       '在一条轨道上独立调节左右两幅窗帘。两端为 0%（全开），中线为 100%（全合）。',
@@ -398,6 +415,8 @@ export const form: Entry[] = [
   },
   {
     name: 'Num',
+    kind: 'composite',
+    wide: true,
     title: ['数值输入', 'Number field'],
     summary: [
       '按显示单位输入长度或角度，失焦或按回车时提交。',
@@ -428,6 +447,8 @@ export const form: Entry[] = [
   },
   {
     name: 'TextField',
+    kind: 'composite',
+    wide: true,
     title: ['文本属性', 'Text field'],
     summary: [
       '在属性面板中修改房间或物品名称，完成编辑后统一提交。',
@@ -447,6 +468,7 @@ export const form: Entry[] = [
   },
   {
     name: 'ColorInput',
+    kind: 'basic',
     title: ['取色器', 'Color input'],
     summary: [
       '打开系统取色界面，为设备或材质选择自定义颜色。',
@@ -472,6 +494,8 @@ export const form: Entry[] = [
   },
   {
     name: 'ColorPicker',
+    kind: 'composite',
+    wide: true,
     title: ['彩光选择器', 'Color picker'],
     summary: [
       '用滑块调整颜色和鲜艳度，或选择色块打开系统取色器。展开「精细调色」可查看色相角度、输入颜色代码。',
@@ -497,6 +521,8 @@ export const form: Entry[] = [
   },
   {
     name: 'Swatches',
+    kind: 'composite',
+    wide: true,
     title: ['材质色板', 'Swatches'],
     summary: [
       '在预设材质颜色和自定义颜色之间选择。',

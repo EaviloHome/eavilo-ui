@@ -11,6 +11,7 @@ const fullLogo: Prop = [
 export const feedback: Entry[] = [
   {
     name: 'RollingNumber',
+    kind: 'basic',
     title: ['滚动数字', 'Rolling number'],
     summary: [
       '数字增大时向上滚动，减小时向下滚动，到达新值后轻轻回弹。',
@@ -28,6 +29,7 @@ export const feedback: Entry[] = [
   },
   {
     name: 'Dialog',
+    kind: 'basic',
     title: ['对话框', 'Dialog'],
     summary: [
       '在模态窗口中确认重要操作或输入少量信息。',
@@ -48,6 +50,7 @@ export const feedback: Entry[] = [
   },
   {
     name: 'DialogActions',
+    kind: 'basic',
     title: ['对话框操作区', 'Dialog actions'],
     summary: [
       '把取消和确认按钮排列在对话框底部，窄屏时自动换行。',
@@ -63,6 +66,7 @@ export const feedback: Entry[] = [
   },
   {
     name: 'Tips',
+    kind: 'basic',
     title: ['工具提示', 'Tooltip'],
     summary: [
       '为同一工具栏中的控件提供悬停和键盘提示。',
@@ -81,6 +85,7 @@ export const feedback: Entry[] = [
   },
   {
     name: 'Toast',
+    kind: 'basic',
     title: ['轻提示', 'Toast'],
     summary: [
       '在页面上方短暂反馈操作结果，保留当前操作位置。',
@@ -107,6 +112,8 @@ export const feedback: Entry[] = [
   },
   {
     name: 'Hint',
+    kind: 'basic',
+    wide: true,
     title: ['辅助说明', 'Hint'],
     summary: [
       '在字段、操作或金额附近补充简短说明。',
@@ -133,6 +140,8 @@ export const feedback: Entry[] = [
   },
   {
     name: 'InlineError',
+    kind: 'basic',
+    wide: true,
     title: ['行内错误', 'Inline error'],
     summary: [
       '在出现问题的操作或输入框附近说明原因和恢复方式。',
@@ -159,6 +168,7 @@ export const feedback: Entry[] = [
   },
   {
     name: 'Spinner',
+    kind: 'basic',
     title: ['加载指示器', 'Spinner'],
     summary: ['在按钮或局部区域表示正在处理。', 'Indicate progress in a button or a small region.'],
     usage: [
@@ -176,6 +186,8 @@ export const feedback: Entry[] = [
   },
   {
     name: 'Loader',
+    kind: 'basic',
+    wide: true,
     title: ['品牌加载动画', 'Brand loader'],
     summary: [
       '用实际进度控制 Eavilo 标志的填充过程。进度未知时可循环播放。',
@@ -221,6 +233,8 @@ export const feedback: Entry[] = [
   },
   {
     name: 'Waiting',
+    kind: 'composite',
+    wide: true,
     title: ['等待状态', 'Waiting'],
     summary: [
       '进度未知时，在页面中央循环播放品牌动画，可选完整 Logo。',
@@ -239,6 +253,8 @@ export const feedback: Entry[] = [
   },
   {
     name: 'Failed',
+    kind: 'composite',
+    wide: true,
     title: ['加载失败', 'Load failure'],
     summary: ['说明加载问题并提供重试入口。', 'Explain a loading problem and offer a retry action.'],
     usage: [

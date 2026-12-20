@@ -12,10 +12,9 @@ test('Demo state is isolated. Reset and view changes keep native controls usable
   await light.focus()
   await page.keyboard.press('Space')
   await expect(light).toHaveAttribute('aria-checked', 'false')
-  await expect(page.locator('[data-demo=power-row] [role=switch]')).toHaveAttribute(
-    'aria-checked',
-    'true',
-  )
+  await expect(
+    page.locator('[data-demo=checkbox]').getByRole('checkbox', { name: '灯光' }),
+  ).toBeChecked()
   const slider = page.locator('[data-demo=slider] input')
   await slider.fill('80')
   await expect(page.locator('[data-demo=slider] output')).toHaveText('80%')

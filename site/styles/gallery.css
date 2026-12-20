@@ -1,3 +1,12 @@
+.catalog-switch {
+  display: none;
+}
+.result-kind {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: var(--xs);
+}
 .gallery-head {
   display: flex;
   align-items: flex-start;
@@ -291,6 +300,47 @@
   .as-list .doc-card-caption {
     padding: 16px;
     gap: 8px;
+  }
+}
+@media (max-width: 1000px) {
+  .gallery-head:has(.catalog-switch) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-block: -10px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .catalog-switch {
+    display: flex;
+    gap: clamp(16px, 4vw, 28px);
+    align-self: stretch;
+  }
+  .catalog-switch a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    margin-block-end: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-size: var(--md);
+    font-weight: 550;
+  }
+  .catalog-switch a[aria-current] {
+    border-bottom-color: var(--accent);
+    color: var(--text);
+  }
+  .catalog-switch + .gallery-intro {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .catalog-switch ~ .gallery-actions {
+    position: static;
+    margin-block: 0;
   }
 }
 @media (max-width: 620px) {

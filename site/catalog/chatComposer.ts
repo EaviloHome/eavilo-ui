@@ -3,6 +3,7 @@ import { props as p } from './props.ts'
 
 export const chatComposer: Entry = {
   name: 'ChatComposer',
+  kind: 'composite',
   title: ['AI 对话输入框', 'AI chat composer'],
   summary: [
     '在同一份草稿中输入消息、添加附件、引用上下文、切换模型或使用语音听写。',

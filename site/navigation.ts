@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react'
-import { components, groupNames } from './catalog'
+import { catalogs, catalogPath, components, groupNames } from './catalog'
 import { examplePath, variants } from './catalog/variants'
-import type { Group, Item } from './catalog/schema'
+import { kinds, type Kind, type Group, type Item } from './catalog/schema'
 export type Page =
-  | { page: 'index'; group?: Group }
+  | { page: 'index'; kind: Kind; group?: Group }
   | { page: 'guide' | 'foundations' | 'missing' }
   | { page: 'component'; item: Item; variant: number }
 export function readPage(hash: string): Page {
   const path = hash.replace(/^#\/?/, '').replace(/\/$/, '')
-  if (!path || path === 'components') return { page: 'index' }
+  if (!path || path === 'components') return { page: 'index', kind: 'basic' }
+  for (const kind of kinds) {
+    if ('#/' + path === catalogPath(kind)) return { page: 'index', kind }
+    const section = catalogs[kind].sections.find(({ group }) => '#/' + path === catalogPath(kind, group))
+    if (section) return { page: 'index', kind, group: section.group }
+  }
   if (path === 'guide' || path === 'foundations') return { page: path }
   const [kind, id] = path.split('/')
   const item = kind === 'components' ? components.find((i) => i.id === id) : undefined
@@ -17,10 +22,15 @@ export function readPage(hash: string): Page {
     const index = variants(item).findIndex((_, i) => examplePath(item, i + 1) === '#/' + path)
     return index < 0 ? { page: 'missing' } : { page: 'component', item, variant: index + 1 }
   }
-  const group = groupNames.find((i) => path === 'group/' + i)
-  return group ? { page: 'index', group } : { page: 'missing' }
+  const group = path === 'group/basic' ? 'actions' : groupNames.find((i) => path === 'group/' + i)
+  const first = group && components.find((item) => item.group === group)
+  return first ? { page: 'index', kind: first.kind, group } : { page: 'missing' }
 }
-export const groupPath = (value?: Group) => (value ? '#/group/' + value : '#/components')
+
+export function pageKind(view: Page) {
+  if (view.page === 'component') return view.item.kind
+  if (view.page === 'index') return view.kind
+}
 export function useHash() {
   const [hash, set] = useState(location.hash)
   useEffect(() => {

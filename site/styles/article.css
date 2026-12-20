@@ -230,6 +230,11 @@
 .doc-turn a:last-child:not(:has(svg:first-child)) {
   margin-left: auto;
 }
+.catalog-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
 .doc-forward {
   margin-top: 16px;
   width: fit-content;

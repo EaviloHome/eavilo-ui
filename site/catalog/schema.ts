@@ -1,5 +1,5 @@
 const groupLabels = {
-  basic: ['基础操作', 'Basics'],
+  actions: ['常用操作', 'Actions'],
   form: ['表单输入', 'Forms'],
   layout: ['布局容器', 'Layout'],
   navigation: ['导航菜单', 'Navigation'],
@@ -12,8 +12,17 @@ export const groups: Record<Group, Pair> = groupLabels
 export type Pair = readonly [zh: string, en: string]
 // A null default marks required props. A dash means optional with no explicit default.
 export type Prop = readonly [name: string, type: string, initial: string | null, zh: string, en: string]
+export const kinds = ['basic', 'composite'] as const
+export type Kind = (typeof kinds)[number]
+export const kindLabels: Record<Kind, Pair> = {
+  basic: ['基础组件', 'Basic components'],
+  composite: ['复合组件', 'Composite components'],
+}
+export type ComponentName = Extract<keyof typeof import('../../src/index.js'), Capitalize<string>>
 export interface Entry {
-  name: string
+  name: ComponentName
+  kind: Kind
+  wide?: boolean
   title: Pair
   summary: Pair
   usage: Pair

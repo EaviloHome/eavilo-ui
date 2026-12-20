@@ -46,7 +46,7 @@
     "verify:portable": "npm run build:portable && node tools/verify-portable.mjs",
     "docs": "node tools/docs.mjs",
     "docs:check": "node tools/docs.mjs --check",
-    "build": "npm run check && npm run build:lib && npm run docs:check && npm run build:site && npm run build:portable",
+    "build": "npm run check && npm test && npm run build:site && npm run build:portable",
     "preview": "vite preview",
     "verify:package": "npm run build:lib && node tools/verify-package.mjs",
     "test": "npm run build:lib && npm run docs:check && node --test tests/*.test.mjs",

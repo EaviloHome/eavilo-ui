@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium, expect, webkit } from '@playwright/test'
-import { components } from '../site/catalog/index.ts'
+import { catalogs, catalogPath, components } from '../site/catalog/index.ts'
+import { kinds } from '../site/catalog/schema.ts'
 import { variants, examplePath } from '../site/catalog/variants.ts'
 
 const scratch = await mkdtemp(join(tmpdir(), 'eavilo-ui-offline-'))
@@ -29,7 +30,11 @@ try {
       errors.push(req.url().slice(0, 160))
   })
   await page.goto(url)
-  await expect(page.locator('.doc-card')).toHaveCount(components.length)
+  for (const kind of kinds) {
+    await page.locator('.top-pages a[href="' + catalogPath(kind) + '"]').click()
+    await expect(page.locator('.doc-card')).toHaveCount(catalogs[kind].items.length)
+    await expect(page.locator('.top-pages [aria-current]')).toHaveAttribute('href', catalogPath(kind))
+  }
   const imagesReady = () =>
     page.evaluate(async () => {
       await document.fonts.ready
