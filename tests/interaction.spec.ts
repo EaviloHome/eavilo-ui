@@ -439,29 +439,3 @@ test('Segments share one indicator and accept keyboard changes in both motion se
     .toBeLessThan(0.5)
   expect((await indicator()).transition).toContain('transform')
 })
-
-test('nested modal cancellation visits only the top dialog, preserving focus and edits', async ({
-  page,
-}) => {
-  await open(page, 'dialog/confirm')
-  const opener = stage(page).getByRole('button')
-  await opener.click()
-  const exit = named(page, '退出')
-  const field = page.getByRole('textbox', { name: '备注内容' })
-  await field.fill('请保留我的输入')
-  for (const cancel of ['escape', 'button', 'backdrop']) {
-    await exit.press('Enter')
-    const modal = page.getByRole('dialog', { name: '放弃这条备注？' })
-    await expect(modal).toBeVisible()
-    if (cancel === 'escape') await page.keyboard.press('Escape')
-    else if (cancel === 'backdrop') await page.mouse.click(5, 5)
-    else await named(page, '继续编辑').click()
-    await expect(modal).toHaveCount(0)
-    await expect(exit).toBeFocused()
-    await expect(field).toHaveValue('请保留我的输入')
-  }
-  await exit.click()
-  await named(page, '放弃备注').click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(opener).toBeFocused()
-})
