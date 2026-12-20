@@ -2,7 +2,7 @@
 
 [npm](https://www.npmjs.com/package/@eavilo/ui) · [Live catalog](https://ui.eavilo.com/?lang=en#/components) · [Quick start](https://ui.eavilo.com/?lang=en#/guide) · [API reference](docs/Components.md) · [Releases](https://github.com/EaviloHome/eavilo-ui/releases) · [简体中文](README.zh-CN.md)
 
-A dark React component library for smart homes, floor plans and spatial editors. Try **54 components and 79 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
+A dark React component library for smart homes, floor plans and spatial editors. Try **54 components and 80 interactive examples** in English or Simplified Chinese. Each example runs the TSX shown beside it.
 
 [![Interactive controls in the Eavilo UI catalog](docs/images/overview-en.png)](https://ui.eavilo.com/?lang=en#/components)
 
