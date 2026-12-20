@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 54 components and 25 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 54 components and 26 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -2345,7 +2345,7 @@ export default function Example() {
 
 Collect a short input or confirm an important action in a modal window.
 
-Mount conditionally and add data-autofocus to the initial control. Escape, backdrop clicks and the close button call onClose.
+Mount conditionally and add data-autofocus to the initial control. Escape, backdrop clicks and the close button call onClose. For nested dialogs, Escape closes only the top dialog and returns focus to its trigger.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -2399,6 +2399,65 @@ export default function Example() {
               </Button>
             </DialogActions>
           </form>
+        </Dialog>
+      )}
+    </>
+  )
+}
+```
+
+#### Confirm inside a dialog
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/dialog/confirm)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useState } from 'react'
+import { Button, Dialog, DialogActions, Input, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [open, show] = useState(false)
+  const [confirm, ask] = useState(false)
+  const [text, edit] = useState('')
+  function close() {
+    show(false)
+    ask(false)
+    edit('')
+  }
+  function leave() {
+    if (text.trim()) ask(true)
+    else close()
+  }
+  return (
+    <>
+      <Button onClick={() => show(true)}>{t('写备注', 'Write a note')}</Button>
+      {open && (
+        <Dialog title={t('备注', 'Note')} onClose={leave}>
+          <Input
+            data-autofocus
+            aria-label={t('备注内容', 'Note text')}
+            value={text}
+            placeholder={t('输入备注', 'Enter a note')}
+            onChange={(e) => edit(e.target.value)}
+          />
+          <DialogActions>
+            <Button onClick={leave}>{t('退出', 'Exit')}</Button>
+          </DialogActions>
+          {confirm && (
+            <Dialog title={t('放弃这条备注？', 'Discard this note?')} onClose={() => ask(false)}>
+              <p>
+                {t('退出后，刚才输入的内容会丢失。', 'If you exit, the text you entered will be lost.')}
+              </p>
+              <DialogActions>
+                <Button data-autofocus onClick={() => ask(false)}>
+                  {t('继续编辑', 'Keep editing')}
+                </Button>
+                <Button onClick={close}>{t('放弃备注', 'Discard note')}</Button>
+              </DialogActions>
+            </Dialog>
+          )}
         </Dialog>
       )}
     </>

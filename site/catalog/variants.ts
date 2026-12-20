@@ -52,6 +52,7 @@ const alternatives: Record<string, Alternative[]> = {
     { file: 'PopReplace', title: ['原位展开', 'In-place menu'] },
     { file: 'PopDialog', title: ['打开对话框', 'Open a dialog'] },
   ],
+  Dialog: [{ file: 'DialogConfirm', title: ['在对话框内确认', 'Confirm inside a dialog'] }],
   Toast: [{ file: 'ToastError', title: ['错误与重试', 'Retry a failure'] }],
   DevicePin: [
     {
