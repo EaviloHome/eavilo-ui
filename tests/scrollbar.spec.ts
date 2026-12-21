@@ -204,3 +204,86 @@ test('Forced colors leaves native scrolling in charge', async ({ page, browserNa
   await list.press('End')
   await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
 })
+
+test('Changing one row keeps the other resize observations intact', async ({ page }) => {
+  const { list } = await rooms(page)
+  const result = await list.evaluate(async (el) => {
+    el.prepend(...Array.from({ length: 500 }, () => document.createElement('div')))
+    await Promise.resolve()
+    const row = document.createElement('div')
+    async function batch() {
+      for (let i = 0; i < 250; i++) {
+        el.prepend(row)
+        await Promise.resolve()
+        row.remove()
+        await Promise.resolve()
+      }
+    }
+    // Time DOM edits and their MutationObserver microtasks without instrumenting the timed runs.
+    for (let i = 0; i < 3; i++) await batch()
+    const samples = []
+    for (let i = 0; i < 11; i++) {
+      const start = performance.now()
+      await batch()
+      samples.push(performance.now() - start)
+    }
+    const proto = ResizeObserver.prototype
+    const { observe, unobserve } = proto
+    let added = 0,
+      removed = 0
+    proto.observe = function (target, options) {
+      added++
+      observe.call(this, target, options)
+    }
+    proto.unobserve = function (target) {
+      removed++
+      unobserve.call(this, target)
+    }
+    try {
+      await batch()
+    } finally {
+      Object.assign(proto, { observe, unobserve })
+    }
+    return { added, removed, medianMs: samples.sort((a, b) => a - b)[5] }
+  })
+  console.log('Scrollbar row changes', result)
+  expect(result.added).toBe(250)
+  expect(result.removed).toBe(250)
+})
+
+test('Reordered rows and a new clipping parent keep tracking size changes', async ({ page }) => {
+  const { list, bar, thumb } = await rooms(page)
+  const settle = () =>
+    page.evaluate(
+      () =>
+        new Promise<void>((done) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+        }),
+    )
+  await list.evaluate((el) => {
+    const row = document.createElement('div')
+    const removed = document.createElement('div')
+    el.prepend(row, removed, document.createTextNode(''))
+    removed.remove()
+    el.children[1].after(row)
+  })
+  await settle()
+  await list.evaluate((el) => {
+    const row = el.children[1] as HTMLElement
+    row.style.height = '3000px'
+  })
+  await expect(thumb).toHaveCSS('height', '24px')
+  await list.evaluate((el) => {
+    const parent = document.createElement('div')
+    parent.style.cssText = 'overflow:hidden;height:120px'
+    el.before(parent)
+    parent.append(el)
+    el.append(document.createComment('update'))
+  })
+  await settle()
+  await expect(bar).toHaveCSS('height', '110px')
+  await list.evaluate((el) => {
+    el.parentElement!.style.height = '70px'
+  })
+  await expect(bar).toHaveCSS('height', '61px')
+})

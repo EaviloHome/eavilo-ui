@@ -293,13 +293,29 @@ export function Scrollbar({
     }
     const resize = new ResizeObserver(schedule)
     const content = page ? document.body : host
+    const chain: HTMLElement[] = []
     function observe() {
       resize.disconnect()
-      for (let node: HTMLElement | null = content; node; node = node.parentElement) resize.observe(node)
+      chain.length = 0
+      for (let node: HTMLElement | null = content; node; node = node.parentElement) {
+        chain.push(node)
+        resize.observe(node)
+      }
       for (const child of content.children) if (child !== layer) resize.observe(child)
     }
+    function updateRows(records: MutationRecord[]) {
+      // Rebuild after reparenting. Otherwise keep the observations for unchanged rows.
+      if (chain.some((node, i) => node.parentElement !== (chain[i + 1] ?? null))) return observe()
+      for (const record of records) {
+        if (record.target !== content) continue
+        for (const node of record.removedNodes) if (node instanceof Element) resize.unobserve(node)
+        for (const node of record.addedNodes)
+          if (node instanceof Element && node !== layer) resize.observe(node)
+      }
+    }
     const changes = new MutationObserver((records) => {
-      if (records.some((record) => record.target === content && record.type === 'childList')) observe()
+      if (records.some((record) => record.target === content && record.type === 'childList'))
+        updateRows(records)
       schedule()
     })
     changes.observe(content, { childList: true, subtree: true, characterData: true })
