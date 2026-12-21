@@ -129,3 +129,42 @@ test.describe('Touch with reduced motion', () => {
     await expect(demo.locator('output')).toHaveText('单屏 · 2D')
   })
 })
+
+test('A fixed anchor only writes SVG geometry that changes during each motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const start = Date.now()
+  await page.clock.install({ time: start })
+  await page.goto('/?lang=en#/components/liquid-split')
+  const demo = page.locator('[data-demo=liquid-split]')
+  const toggle = demo.getByRole('button', { name: 'Split view' })
+  await toggle.focus()
+  await page.clock.pauseAt(start + 60_000)
+  const stats = await demo.evaluateHandle((el) => {
+    const group = el.querySelector('.ev-liquid-surface g')!
+    const result = { writes: 0, unchanged: 0 }
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        result.writes++
+        if (record.oldValue === (record.target as Element).getAttribute(record.attributeName!))
+          result.unchanged++
+      }
+    })
+    observer.observe(group, { attributes: true, attributeOldValue: true, subtree: true })
+    return { observer, result }
+  })
+  for (const visible of [true, false]) {
+    await page.keyboard.press('Enter')
+    await page.clock.runFor(560)
+    await expect(toggle).toHaveAttribute('aria-pressed', String(visible))
+    await expect(demo.locator('.ev-liquid')).not.toHaveAttribute('data-motion', /.+/)
+  }
+  const { writes, unchanged } = await stats.evaluate(({ observer, result }) => {
+    observer.disconnect()
+    return result
+  })
+  await stats.dispose()
+  console.log('Liquid split SVG writes', { writes, unchanged })
+  expect(writes).toBeGreaterThan(0)
+  // The merge may initialize all six attributes to the last split values once.
+  expect(unchanged).toBeLessThanOrEqual(6)
+})

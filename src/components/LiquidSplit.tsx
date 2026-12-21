@@ -76,6 +76,10 @@ export function LiquidSplit({ anchor, visible, children, className = '' }: Liqui
     blend.current!.setAttribute('x2', String(distance - diameter / 2))
     host.dataset.motion = visible ? 'split' : 'merge'
     source.dataset.liquidAnchor = visible ? 'split' : 'merge'
+    // Cache only within this run. Reversals and resizes start with fresh geometry.
+    let lastPose: ReturnType<typeof liquidFrame> | undefined
+    let lastWidth: number | undefined
+    let lastOrigin: number | undefined
     function paint(now: number) {
       const gap = Math.max(0, now - previous)
       previous = Math.max(previous, now)
@@ -95,22 +99,22 @@ export function LiquidSplit({ anchor, visible, children, className = '' }: Liqui
       const offset = plate ? new DOMMatrixReadOnly(plate.transform).m41 + size - edge : 0
       const width = size - from.height
       const origin = offset - distance
-      const { x, rx, ry, bridge, pulse, icon } = liquidFrame(
-        track.opening,
-        track.time,
-        radius,
-        distance,
-        diameter / 2,
-      )
-      body.current!.setAttribute('transform', `translate(${to.width / 2 + origin} ${to.height / 2})`)
-      cap.current!.setAttribute(
-        'd',
-        `M${-width} ${-radius}H0A${radius + pulse} ${radius} 0 0 1 0 ${radius}H${-width}A${radius} ${radius} 0 0 1 ${-width} ${-radius}Z`,
-      )
-      neck.current!.setAttribute('d', bridge)
-      drop.current!.setAttribute('cx', String(x))
-      drop.current!.setAttribute('rx', String(rx))
-      drop.current!.setAttribute('ry', String(ry))
+      const pose = liquidFrame(track.opening, track.time, radius, distance, diameter / 2)
+      const { x, rx, ry, bridge, pulse, icon } = pose
+      if (origin !== lastOrigin)
+        body.current!.setAttribute('transform', `translate(${to.width / 2 + origin} ${to.height / 2})`)
+      if (width !== lastWidth || pulse !== lastPose?.pulse)
+        cap.current!.setAttribute(
+          'd',
+          `M${-width} ${-radius}H0A${radius + pulse} ${radius} 0 0 1 0 ${radius}H${-width}A${radius} ${radius} 0 0 1 ${-width} ${-radius}Z`,
+        )
+      if (bridge !== lastPose?.bridge) neck.current!.setAttribute('d', bridge)
+      if (x !== lastPose?.x) drop.current!.setAttribute('cx', String(x))
+      if (rx !== lastPose?.rx) drop.current!.setAttribute('rx', String(rx))
+      if (ry !== lastPose?.ry) drop.current!.setAttribute('ry', String(ry))
+      lastPose = pose
+      lastOrigin = origin
+      lastWidth = width
       host.style.setProperty('--liquid-x', x + origin + 'px')
       host.style.setProperty('--liquid-alpha', String(icon))
       frame = requestAnimationFrame(paint)
