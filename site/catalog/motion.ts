@@ -11,8 +11,8 @@ export const motion: Entry[] = [
       'A second button splits off the main button like a droplet. Select Split view, then Swap panes to switch the left and right views.',
     ],
     usage: [
-      '把一个图标按钮放进 LiquidSplit，排列在主按钮右侧。保持组件挂载，用 visible 控制显示。收起后仍保留按钮的位置。快速切换时动效可以中途反向，开启减少动态效果后只淡入淡出。',
-      'Place LiquidSplit to the right of the main button and pass one icon button as its child. Keep it mounted and toggle visible to reserve its space. You can reverse the motion at any point. With reduced motion, the button simply fades in and out.',
+      '把一个图标按钮放进 LiquidSplit，排列在主按钮右侧。在分段选择中，只有当前选项使用高亮底色，辅助按钮使用深色底。保持组件挂载，用 visible 控制显示。收起后仍保留按钮的位置。快速切换时动效可以中途反向，开启减少动态效果后只淡入淡出。',
+      'Place LiquidSplit to the right of the main button and pass one icon button as its child. In a segmented control, only the selected option is highlighted. The action keeps a dark background. Keep it mounted and toggle visible to reserve its space. You can reverse the motion at any point. With reduced motion, the button simply fades in and out.',
     ],
     props: [
       [

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactElement, type RefObject } from 'react'
+import { useId, useLayoutEffect, useRef, type ReactElement, type RefObject } from 'react'
 import { liquidFrame, mergeDuration, splitDuration } from './liquid.js'
 
 export type LiquidSplitProps = {
@@ -13,6 +13,8 @@ type Playback = { opening: boolean; time: number }
 /** Only the skin and glyph move. Keep the native action in its final slot for
  * pointer and keyboard input, including while a split is still in flight. */
 export function LiquidSplit({ anchor, visible, children, className = '' }: LiquidSplitProps) {
+  const paintId = useId()
+  const blend = useRef<SVGLinearGradientElement>(null)
   const slot = useRef<HTMLSpanElement>(null)
   const body = useRef<SVGGElement>(null)
   const cap = useRef<SVGPathElement>(null)
@@ -68,6 +70,10 @@ export function LiquidSplit({ anchor, visible, children, className = '' }: Liqui
     const plate = group && getComputedStyle(group, '::before')
     const edge = source.offsetLeft + source.offsetWidth
     const diameter = Math.min(to.width, to.height)
+    // Keep the selected fill on the anchor. The emerging action reaches its
+    // normal toolbar color by the time the two surfaces separate.
+    blend.current!.setAttribute('x1', String(radius * 0.8))
+    blend.current!.setAttribute('x2', String(distance - diameter / 2))
     host.dataset.motion = visible ? 'split' : 'merge'
     source.dataset.liquidAnchor = visible ? 'split' : 'merge'
     function paint(now: number) {
@@ -118,8 +124,14 @@ export function LiquidSplit({ anchor, visible, children, className = '' }: Liqui
   return (
     <span className={('ev-liquid ' + className).trim()} ref={slot} inert={!visible}>
       <svg aria-hidden="true" className="ev-liquid-surface" focusable="false">
-        <g ref={body}>
-          <path ref={cap} />
+        <defs>
+          <linearGradient id={paintId} ref={blend} gradientUnits="userSpaceOnUse">
+            <stop stopColor="var(--accent)" />
+            <stop offset="1" stopColor="var(--liquid-action)" />
+          </linearGradient>
+        </defs>
+        <g ref={body} fill={`url(#${paintId})`}>
+          <path ref={cap} fill="var(--accent)" />
           <path ref={neck} />
           <ellipse ref={drop} cy="0" />
         </g>

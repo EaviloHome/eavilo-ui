@@ -1,4 +1,5 @@
 .ev-liquid {
+  --liquid-action: var(--gray4);
   position: relative;
   display: inline-flex;
   flex: none;
@@ -13,20 +14,19 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  fill: var(--accent);
   pointer-events: none;
 }
+.ev-liquid-surface ellipse {
+  stroke: var(--border);
+  stroke-opacity: var(--liquid-alpha);
+}
 .ev-liquid > .icon {
-  color: var(--accent-text);
-  background: var(--accent);
+  background: var(--liquid-action);
+  border: 1px solid var(--border);
   box-shadow: var(--glass-button);
   transition:
     scale 150ms ease-out,
     box-shadow 160ms var(--ease);
-}
-.ev-liquid > .icon:enabled:hover {
-  color: var(--accent-text);
-  background: var(--accent-high);
 }
 .ev-liquid[data-motion] > .ev-liquid-surface {
   display: block;
@@ -35,6 +35,7 @@
 .ev-liquid[data-motion] > .icon:enabled:hover {
   transition: none;
   background: transparent;
+  border-color: transparent;
   box-shadow: none;
 }
 .ev-liquid[data-motion] > .icon::before {

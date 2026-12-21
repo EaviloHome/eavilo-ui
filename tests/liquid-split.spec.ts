@@ -1,4 +1,17 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
+
+async function expectSecondaryAction(toggle: Locator, action: Locator) {
+  const colors = (button: Locator) =>
+    button.evaluate(async (el) => {
+      // Compare settled colors, including any hover transition.
+      await Promise.allSettled(el.getAnimations().map((animation) => animation.finished))
+      const { color, backgroundColor } = getComputedStyle(el)
+      return { color, backgroundColor }
+    })
+  const [primary, secondary] = await Promise.all([colors(toggle), colors(action)])
+  expect(secondary.color).not.toBe(primary.color)
+  expect(secondary.backgroundColor).not.toBe(primary.backgroundColor)
+}
 
 test('Motion preview keeps one keyboard action in a stable slot and merges it on demand', async ({
   page,
@@ -25,12 +38,15 @@ test('Motion preview keeps one keyboard action in a stable slot and merges it on
   await expect(slot).not.toHaveAttribute('data-motion', /.+/)
   expect(await layout()).toEqual(resting)
   await expect(demo.getByRole('button')).toHaveCount(2)
+  await expectSecondaryAction(toggle, action)
   await page.keyboard.press(
     browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab',
   )
   await expect(action).toBeFocused()
   await page.keyboard.press('Space')
   await expect(demo.locator('output')).toHaveText('3D left · 2D right')
+  await action.hover()
+  await expectSecondaryAction(toggle, action)
   await toggle.click()
   await expect(slot).toHaveAttribute('data-motion', 'merge')
   await expect(slot).toHaveJSProperty('inert', true)
@@ -102,6 +118,7 @@ test.describe('Touch with reduced motion', () => {
     await toggle.tap()
     await expect(action).toBeVisible()
     await expect(slot.locator('svg.ev-liquid-surface')).toBeHidden()
+    await expectSecondaryAction(toggle, action)
     expect(await toggle.boundingBox()).toEqual(before)
     expect(await demo.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
     await action.tap()

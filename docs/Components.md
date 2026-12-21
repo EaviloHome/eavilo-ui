@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.1`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.2`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -2841,7 +2841,7 @@ export default function Example() {
 
 A second button splits off the main button like a droplet. Select Split view, then Swap panes to switch the left and right views.
 
-Place LiquidSplit to the right of the main button and pass one icon button as its child. Keep it mounted and toggle visible to reserve its space. You can reverse the motion at any point. With reduced motion, the button simply fades in and out.
+Place LiquidSplit to the right of the main button and pass one icon button as its child. In a segmented control, only the selected option is highlighted. The action keeps a dark background. Keep it mounted and toggle visible to reserve its space. You can reverse the motion at any point. With reduced motion, the button simply fades in and out.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
