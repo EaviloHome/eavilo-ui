@@ -380,6 +380,11 @@
 .tip.below {
   translate: -50% 0;
 }
+.tip[popover] {
+  inset: auto;
+  margin: 0;
+  border: 0;
+}
 :where(kbd) {
   font: inherit;
   color: var(--muted);

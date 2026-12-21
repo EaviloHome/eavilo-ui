@@ -153,18 +153,22 @@ export function Tips() {
       detachDescription()
     }
   }, [key])
+  // A modal makes the body inert. Keep its hint inside, above the dialog's clipping and blur.
+  const modal = tip?.el.closest('dialog:modal')
   return tip && tip.el.isConnected
     ? createPortal(
         <div
           id={key}
           role="tooltip"
+          popover={modal ? 'manual' : undefined}
+          ref={modal ? (el) => el?.showPopover?.() : undefined}
           className={'tip' + (tip.below ? ' below' : '')}
           style={{ left: tip.x, top: tip.y }}
         >
           {tip.el.dataset.tip}
           {tip.el.dataset.keyhint && <kbd>{tip.el.dataset.keyhint}</kbd>}
         </div>,
-        document.body,
+        modal ?? document.body,
       )
     : null
 }

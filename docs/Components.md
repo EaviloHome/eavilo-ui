@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.2`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.3`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -2455,7 +2455,7 @@ export default function Example() {
 
 Provide hover and keyboard hints for a group of controls.
 
-Mount Tips once near the root. The first hover takes 500 ms and switching within 400 ms is immediate in the same group. Keyboard focus shows hints immediately. Touch actions work without hovering.
+Mount Tips once near the root to show hints on the page and inside modal dialogs. The first hover takes 500 ms and switching within 400 ms is immediate in the same group. Keyboard focus shows hints immediately. Touch actions work without hovering.
 
 The following attributes belong on the trigger or its container.
 

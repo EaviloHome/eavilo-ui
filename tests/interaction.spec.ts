@@ -106,6 +106,25 @@ test('Modal, popover and nonmodal panels restore keyboard focus to their initiat
   await expect(panel).toHaveCount(0)
   await expect(stage(page).getByRole('button')).toBeFocused()
 })
+test('A modal tooltip stays above the close button even outside the dialog bounds', async ({ page }) => {
+  await open(page, 'dialog')
+  const opener = stage(page).getByRole('button')
+  await opener.click()
+  const dialog = page.getByRole('dialog')
+  const close = dialog.getByRole('button', { name: '关闭' })
+  await close.hover()
+  const tip = dialog.getByRole('tooltip')
+  await expect(tip).toHaveText('关闭')
+  await expect(close).toHaveAttribute('aria-describedby', (await tip.getAttribute('id'))!)
+  const button = (await close.boundingBox())!
+  const hint = (await tip.boundingBox())!
+  expect(hint.x + hint.width / 2).toBeCloseTo(button.x + button.width / 2, 0)
+  expect(hint.y + hint.height).toBeCloseTo(button.y - 8, 0)
+  expect(await tip.evaluate((el) => el.matches(':popover-open'))).toBe(true)
+  await close.click()
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+  await expect(opener).toBeFocused()
+})
 test('Tooltips respect delay, fast groups, keyboard focus, original descriptions and reduced motion', async ({
   page,
   browserName,

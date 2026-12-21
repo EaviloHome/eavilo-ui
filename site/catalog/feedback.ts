@@ -73,8 +73,8 @@ export const feedback: Entry[] = [
       'Provide hover and keyboard hints for a group of controls.',
     ],
     usage: [
-      '在应用根部挂载一次 Tips。鼠标首次停留 500 ms 显示，同组 400 ms 内切换免等待。键盘聚焦直接提示，触屏操作无需悬停。',
-      'Mount Tips once near the root. The first hover takes 500 ms and switching within 400 ms is immediate in the same group. Keyboard focus shows hints immediately. Touch actions work without hovering.',
+      '在应用根部挂载一次 Tips 即可，模态对话框内的按钮也能显示提示。鼠标首次停留 500 ms 显示，同组 400 ms 内切换免等待。键盘聚焦直接提示，触屏操作无需悬停。',
+      'Mount Tips once near the root to show hints on the page and inside modal dialogs. The first hover takes 500 ms and switching within 400 ms is immediate in the same group. Keyboard focus shows hints immediately. Touch actions work without hovering.',
     ],
     props: [
       ['data-tip', 'string', null, '加在触发元素上的提示文字。', 'Hint text on the trigger.'],
