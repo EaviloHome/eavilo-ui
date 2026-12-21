@@ -3,10 +3,11 @@ import { form } from './form.ts'
 import { layout } from './layout.ts'
 import { navigation } from './navigation.ts'
 import { feedback } from './feedback.ts'
+import { motion } from './motion.ts'
 import { devices } from './devices.ts'
 import { groups, slug, type ComponentName, type Group, type Item, type Kind } from './schema.ts'
 
-const entries = { actions, form, layout, navigation, feedback, devices }
+const entries = { actions, form, layout, navigation, feedback, motion, devices }
 export const groupNames = Object.keys(groups) as Group[]
 export const components: Item[] = groupNames.flatMap((group) =>
   entries[group].map((entry) => ({ ...entry, group, id: slug(entry.name) })),

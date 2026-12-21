@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 54 components and 25 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 55 components and 25 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.0`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.1`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -55,7 +55,7 @@ createRoot(document.getElementById('root')!).render(<App />)
 
 ## Index
 
-### Basic components (34)
+### Basic components (35)
 
 | Category | Components |
 | --- | --- |
@@ -64,6 +64,7 @@ createRoot(document.getElementById('root')!).render(<App />)
 | [Layout](https://ui.eavilo.com/?lang=en#/basic/layout) | [Inline](#inline) · [Stack](#stack) · [Surface](#surface) · [Scrollbar](#scrollbar) · [Property row](#row) · [Collapsible section](#fold) |
 | [Navigation](https://ui.eavilo.com/?lang=en#/basic/navigation) | [Segments](#segments) · [Popover](#pop) · [Menu button](#menu-button) · [Menu item](#menu-item) · [Focus panel](#focus-panel) |
 | [Feedback](https://ui.eavilo.com/?lang=en#/basic/feedback) | [Rolling number](#rolling-number) · [Dialog](#dialog) · [Dialog actions](#dialog-actions) · [Tooltip](#tips) · [Toast](#toast) · [Hint](#hint) · [Inline error](#inline-error) · [Spinner](#spinner) · [Brand loader](#loader) |
+| [Motion](https://ui.eavilo.com/?lang=en#/basic/motion) | [Liquid split](#liquid-split) |
 
 ### Composite components (20)
 
@@ -2828,6 +2829,72 @@ export default function Example() {
     </Button>
   ) : (
     <Failed message={t('暂时无法载入家庭。', 'Unable to load homes.')} retry={() => set(true)} />
+  )
+}
+```
+
+## Motion
+
+<a id="liquid-split"></a>
+
+### Liquid split `LiquidSplit`
+
+A second button splits off the main button like a droplet. Select Split view, then Swap panes to switch the left and right views.
+
+Place LiquidSplit to the right of the main button and pass one icon button as its child. Keep it mounted and toggle visible to reserve its space. You can reverse the motion at any point. With reduced motion, the button simply fades in and out.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `visible` | `boolean` | Required | Show the icon button. It stops accepting input as soon as it starts to merge. |
+| `anchor` | `RefObject<HTMLElement \| null>` | Required | Ref to the main button where the droplet starts and returns. |
+| `children` | `ReactElement` | Required | One icon button with an accessible name. |
+| `className` | `string` | — | Extra class on the root element. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/liquid-split)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useRef, useState } from 'react'
+import { ArrowLeftRight, Columns2 } from 'lucide-react'
+import { Button, Icon, LiquidSplit, Stack, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const anchor = useRef<HTMLButtonElement>(null)
+  const [split, setSplit] = useState(false)
+  const [swapped, setSwapped] = useState(false)
+  return (
+    <Stack>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+        <Button
+          ref={anchor}
+          type="button"
+          variant="primary"
+          aria-pressed={split}
+          onClick={() => setSplit(!split)}
+        >
+          <Columns2 size={16} aria-hidden />
+          {t('分屏', 'Split view')}
+        </Button>
+        <LiquidSplit visible={split} anchor={anchor}>
+          <Icon
+            icon={ArrowLeftRight}
+            label={t('交换视图', 'Swap panes')}
+            onClick={() => setSwapped(!swapped)}
+          />
+        </LiquidSplit>
+      </div>
+      <output className="muted numeric" style={{ textAlign: 'center', fontSize: 'var(--sm)' }}>
+        {!split
+          ? t('单屏 · 2D', '2D only')
+          : swapped
+            ? t('左侧 3D · 右侧 2D', '3D left · 2D right')
+            : t('左侧 2D · 右侧 3D', '2D left · 3D right')}
+      </output>
+    </Stack>
   )
 }
 ```

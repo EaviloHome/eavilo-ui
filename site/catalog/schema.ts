@@ -4,6 +4,7 @@ const groupLabels = {
   layout: ['布局容器', 'Layout'],
   navigation: ['导航菜单', 'Navigation'],
   feedback: ['反馈提示', 'Feedback'],
+  motion: ['动效', 'Motion'],
   devices: ['智能家居', 'Smart home'],
 } as const
 

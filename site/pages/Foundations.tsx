@@ -130,11 +130,20 @@ export function Foundations() {
         <h2>{t('交互节奏', 'Interaction timing')}</h2>
         <dl className="doc-defs">
           <div>
-            <dt>300 / 355 ms</dt>
+            <dt>300 ms</dt>
             <dd>
               {t(
-                '亮度条支持点按定位和拖动。开合度滑块按住时放大变透明。温度与缩放数字沿变化方向滚动，落位后轻弹。',
-                'Tap or drag to set brightness. The curtain slider grows clear on press. Temperature and zoom digits roll in the direction of change and settle with a small rebound.',
+                '点按或拖动亮度条可调节亮度。按住窗帘的玻璃滑块时，滑块放大并变透明，松开后回弹。',
+                'Tap or drag the brightness bar to adjust the light. The glass thumb on the curtain slider grows transparent and larger on press, then springs back on release.',
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>375 / 265 ms</dt>
+            <dd>
+              {t(
+                '温度与缩放读数沿变化方向滚动，落位后轻弹。连续调节时，滚动时间缩短到 265 ms。',
+                'Temperature and zoom digits roll in the direction of change and settle with a small rebound. A new change during the roll shortens it to 265 ms.',
               )}
             </dd>
           </div>
@@ -154,6 +163,16 @@ export function Foundations() {
                 '分段控件和工具栏的选中块随目标移动，连续切换时从当前位置调整方向。',
                 'The selection moves between segments or tools. A new selection redirects it mid-transition.',
               )}
+            </dd>
+          </div>
+          <div>
+            <dt>520 / 440 ms</dt>
+            <dd>
+              {t(
+                '水滴分合用于从主按钮旁弹出一个相关操作。分离用时 520 ms，合拢用时 440 ms。两种动效都可以中途反向。',
+                'Liquid split reveals a related action next to its main button. Splitting takes 520 ms and merging takes 440 ms. Either motion can reverse mid-flight.',
+              )}{' '}
+              <a href="#/components/liquid-split">{t('试用水滴分合', 'Try Liquid split')}</a>
             </dd>
           </div>
           <div>

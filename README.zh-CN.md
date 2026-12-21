@@ -22,6 +22,7 @@ Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深�
 - [品牌加载动画](https://ui.eavilo.com/?lang=zh#/components/loader)通过 `progress` 接收 0–100 的百分比。省略时循环播放。它和[等待状态](https://ui.eavilo.com/?lang=zh#/components/waiting)都能通过 `fullLogo` 显示静止的 Eavilo 字标。
 - [灯光控制](https://ui.eavilo.com/?lang=zh#/components/device-group)使用 `Slider variant="filled"`，在亮度条上点按或拖动，图标和读数随背景颜色调整。灯光色调和材质色板通过外圈标出选择。
 - [滚动数字](https://ui.eavilo.com/?lang=zh#/components/rolling-number)用于温度和浮层缩放百分比。单位留在原处，变化的数字滚入后回弹。
+- [水滴分合](https://ui.eavilo.com/?lang=zh#/components/liquid-split)用于在主按钮旁显示一个相关操作。打开和关闭「分屏」，可以看到「交换视图」按钮分离和合拢。开启减少动态效果后，按钮只淡入淡出。
 - [分段选择](https://ui.eavilo.com/?lang=zh#/components/segments)通过 `options`、`value` 和 `onValueChange` 管理一组选择。选项可以显示文字、图标或两者的组合。
 - [窗帘开合度](https://ui.eavilo.com/?lang=zh#/components/range-field)演示滑块按住放大、松开回弹的透明玻璃效果。
 - [住宅中的设备标记](https://ui.eavilo.com/?lang=zh#/components/device-pin/home)可以独立切换设备选中和通电状态。住宅背景为静态渲染图。

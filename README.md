@@ -22,6 +22,7 @@ Open Language in the header to switch languages in place. Register locale codes,
 - [Loader](https://ui.eavilo.com/?lang=en#/components/loader) takes a percentage from 0 to 100 with `progress`. Omit it to loop. Both Loader and [Waiting](https://ui.eavilo.com/?lang=en#/components/waiting) accept `fullLogo` to show the stationary Eavilo wordmark.
 - [Lighting controls](https://ui.eavilo.com/?lang=en#/components/device-group) use `Slider variant="filled"`. Tap or drag to set brightness. The icon and reading adapt to the fill. Rings mark selected tones and material swatches.
 - [Rolling numbers](https://ui.eavilo.com/?lang=en#/components/rolling-number) show temperature and zoom changes. Digits roll and settle independently of their units.
+- [Liquid split](https://ui.eavilo.com/?lang=en#/components/liquid-split) reveals an icon button beside the main button. Toggle Split view to see Swap panes separate and merge. With reduced motion, the button fades in and out.
 - [Segments](https://ui.eavilo.com/?lang=en#/components/segments) uses `options`, `value` and `onValueChange`. Use text, icons or both in each label.
 - [Curtain position](https://ui.eavilo.com/?lang=en#/components/range-field) shows the glass thumb expanding on press and settling on release.
 - [Device pins in a home](https://ui.eavilo.com/?lang=en#/components/device-pin/home) lets you change the selected device and toggle power against a sample rendering.

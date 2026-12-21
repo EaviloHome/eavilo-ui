@@ -1,0 +1,87 @@
+.ev-liquid {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.ev-liquid[inert]:not([data-motion]) {
+  visibility: hidden;
+}
+.ev-liquid-surface {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--accent);
+  pointer-events: none;
+}
+.ev-liquid > .icon {
+  color: var(--accent-text);
+  background: var(--accent);
+  box-shadow: var(--glass-button);
+  transition:
+    scale 150ms ease-out,
+    box-shadow 160ms var(--ease);
+}
+.ev-liquid > .icon:enabled:hover {
+  color: var(--accent-text);
+  background: var(--accent-high);
+}
+.ev-liquid[data-motion] > .ev-liquid-surface {
+  display: block;
+}
+.ev-liquid[data-motion] > .icon,
+.ev-liquid[data-motion] > .icon:enabled:hover {
+  transition: none;
+  background: transparent;
+  box-shadow: none;
+}
+.ev-liquid[data-motion] > .icon::before {
+  content: none;
+}
+.ev-liquid[data-motion] > .icon > svg {
+  translate: var(--liquid-x) 0;
+  pointer-events: none;
+  transition: none;
+  opacity: var(--liquid-alpha);
+}
+/* Keep labels on top of the shared skin while it spans both controls. */
+.btn.primary:has(+ .ev-liquid) {
+  color: var(--accent-text);
+  background: var(--accent);
+  transition-property: color, box-shadow, translate, scale;
+}
+.btn.primary[data-liquid-anchor],
+.btn.primary[data-liquid-anchor]:enabled:hover {
+  z-index: 1;
+  background: transparent;
+  box-shadow: none;
+  transition: none;
+}
+.segments:has(> [data-liquid-anchor]) {
+  isolation: auto;
+}
+.segments:has(> [data-liquid-anchor]) > button {
+  position: relative;
+  z-index: 1;
+}
+/* The SVG takes over the moving plate until the droplet settles. Keep the
+   arrows outside the other labels until they disappear into the capsule. */
+.segments[data-indicator]:has(> [data-liquid-anchor]):not([data-snap])::before {
+  opacity: 0;
+  transition-duration: 210ms;
+}
+.segments[data-indicator]:has(> [data-liquid-anchor='merge']):not([data-snap])::before {
+  transition-delay: 144ms;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .ev-liquid {
+    transition-property: opacity, visibility !important;
+    transition-duration: 100ms, 0s !important;
+  }
+  .ev-liquid[inert] {
+    opacity: 0;
+    transition-delay: 0s, 100ms;
+  }
+}

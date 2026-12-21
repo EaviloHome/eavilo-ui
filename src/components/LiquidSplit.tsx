@@ -1,0 +1,130 @@
+import { useLayoutEffect, useRef, type ReactElement, type RefObject } from 'react'
+import { liquidFrame, mergeDuration, splitDuration } from './liquid.js'
+
+export type LiquidSplitProps = {
+  anchor: RefObject<HTMLElement | null>
+  visible: boolean
+  children: ReactElement
+  className?: string
+}
+
+type Playback = { opening: boolean; time: number }
+
+/** Only the skin and glyph move. Keep the native action in its final slot for
+ * pointer and keyboard input, including while a split is still in flight. */
+export function LiquidSplit({ anchor, visible, children, className = '' }: LiquidSplitProps) {
+  const slot = useRef<HTMLSpanElement>(null)
+  const body = useRef<SVGGElement>(null)
+  const cap = useRef<SVGPathElement>(null)
+  const neck = useRef<SVGPathElement>(null)
+  const drop = useRef<SVGEllipseElement>(null)
+  const playback = useRef<Playback | null>(null)
+  const target = useRef(visible)
+
+  useLayoutEffect(() => {
+    const host = slot.current!
+    const source = anchor.current
+    if (target.current === visible && !playback.current) return
+    target.current = visible
+    const quiet = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)')
+    let frame = 0
+    function clear() {
+      cancelAnimationFrame(frame)
+      quiet.removeEventListener('change', finish)
+      window.removeEventListener('resize', finish)
+      delete host.dataset.motion
+      delete source?.dataset.liquidAnchor
+      host.style.removeProperty('--liquid-x')
+      host.style.removeProperty('--liquid-alpha')
+    }
+    function finish() {
+      playback.current = null
+      clear()
+    }
+    if (!source || quiet.matches) {
+      finish()
+      return
+    }
+    const from = source.getBoundingClientRect()
+    const to = host.getBoundingClientRect()
+    const radius = from.height / 2
+    const distance = to.left + to.width / 2 - (from.right - radius)
+    if (
+      !radius ||
+      !to.width ||
+      to.left < from.right ||
+      Math.abs(from.top + radius - to.top - to.height / 2) > 3
+    ) {
+      finish()
+      return
+    }
+    // Reverse on the same track, from the exact last painted frame. The next
+    // uninterrupted action uses its own asymmetric split or merge track.
+    const track = playback.current ?? { opening: visible, time: 0 }
+    const end = track.opening ? splitDuration : mergeDuration
+    const forward = visible === track.opening
+    let previous = performance.now()
+    const group = source.closest('.segments[data-indicator]')
+    const plate = group && getComputedStyle(group, '::before')
+    const edge = source.offsetLeft + source.offsetWidth
+    const diameter = Math.min(to.width, to.height)
+    host.dataset.motion = visible ? 'split' : 'merge'
+    source.dataset.liquidAnchor = visible ? 'split' : 'merge'
+    function paint(now: number) {
+      const gap = Math.max(0, now - previous)
+      previous = Math.max(previous, now)
+      // Opening a canvas can block the main thread for the whole pinch-off.
+      // Preserve the neck when rendering resumes, but skip stale animations.
+      const pulling = track.opening && forward && track.time < 240
+      const step = pulling ? Math.min(gap, 48) : gap
+      track.time += forward ? step : -step
+      if (gap > 1000 || (forward ? track.time >= end : track.time <= 0)) {
+        finish()
+        return
+      }
+      playback.current = track
+      // Segments already animates a selection plate. Draw that one moving
+      // capsule as the source so two options never look selected at once.
+      const size = plate ? parseFloat(plate.width) : from.width
+      const offset = plate ? new DOMMatrixReadOnly(plate.transform).m41 + size - edge : 0
+      const width = size - from.height
+      const origin = offset - distance
+      const { x, rx, ry, bridge, pulse, icon } = liquidFrame(
+        track.opening,
+        track.time,
+        radius,
+        distance,
+        diameter / 2,
+      )
+      body.current!.setAttribute('transform', `translate(${to.width / 2 + origin} ${to.height / 2})`)
+      cap.current!.setAttribute(
+        'd',
+        `M${-width} ${-radius}H0A${radius + pulse} ${radius} 0 0 1 0 ${radius}H${-width}A${radius} ${radius} 0 0 1 ${-width} ${-radius}Z`,
+      )
+      neck.current!.setAttribute('d', bridge)
+      drop.current!.setAttribute('cx', String(x))
+      drop.current!.setAttribute('rx', String(rx))
+      drop.current!.setAttribute('ry', String(ry))
+      host.style.setProperty('--liquid-x', x + origin + 'px')
+      host.style.setProperty('--liquid-alpha', String(icon))
+      frame = requestAnimationFrame(paint)
+    }
+    quiet.addEventListener('change', finish)
+    window.addEventListener('resize', finish)
+    paint(previous)
+    return clear
+  }, [visible, anchor])
+
+  return (
+    <span className={('ev-liquid ' + className).trim()} ref={slot} inert={!visible}>
+      <svg aria-hidden="true" className="ev-liquid-surface" focusable="false">
+        <g ref={body}>
+          <path ref={cap} />
+          <path ref={neck} />
+          <ellipse ref={drop} cy="0" />
+        </g>
+      </svg>
+      {children}
+    </span>
+  )
+}
