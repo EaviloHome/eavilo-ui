@@ -46,6 +46,8 @@ export function Tips() {
   const [tip, show] = useState<{ el: HTMLElement; x: number; y: number; below: boolean } | null>(null)
   const key = useId()
   useEffect(() => {
+    // Keep a live query so changing input devices does not require a remount.
+    const hover = matchMedia('(hover:hover)')
     let timer = 0,
       previous: HTMLElement | null = null,
       last = 0,
@@ -75,18 +77,15 @@ export function Tips() {
     }
     function start(e: Event) {
       const el = hit(e)
-      if (
-        e instanceof PointerEvent &&
-        (e.pointerType === 'touch' || !matchMedia('(hover:hover)').matches)
-      )
-        return
       if (!el || el === previous || el === pressed || !el.dataset.tip) return
+      if (e instanceof PointerEvent && (e.pointerType === 'touch' || !hover.matches)) return
       const keyboard = e.type === 'focusin' && el.matches(':focus-visible')
       if (e.type === 'focusin' && !keyboard) return
       hide()
-      const immediate = keyboard || (group === box(el) && Date.now() - last < 400)
+      const nextGroup = box(el)
+      const immediate = keyboard || (group === nextGroup && Date.now() - last < 400)
       previous = el
-      group = box(el)
+      group = nextGroup
       timer = window.setTimeout(
         () => {
           if (!el.isConnected) return hide()
@@ -114,8 +113,9 @@ export function Tips() {
     }
     function leave(e: Event) {
       const rel = (e as PointerEvent).relatedTarget
-      if (rel instanceof Element && rel.closest('[data-tip]') === hit(e) && hit(e)) return
-      if (hit(e) === pressed) pressed = null
+      const el = hit(e)
+      if (el && rel instanceof Element && rel.closest('[data-tip]') === el) return
+      if (el === pressed) pressed = null
       if (
         rel instanceof Element &&
         visible &&

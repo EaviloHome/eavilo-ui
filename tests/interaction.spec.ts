@@ -457,3 +457,55 @@ test('Segments share one indicator and accept keyboard changes in both motion se
     .toBeLessThan(0.5)
   expect((await indicator()).transition).toContain('transform')
 })
+
+for (const [id, selector] of [
+  ['icon', 'button svg'],
+  ['scrollbar', '.numeric'],
+]) {
+  test(`Sweeping across ${id} reuses the hover query without opening a tip`, async ({ page }) => {
+    await open(page, id)
+    const targets = stage(page).locator(selector)
+    expect(await targets.count()).toBeGreaterThan(1)
+    const result = await targets.evaluateAll((nodes) => {
+      const events = nodes.map((node, index) => {
+        const next = nodes[(index + 1) % nodes.length]
+        const options = { bubbles: true, pointerType: 'mouse' }
+        return {
+          node,
+          next,
+          leave: new PointerEvent('pointerout', { ...options, relatedTarget: next }),
+          enter: new PointerEvent('pointerover', { ...options, relatedTarget: node }),
+        }
+      })
+      function sweep() {
+        const start = performance.now()
+        for (let i = 0; i < 1000; i++) {
+          const { node, next, leave, enter } = events[i % events.length]
+          node.dispatchEvent(leave)
+          next.dispatchEvent(enter)
+        }
+        nodes[1000 % nodes.length].dispatchEvent(
+          new PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse' }),
+        )
+        return performance.now() - start
+      }
+      for (let i = 0; i < 3; i++) sweep()
+      const times = Array.from({ length: 21 }, sweep).sort((a, b) => a - b)
+      const original = window.matchMedia
+      let queries = 0
+      window.matchMedia = (query) => {
+        if (query === '(hover:hover)') queries++
+        return original.call(window, query)
+      }
+      try {
+        sweep()
+      } finally {
+        window.matchMedia = original
+      }
+      return { queries, medianMs: times[10].toFixed(1), p95Ms: times[19].toFixed(1) }
+    })
+    console.log('Pointer sweep', id, result)
+    expect(result.queries).toBe(0)
+    await expect(page.getByRole('tooltip')).toHaveCount(0)
+  })
+}
