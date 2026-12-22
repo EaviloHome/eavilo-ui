@@ -1,3 +1,5 @@
+@import './pin-disc.css';
+
 /* Selection replaces the fill. Unselected icons convey the power state. */
 .plan-device,
 .pin {
@@ -49,6 +51,49 @@
 .pin.picked,
 .pin:focus-visible {
   z-index: 1;
+}
+.pin.canvas-pin {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  corner-shape: round;
+}
+/* Match the flat light disc without changing SVG hit testing or camera transforms. */
+.plan-device[data-variant='plan'] .badge-face {
+  color: var(--plan-ink);
+  transform: none;
+}
+.plan-device[data-variant='plan'] .badge-gap {
+  fill: var(--canvas, #1b1c21);
+}
+.plan-device[data-variant='plan'] .badge-disc {
+  fill: var(--pin-off);
+  stroke: none;
+}
+.plan-device[data-variant='plan'].on .badge-face {
+  color: var(--plan-lit-ink);
+}
+.plan-device[data-variant='plan'].on .badge-disc {
+  fill: var(--pin-on);
+}
+.plan-device[data-variant='plan'].chosen .badge-face {
+  color: #17181b;
+}
+.plan-device[data-variant='plan'].chosen .badge-disc {
+  fill: #fff;
+}
+.plan-device[data-variant='plan'] .lucide {
+  stroke-width: 2;
+}
+.plan-device[data-variant='plan'] .lucide > * {
+  vector-effect: none;
+}
+.plan-device[data-variant='plan']:focus {
+  outline: none;
+}
+.plan-device[data-variant='plan']:focus-visible .badge-gap {
+  stroke: #d9e8ff;
+  stroke-width: 2;
 }
 /* A compact marker retains the full hit target, with a smaller visible dot. */
 .pin.compact::before,
@@ -126,11 +171,11 @@
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .pin:enabled:hover .badge-face,
-  .plan-device:hover .badge-face {
+  .plan-device:not([data-variant='plan']):hover .badge-face {
     transform: scale(1.07);
   }
   .pin:enabled:active .badge-face,
-  .plan-device:active .badge-face {
+  .plan-device:not([data-variant='plan']):active .badge-face {
     transform: scale(0.94);
   }
   .pin.compact:enabled:not(.picked):hover::before {
@@ -138,6 +183,9 @@
   }
 }
 @media (forced-colors: active) {
+  .plan-device[data-variant='plan']:focus-visible .badge-gap {
+    stroke: Highlight;
+  }
   .pin,
   .plan-device,
   .pin.on,

@@ -1,4 +1,4 @@
-import { Lightbulb, AirVent, Blinds } from 'lucide-react'
+import { Bot, Camera, ToggleRight } from 'lucide-react'
 import { DeviceBadge, useLocale } from '@eavilo/ui'
 
 export default function Example() {
@@ -12,25 +12,28 @@ export default function Example() {
       aria-label={t('设备图例', 'Device legend')}
     >
       <DeviceBadge
-        icon={Lightbulb}
-        label={t('吸顶灯', 'Light')}
+        appearance="solid"
+        icon={Bot}
+        label={t('扫地机器人 · 开', 'Robot vacuum · On')}
         on
-        size={36}
+        size={32}
         transform="translate(27 27)"
       />
       <DeviceBadge
-        icon={AirVent}
-        label={t('空调', 'AC')}
+        appearance="solid"
+        icon={Camera}
+        label={t('摄像头 · 关', 'Camera · Off')}
         on={false}
-        size={36}
+        size={32}
         transform="translate(89 27)"
       />
       <DeviceBadge
-        icon={Blinds}
-        label={t('窗帘', 'Curtains')}
+        appearance="solid"
+        icon={ToggleRight}
+        label={t('智能开关 · 开', 'Wall switch · On')}
         on
         selected
-        size={36}
+        size={32}
         transform="translate(151 27)"
       />
     </svg>

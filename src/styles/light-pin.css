@@ -1,3 +1,5 @@
+@import './pin-disc.css';
+
 /* The canvas owns the anchor. Only the face changes size when the marker opens. */
 .light-pin {
   position: relative;
@@ -33,36 +35,11 @@
   inset-inline: -7px;
 }
 .light-pin .face {
-  --pin-ease: cubic-bezier(0.22, 0.88, 0.21, 1);
-  --pin-value: var(--progress, 0);
-  --pin-size: var(--marker-size, 1);
-  --pin-ink: #f4f5f8;
-  --pin-lit-ink: #45290e;
   --pin-clear: 0;
   --pin-press: 1;
-  position: relative;
-  display: block;
-  width: 32px;
-  height: 32px;
-  pointer-events: none;
-  translate: var(--pin-offset, 0px) 0;
-  scale: var(--pin-size);
-  transition: scale 180ms var(--pin-ease);
-}
-.light-pin .face[data-lit='true'] {
-  --pin-value: var(--progress, 1);
 }
 .light-pin .face[data-picked='true'] {
   --pin-size: var(--control-size, 1);
-}
-.light-pin
-  .face
-  :is(.rail-shadow, .chassis, .rail-inner, .rail-on, .coin, .coin-material, .coin-lit, .clear-lens) {
-  position: absolute;
-  display: block;
-  inset: 0;
-  border-radius: var(--pill);
-  corner-shape: round;
 }
 .light-pin .face :is(.rail-shadow, .chassis) {
   inset-inline: -13px;
@@ -105,42 +82,6 @@
   background: linear-gradient(145deg, #ffdfa0, #ffc570 65%, #eda141);
   box-shadow: inset 0 2px 3px #a4611b33;
 }
-.light-pin :is(.rail-on, .coin-lit) {
-  opacity: var(--pin-value);
-  transition: opacity 165ms ease-out;
-}
-.light-pin .face[data-picked='true'] .coin-lit {
-  opacity: 0;
-}
-.light-pin[data-variant='room'] :is(.rail-inner, .coin-material)::after,
-.light-pin[data-variant='room'] .coin-material::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  corner-shape: round;
-}
-.light-pin .rail-inner::after {
-  box-shadow:
-    inset 0 1px 0.65px #fff5,
-    inset 0 0 0 0.65px #fff3,
-    inset 0 -1px 1px #20130821;
-}
-.light-pin .coin-material::after {
-  box-shadow:
-    inset 0 1px 0.5px #ffffffcf,
-    inset 0 0 0 0.75px #ffffff47;
-}
-.light-pin .coin-material::before {
-  background: linear-gradient(150deg, #575a61, #35363c);
-  transition: opacity 165ms ease-out;
-}
-.light-pin .face[data-picked='true'] .coin-material::before {
-  opacity: 0;
-}
-.light-pin .coin-lit {
-  background: linear-gradient(150deg, #ffe9b4 4%, #ffd289 46%, #ffbf63);
-}
 .light-pin .coin {
   transform: translateX(0);
   transition: transform 220ms var(--pin-ease);
@@ -148,21 +89,6 @@
 .light-pin .face[data-picked='true'] .coin {
   transform: translateX(calc((2 * var(--pin-value) - 1) * 13px));
   transition-duration: 280ms;
-}
-.light-pin .coin-material {
-  background: radial-gradient(ellipse at 32% 18%, #fff 8%, #f7f6f3 49%, #e4e3df 89%);
-  box-shadow:
-    0 1px 2px #0908104d,
-    0 3px 8px -1px #06071370;
-  transition:
-    opacity 130ms ease-out,
-    transform 220ms var(--pin-ease),
-    box-shadow 200ms ease-out;
-}
-.light-pin[data-variant='room'] .face[data-picked='false'][data-lit='true'] .coin-material {
-  box-shadow:
-    0 0 14px #ffb24158,
-    0 2px 6px #1e0d0040;
 }
 .light-pin .face[data-picked='true'] .coin-material {
   opacity: calc(1 - var(--pin-clear));
@@ -207,21 +133,7 @@
 .light-pin .lamp-glyph > * {
   vector-effect: none;
 }
-.light-pin .coin-material .lamp-glyph {
-  width: 20px;
-  height: 20px;
-  top: 6px;
-  left: 6px;
-  stroke-width: 1.9;
-  color: var(--pin-ink);
-  transition:
-    opacity 110ms ease-out 48ms,
-    transform 200ms var(--pin-ease);
-}
-.light-pin .face[data-lit='true'] .coin-material .lamp-glyph {
-  color: var(--pin-lit-ink);
-}
-.light-pin .face[data-picked='true'] .coin-material .lamp-glyph {
+.light-pin .face[data-picked='true'] .coin-material .pin-glyph {
   opacity: 0;
   transform: scale(0.7);
   transition:
@@ -260,10 +172,8 @@
 /* Flat ink and a small gap keep the plan's furniture lines separate from the marker. */
 .light-pin[data-variant='plan'] .face {
   --pin-size: var(--marker-size, 0.89);
-  --pin-off: #444750;
-  --pin-on: #ffd092;
-  --pin-ink: #f0f1f4;
-  --pin-lit-ink: #392914;
+  --pin-ink: var(--plan-ink);
+  --pin-lit-ink: var(--plan-lit-ink);
 }
 .light-pin[data-variant='plan'] .face[data-picked='true'] {
   --pin-size: var(--control-size, 0.9);
@@ -299,7 +209,7 @@
 .light-pin[data-variant='plan'] :is(.rail-on, .coin-lit) {
   background: var(--pin-on);
 }
-.light-pin[data-variant='plan'] .coin-material .lamp-glyph {
+.light-pin[data-variant='plan'] .coin-material .pin-glyph {
   width: 21px;
   height: 21px;
   top: 5.5px;
@@ -324,39 +234,12 @@
   background: #fff8;
   border-color: #fff;
 }
-.light-pin:focus-visible {
-  outline: none;
-}
-.light-pin:focus-visible .face::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border-radius: var(--pill);
-  corner-shape: round;
-  border: 2px solid #d9e8ff;
-}
 .light-pin.picked:focus-visible .face::after {
   inset-inline: -17px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .light-pin[data-variant='plan']:enabled:hover .face[data-picked='false'] {
-    --pin-on: #ffdcaa;
-    --pin-off: #535763;
-  }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .light-pin[data-variant='room']:enabled:hover .face[data-picked='false'] {
-    scale: calc(var(--pin-size) * 1.05);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .light-pin[data-pressing] .face[data-picked='true'] {
     --pin-press: 1;
-  }
-  .light-pin .face,
-  .light-pin .face *,
-  .light-pin .face::before {
-    transition: opacity 90ms linear !important;
   }
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
@@ -365,13 +248,5 @@
   }
   .light-pin[data-pressing] .coin-material {
     outline: 2px solid #4b4d55;
-  }
-}
-@media (forced-colors: active) {
-  .light-pin .face {
-    forced-color-adjust: none;
-  }
-  .light-pin:focus-visible .face::after {
-    border-color: Highlight;
   }
 }

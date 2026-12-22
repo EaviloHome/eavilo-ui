@@ -1,0 +1,147 @@
+/* Common silhouette and material for the resident canvas. */
+.canvas-pin .face {
+  --pin-ease: cubic-bezier(0.22, 0.88, 0.21, 1);
+  --pin-value: var(--progress, 0);
+  --pin-size: var(--marker-size, 1);
+  --pin-ink: #f4f5f8;
+  --pin-lit-ink: #45290e;
+  position: relative;
+  display: block;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  translate: var(--pin-offset, 0px) 0;
+  scale: var(--pin-size);
+  transition: scale 180ms var(--pin-ease);
+}
+.canvas-pin .face[data-lit='true'] {
+  --pin-value: var(--progress, 1);
+}
+.canvas-pin
+  .face
+  :is(.rail-shadow, .chassis, .rail-inner, .rail-on, .coin, .coin-material, .coin-lit, .clear-lens) {
+  position: absolute;
+  display: block;
+  inset: 0;
+  border-radius: var(--pill);
+  corner-shape: round;
+}
+.canvas-pin :is(.rail-on, .coin-lit) {
+  opacity: var(--pin-value);
+  transition: opacity 165ms ease-out;
+}
+.canvas-pin .face[data-picked='true'] .coin-lit {
+  opacity: 0;
+}
+.canvas-pin[data-variant='room'] :is(.rail-inner, .coin-material)::after,
+.canvas-pin[data-variant='room'] .coin-material::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: round;
+}
+.canvas-pin .rail-inner::after {
+  box-shadow:
+    inset 0 1px 0.65px #fff5,
+    inset 0 0 0 0.65px #fff3,
+    inset 0 -1px 1px #20130821;
+}
+.canvas-pin .coin-material::after {
+  box-shadow:
+    inset 0 1px 0.5px #ffffffcf,
+    inset 0 0 0 0.75px #ffffff47;
+}
+.canvas-pin .coin-material::before {
+  background: linear-gradient(150deg, #575a61, #35363c);
+  transition: opacity 165ms ease-out;
+}
+.canvas-pin .face[data-picked='true'] .coin-material::before {
+  opacity: 0;
+}
+.canvas-pin .coin-lit {
+  background: linear-gradient(150deg, #ffe9b4 4%, #ffd289 46%, #ffbf63);
+}
+.canvas-pin .coin-material {
+  background: radial-gradient(ellipse at 32% 18%, #fff 8%, #f7f6f3 49%, #e4e3df 89%);
+  box-shadow:
+    0 1px 2px #0908104d,
+    0 3px 8px -1px #06071370;
+  transition:
+    opacity 130ms ease-out,
+    transform 220ms var(--pin-ease),
+    box-shadow 200ms ease-out;
+}
+.canvas-pin[data-variant='room'] .face[data-picked='false'][data-lit='true'] .coin-material {
+  box-shadow:
+    0 0 14px #ffb24158,
+    0 2px 6px #1e0d0040;
+}
+.canvas-pin .coin-material .pin-glyph {
+  display: block;
+  position: relative;
+  overflow: visible;
+  width: 20px;
+  height: 20px;
+  top: 6px;
+  left: 6px;
+  stroke-width: 1.9;
+  color: var(--pin-ink);
+  transition:
+    opacity 110ms ease-out 48ms,
+    transform 200ms var(--pin-ease);
+}
+.canvas-pin .face[data-lit='true'] .coin-material .pin-glyph {
+  color: var(--pin-lit-ink);
+}
+.canvas-pin .pin-glyph > * {
+  vector-effect: none;
+}
+.canvas-pin:not(.light-pin) .face[data-picked='true'] .pin-glyph {
+  color: #17181b;
+}
+.canvas-pin[data-variant='plan'],
+.plan-device[data-variant='plan'] {
+  --pin-off: #444750;
+  --pin-on: #ffd092;
+  --plan-ink: #f0f1f4;
+  --plan-lit-ink: #392914;
+}
+.canvas-pin:focus-visible {
+  outline: none;
+}
+.canvas-pin:focus-visible .face::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: var(--pill);
+  corner-shape: round;
+  border: 2px solid #d9e8ff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .canvas-pin[data-variant='plan']:enabled:not(.picked):hover,
+  .plan-device[data-variant='plan']:not(.chosen):hover {
+    --pin-on: #ffdcaa;
+    --pin-off: #535763;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .canvas-pin[data-variant='room']:enabled:hover .face[data-picked='false'] {
+    scale: calc(var(--pin-size) * 1.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas-pin .face,
+  .canvas-pin .face *,
+  .canvas-pin .face::before {
+    transition: opacity 90ms linear !important;
+  }
+}
+@media (forced-colors: active) {
+  .canvas-pin .face {
+    forced-color-adjust: none;
+  }
+  .canvas-pin:focus-visible .face::after {
+    border-color: Highlight;
+  }
+}

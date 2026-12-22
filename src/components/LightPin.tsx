@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type CSSProperties, type PointerEvent, type Ref } from 'react'
 import type { LucideIcon } from 'lucide-react'
+import { PinDisc } from './PinDisc.js'
 
 export type LightPinProps = {
   icon: LucideIcon
@@ -147,7 +148,9 @@ export function LightPin({
     <button
       type="button"
       ref={ref}
-      className={['light-pin', on && 'on', selected && 'picked', className].filter(Boolean).join(' ')}
+      className={['canvas-pin light-pin', on && 'on', selected && 'picked', className]
+        .filter(Boolean)
+        .join(' ')}
       style={style}
       data-pin={deviceId}
       data-variant={variant}
@@ -206,10 +209,7 @@ export function LightPin({
         </span>
         <span className="coin">
           <span className="clear-lens" />
-          <span className="coin-material">
-            <span className="coin-lit" />
-            <Glyph className="lamp-glyph" />
-          </span>
+          <PinDisc icon={Glyph} />
         </span>
       </span>
     </button>

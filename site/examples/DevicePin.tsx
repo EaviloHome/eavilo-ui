@@ -1,26 +1,27 @@
 import { useState } from 'react'
-import { Lightbulb, Fan, LampFloor } from 'lucide-react'
+import { Bot, Camera, ToggleRight } from 'lucide-react'
 import { DevicePin, useLocale } from '@eavilo/ui'
 
 export default function Example() {
   const { t } = useLocale()
   const [choice, choose] = useState(2)
   const pins = [
-    [Lightbulb, t('顶灯', 'Ceiling light'), true],
-    [Fan, t('风扇', 'Fan'), false],
-    [LampFloor, t('落地灯', 'Floor lamp'), true],
+    [Bot, t('扫地机器人', 'Robot vacuum'), true],
+    [Camera, t('摄像头', 'Camera'), false],
+    [ToggleRight, t('智能开关', 'Wall switch'), true],
   ] as const
   return (
-    <div style={{ position: 'relative', width: 160, height: 36 }}>
+    <div data-tools="" style={{ position: 'relative', width: 168, height: 44 }}>
       {pins.map(([icon, label, on], i) => (
         <DevicePin
           key={i}
+          appearance="pearl"
           deviceId={'demo-' + i}
           icon={icon}
-          label={label}
+          label={label + ' · ' + (on ? t('开', 'On') : t('关', 'Off'))}
           on={on}
           selected={choice === i}
-          style={{ left: i * 62, width: 36, height: 36 }}
+          style={{ left: i * 62, width: 44, height: 44 }}
           onClick={() => choose(i)}
         />
       ))}

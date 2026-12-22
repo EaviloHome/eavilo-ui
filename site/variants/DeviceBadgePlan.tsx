@@ -48,6 +48,7 @@ export default function Example() {
         {devices.map(({ icon, label, x, y }, i) => (
           <DeviceBadge
             key={i}
+            appearance="solid"
             label={label}
             icon={icon}
             on={power[i]}

@@ -10,8 +10,8 @@ export const devices: Entry[] = [
       'Mark a device in a 3D view and distinguish off, on and selected states.',
     ],
     usage: [
-      '容器负责投影和定位。选中时使用无描边的白底深色图标，其余标记用暖色图标提示通电。点击标记不会切换电源。',
-      'The container projects and positions each pin. A selected pin has a flat white fill and dark icon, without a border. Warm icons on other pins indicate power. Selection leaves power unchanged.',
+      '容器负责投影和定位。柔白样式与三维灯光标记共用配色。选中时保留设备图标，电源状态不变。',
+      'The container projects and positions each pin. The pearl finish matches 3D light pins. Selection preserves the device icon and power state.',
     ],
     props: [
       p.deviceId,
@@ -20,11 +20,18 @@ export const devices: Entry[] = [
       p.on,
       p.selected,
       [
+        'appearance',
+        "'default' | 'pearl'",
+        "'default'",
+        'pearl 使用柔白样式。开启时底色为暖黄，关闭时为炭灰，选中时为柔白。',
+        'The pearl finish uses warm amber for on, charcoal for off and pearl white for selection.',
+      ],
+      [
         'compact',
         'boolean',
         'false',
-        '显示小圆点，选中时展开设备名和读数，保留原点击区域。',
-        'Show a dot with a label on selection, preserving the full hit target.',
+        '优先显示小圆点，选中时展开设备名和读数，保留原点击区域。',
+        'Show a dot regardless of appearance. Selection reveals the label and keeps the full hit target.',
       ],
       [
         'onClick',
@@ -36,7 +43,8 @@ export const devices: Entry[] = [
       p.disabled,
       p.style,
     ],
-    keywords: '3D 灯光 按钮 灯泡 圆形 三维 设备标记 点位 pin marker light bulb',
+    keywords:
+      '3D 灯光 圆形 三维 设备标记 点位 柔白 扫地机器人 摄像头 智能开关 pin marker light pearl robot vacuum camera wall switch',
     styles: ['markers'],
   },
   {
@@ -44,22 +52,30 @@ export const devices: Entry[] = [
     kind: 'composite',
     title: ['二维设备标记', '2D device badge'],
     summary: [
-      '在 SVG 平面图上显示玻璃质感的设备图标。',
-      'Place glass device markers on an SVG floor plan.',
+      '在 SVG 平面图上标记设备位置和状态。',
+      'Mark device locations and states on an SVG floor plan.',
     ],
     usage: [
-      '用 transform 定位。选中时切换为无描边的白底深色图标。其余标记用暖色图标提示通电。size 小于 17 时显示为圆点。缩放和选择交给画布处理。',
-      'Position with transform. Selection uses a solid white fill and dark icon with no border. Warm icons on other markers indicate power. Sizes below 17 use a dot. The canvas handles scaling and selection.',
+      '实色样式与二维灯光标记共用配色。选中时保留设备图标，电源状态不变。size 小于 17 时显示为圆点。画布负责定位、缩放和选择。',
+      'The solid finish matches 2D light pins. Selection preserves the device icon and power state. Sizes below 17 use a dot. The canvas handles positioning, scaling and selection.',
     ],
     props: [
       p.icon,
       p.label,
       p.on,
       p.selected,
+      [
+        'appearance',
+        "'default' | 'solid'",
+        "'default'",
+        'solid 使用实色。开启时底色为暖黄，关闭时为炭灰，选中时为白色。',
+        'The solid finish uses warm amber for on, charcoal for off and white for selection.',
+      ],
       ['size', 'number', null, '圆盘直径，单位为 SVG 用户单位。', 'Disc diameter in SVG user units.'],
       ['transform', 'string', '—', 'SVG 分组的变换。', 'Transformation of the SVG group.'],
     ],
-    keywords: '2D SVG 平面图 设备 标记 灯光 图标 point badge',
+    keywords:
+      '2D SVG 平面图 设备 标记 灯光 图标 实色 扫地机器人 摄像头 智能开关 point badge solid robot vacuum camera wall switch',
     native: 'g',
     styles: ['markers'],
   },

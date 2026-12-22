@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.4`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.5`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -2907,7 +2907,7 @@ export default function Example() {
 
 Mark a device in a 3D view and distinguish off, on and selected states.
 
-The container projects and positions each pin. A selected pin has a flat white fill and dark icon, without a border. Warm icons on other pins indicate power. Selection leaves power unchanged.
+The container projects and positions each pin. The pearl finish matches 3D light pins. Selection preserves the device icon and power state.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -2916,7 +2916,8 @@ The container projects and positions each pin. A selected pin has a flat white f
 | `label` | `string` | Required | Give the control an accessible name. |
 | `on` | `boolean` | Required | Whether the device is on. |
 | `selected` | `boolean` | `false` | Highlight the selected device. |
-| `compact` | `boolean` | `false` | Show a dot with a label on selection, preserving the full hit target. |
+| `appearance` | `'default' \| 'pearl'` | `'default'` | The pearl finish uses warm amber for on, charcoal for off and pearl white for selection. |
+| `compact` | `boolean` | `false` | Show a dot regardless of appearance. Selection reveals the label and keeps the full hit target. |
 | `onClick` | `MouseEventHandler<HTMLButtonElement>` | Required | Handle click or keyboard activation. |
 | `disabled` | `boolean` | `false` | Disable interaction. |
 | `style` | `CSSProperties` | — | Additional inline styles. |
@@ -2929,28 +2930,29 @@ For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles
 
 ```tsx
 import { useState } from 'react'
-import { Lightbulb, Fan, LampFloor } from 'lucide-react'
+import { Bot, Camera, ToggleRight } from 'lucide-react'
 import { DevicePin, useLocale } from '@eavilo/ui'
 
 export default function Example() {
   const { t } = useLocale()
   const [choice, choose] = useState(2)
   const pins = [
-    [Lightbulb, t('顶灯', 'Ceiling light'), true],
-    [Fan, t('风扇', 'Fan'), false],
-    [LampFloor, t('落地灯', 'Floor lamp'), true],
+    [Bot, t('扫地机器人', 'Robot vacuum'), true],
+    [Camera, t('摄像头', 'Camera'), false],
+    [ToggleRight, t('智能开关', 'Wall switch'), true],
   ] as const
   return (
-    <div style={{ position: 'relative', width: 160, height: 36 }}>
+    <div data-tools="" style={{ position: 'relative', width: 168, height: 44 }}>
       {pins.map(([icon, label, on], i) => (
         <DevicePin
           key={i}
+          appearance="pearl"
           deviceId={'demo-' + i}
           icon={icon}
-          label={label}
+          label={label + ' · ' + (on ? t('开', 'On') : t('关', 'Off'))}
           on={on}
           selected={choice === i}
-          style={{ left: i * 62, width: 36, height: 36 }}
+          style={{ left: i * 62, width: 44, height: 44 }}
           onClick={() => choose(i)}
         />
       ))}
@@ -3018,9 +3020,9 @@ export default function Example({ image = './examples/grove.webp' }: { image?: s
 
 ### 2D device badge `DeviceBadge`
 
-Place glass device markers on an SVG floor plan.
+Mark device locations and states on an SVG floor plan.
 
-Position with transform. Selection uses a solid white fill and dark icon with no border. Warm icons on other markers indicate power. Sizes below 17 use a dot. The canvas handles scaling and selection.
+The solid finish matches 2D light pins. Selection preserves the device icon and power state. Sizes below 17 use a dot. The canvas handles positioning, scaling and selection.
 
 Accepts common `g` attributes and events.
 
@@ -3030,6 +3032,7 @@ Accepts common `g` attributes and events.
 | `label` | `string` | Required | Name shown to the user. |
 | `on` | `boolean` | Required | Whether the device is on. |
 | `selected` | `boolean` | `false` | Highlight the selected device. |
+| `appearance` | `'default' \| 'solid'` | `'default'` | The solid finish uses warm amber for on, charcoal for off and white for selection. |
 | `size` | `number` | Required | Disc diameter in SVG user units. |
 | `transform` | `string` | — | Transformation of the SVG group. |
 
@@ -3040,7 +3043,7 @@ Accepts common `g` attributes and events.
 For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/markers.css`
 
 ```tsx
-import { Lightbulb, AirVent, Blinds } from 'lucide-react'
+import { Bot, Camera, ToggleRight } from 'lucide-react'
 import { DeviceBadge, useLocale } from '@eavilo/ui'
 
 export default function Example() {
@@ -3054,25 +3057,28 @@ export default function Example() {
       aria-label={t('设备图例', 'Device legend')}
     >
       <DeviceBadge
-        icon={Lightbulb}
-        label={t('吸顶灯', 'Light')}
+        appearance="solid"
+        icon={Bot}
+        label={t('扫地机器人 · 开', 'Robot vacuum · On')}
         on
-        size={36}
+        size={32}
         transform="translate(27 27)"
       />
       <DeviceBadge
-        icon={AirVent}
-        label={t('空调', 'AC')}
+        appearance="solid"
+        icon={Camera}
+        label={t('摄像头 · 关', 'Camera · Off')}
         on={false}
-        size={36}
+        size={32}
         transform="translate(89 27)"
       />
       <DeviceBadge
-        icon={Blinds}
-        label={t('窗帘', 'Curtains')}
+        appearance="solid"
+        icon={ToggleRight}
+        label={t('智能开关 · 开', 'Wall switch · On')}
         on
         selected
-        size={36}
+        size={32}
         transform="translate(151 27)"
       />
     </svg>
@@ -3176,6 +3182,7 @@ export default function Example() {
         {devices.map(({ icon, label, x, y }, i) => (
           <DeviceBadge
             key={i}
+            appearance="solid"
             label={label}
             icon={icon}
             on={power[i]}
