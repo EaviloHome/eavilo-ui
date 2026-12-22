@@ -15,6 +15,7 @@ Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深�
 - [AI 对话输入框](docs/组件用法.md#chat-composer)支持选择、拖入和粘贴附件，输入 `@` 引用上下文，切换模型和语音听写。上传和消息发送由使用方接入。
 - [滚动条](https://ui.eavilo.com/?lang=zh#/components/scrollbar)默认在指针进入滚动区域时显示，移出时隐藏。将 `<Scrollbar />` 放在容器内的末尾，或在应用根部挂载一次 `<Scrollbar page />` 跟随整页滚动。[宽表示例](https://ui.eavilo.com/?lang=zh#/components/scrollbar/horizontal)用 `visibility="always"` 让横向滚动条始终显示在可见区域底部。
 - [平面图中的标记](https://ui.eavilo.com/?lang=zh#/components/device-badge/plan)以白底深色图标表示选中，其余标记用暖色图标提示通电。选中设备后可单独切换电源。
+- [画布灯光开关](https://ui.eavilo.com/?lang=zh#/components/light-pin)提供二维实色和三维柔白两种样式。选中的灯光标记在原位展开为开关。
 - [彩光选择器](https://ui.eavilo.com/?lang=zh#/components/color-picker)提供颜色和鲜艳度滑块，选择色块可打开系统取色器。展开「精细调色」可查看色相角度或输入颜色代码。
 - [只读设备行](https://ui.eavilo.com/?lang=zh#/components/device-row/inspect)省略 `onChange` 即可隐藏开关，点击整行查看详情。`checked` 仍控制图标高亮。
 - [滑块背景](https://ui.eavilo.com/?lang=zh#/components/slider/background)可切换纯色、渐变和流动渐变。用 `height` 设置玻璃滑块的轨道高度或填充条的整体高度。

@@ -1,0 +1,377 @@
+/* The canvas owns the anchor. Only the face changes size when the marker opens. */
+.light-pin {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  corner-shape: round;
+  background: transparent;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: none;
+}
+.light-pin:enabled:active {
+  scale: 1;
+}
+.light-pin.picked::before {
+  content: '';
+  position: absolute;
+  inset: 0 -10px;
+  border-radius: var(--pill);
+  corner-shape: round;
+  translate: var(--pin-offset, 0px) 0;
+}
+.light-pin[data-variant='plan'].picked::before {
+  inset-inline: -7px;
+}
+.light-pin .face {
+  --pin-ease: cubic-bezier(0.22, 0.88, 0.21, 1);
+  --pin-value: var(--progress, 0);
+  --pin-size: var(--marker-size, 1);
+  --pin-ink: #f4f5f8;
+  --pin-lit-ink: #45290e;
+  --pin-clear: 0;
+  --pin-press: 1;
+  position: relative;
+  display: block;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  translate: var(--pin-offset, 0px) 0;
+  scale: var(--pin-size);
+  transition: scale 180ms var(--pin-ease);
+}
+.light-pin .face[data-lit='true'] {
+  --pin-value: var(--progress, 1);
+}
+.light-pin .face[data-picked='true'] {
+  --pin-size: var(--control-size, 1);
+}
+.light-pin
+  .face
+  :is(.rail-shadow, .chassis, .rail-inner, .rail-on, .coin, .coin-material, .coin-lit, .clear-lens) {
+  position: absolute;
+  display: block;
+  inset: 0;
+  border-radius: var(--pill);
+  corner-shape: round;
+}
+.light-pin .face :is(.rail-shadow, .chassis) {
+  inset-inline: -13px;
+  opacity: 0;
+}
+.light-pin .rail-shadow {
+  box-shadow:
+    0 2px 3px #07091240,
+    0 7px 13px -4px #04050a80,
+    0 0 0 0.6px #17191e33;
+  transform: scaleX(0.45);
+  transition:
+    transform 280ms var(--pin-ease),
+    opacity 200ms ease-out;
+}
+.light-pin .chassis {
+  background: #26272b;
+  clip-path: inset(0 13px round 20px);
+  transition:
+    clip-path 185ms var(--pin-ease),
+    opacity 140ms ease-out;
+}
+.light-pin .face[data-picked='true'] .rail-shadow {
+  transform: none;
+  opacity: 1;
+}
+.light-pin .face[data-picked='true'] .chassis {
+  clip-path: inset(0 round 20px);
+  opacity: 1;
+  transition:
+    clip-path 280ms var(--pin-ease),
+    opacity 120ms ease-out;
+}
+.light-pin .rail-inner {
+  overflow: clip;
+  background: linear-gradient(153deg, #484b54, #2f3036 68%);
+  box-shadow: inset 0 2px 4px #1213185e;
+}
+.light-pin .rail-on {
+  background: linear-gradient(145deg, #ffdfa0, #ffc570 65%, #eda141);
+  box-shadow: inset 0 2px 3px #a4611b33;
+}
+.light-pin :is(.rail-on, .coin-lit) {
+  opacity: var(--pin-value);
+  transition: opacity 165ms ease-out;
+}
+.light-pin .face[data-picked='true'] .coin-lit {
+  opacity: 0;
+}
+.light-pin[data-variant='room'] :is(.rail-inner, .coin-material)::after,
+.light-pin[data-variant='room'] .coin-material::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: round;
+}
+.light-pin .rail-inner::after {
+  box-shadow:
+    inset 0 1px 0.65px #fff5,
+    inset 0 0 0 0.65px #fff3,
+    inset 0 -1px 1px #20130821;
+}
+.light-pin .coin-material::after {
+  box-shadow:
+    inset 0 1px 0.5px #ffffffcf,
+    inset 0 0 0 0.75px #ffffff47;
+}
+.light-pin .coin-material::before {
+  background: linear-gradient(150deg, #575a61, #35363c);
+  transition: opacity 165ms ease-out;
+}
+.light-pin .face[data-picked='true'] .coin-material::before {
+  opacity: 0;
+}
+.light-pin .coin-lit {
+  background: linear-gradient(150deg, #ffe9b4 4%, #ffd289 46%, #ffbf63);
+}
+.light-pin .coin {
+  transform: translateX(0);
+  transition: transform 220ms var(--pin-ease);
+}
+.light-pin .face[data-picked='true'] .coin {
+  transform: translateX(calc((2 * var(--pin-value) - 1) * 13px));
+  transition-duration: 280ms;
+}
+.light-pin .coin-material {
+  background: radial-gradient(ellipse at 32% 18%, #fff 8%, #f7f6f3 49%, #e4e3df 89%);
+  box-shadow:
+    0 1px 2px #0908104d,
+    0 3px 8px -1px #06071370;
+  transition:
+    opacity 130ms ease-out,
+    transform 220ms var(--pin-ease),
+    box-shadow 200ms ease-out;
+}
+.light-pin[data-variant='room'] .face[data-picked='false'][data-lit='true'] .coin-material {
+  box-shadow:
+    0 0 14px #ffb24158,
+    0 2px 6px #1e0d0040;
+}
+.light-pin .face[data-picked='true'] .coin-material {
+  opacity: calc(1 - var(--pin-clear));
+  box-shadow:
+    0 2px 4px #170c0244,
+    0 0.5px 1px #20110426,
+    inset 0 -1px 1px #0001;
+}
+/* Cross-fade the opaque disc and the lens without changing the 26px travel. */
+.light-pin .clear-lens {
+  box-sizing: border-box;
+  opacity: var(--pin-clear);
+  transform: scale(0.8125);
+  background: linear-gradient(174deg, #ffffff50, transparent 24% 76%, #ffffff32);
+  border: 1px solid #ffffff91;
+  box-shadow:
+    inset 0 1px 0.8px #ffffffaa,
+    inset 0 -1px 0.8px #ffffff60,
+    inset 0 0 2px #ffffff40,
+    0 3px 8px #05070b50,
+    0 1px 2px #05070b30;
+}
+.light-pin .face[data-picked='true'] :is(.coin-material, .clear-lens) {
+  transform: scale(calc(0.8125 * var(--pin-press)));
+  transition:
+    transform 300ms cubic-bezier(0.25, 1.48, 0.38, 1),
+    opacity 170ms ease-out,
+    box-shadow 210ms ease-out;
+}
+.light-pin[data-pressing] .face[data-picked='true'] {
+  --pin-clear: 1;
+  --pin-press: 1.15;
+}
+.light-pin .lamp-glyph {
+  display: block;
+  position: relative;
+  overflow: visible;
+  width: 17px;
+  height: 17px;
+  stroke-width: 2;
+}
+.light-pin .lamp-glyph > * {
+  vector-effect: none;
+}
+.light-pin .coin-material .lamp-glyph {
+  width: 20px;
+  height: 20px;
+  top: 6px;
+  left: 6px;
+  stroke-width: 1.9;
+  color: var(--pin-ink);
+  transition:
+    opacity 110ms ease-out 48ms,
+    transform 200ms var(--pin-ease);
+}
+.light-pin .face[data-lit='true'] .coin-material .lamp-glyph {
+  color: var(--pin-lit-ink);
+}
+.light-pin .face[data-picked='true'] .coin-material .lamp-glyph {
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 75ms ease-out,
+    transform 130ms var(--pin-ease);
+}
+/* The ends fade through an empty midpoint so the lens never shows two icons. */
+.light-pin .reveal {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 50%;
+  color: #4f2f0c;
+  opacity: 0;
+  transition: opacity 95ms ease-out;
+}
+.light-pin .reveal.right {
+  inset: 0 0 0 auto;
+  color: #f1f2f6;
+}
+.light-pin .face[data-picked='true'] .reveal.left {
+  opacity: clamp(0, (var(--pin-value) - 0.54) * 2.85, 1);
+}
+.light-pin .face[data-picked='true'] .reveal.right {
+  opacity: clamp(0, (0.46 - var(--pin-value)) * 2.85, 1);
+}
+.light-pin .face[data-picked='true'][data-lit='true'] .left,
+.light-pin .face[data-picked='true'][data-lit='false'] .right {
+  transition: opacity 120ms ease-out 96ms;
+}
+.light-pin[data-sliding] .face[data-picked='true'] :is(.coin, .rail-on, .reveal) {
+  transition: none;
+}
+
+/* Flat ink and a small gap keep the plan's furniture lines separate from the marker. */
+.light-pin[data-variant='plan'] .face {
+  --pin-size: var(--marker-size, 0.89);
+  --pin-off: #444750;
+  --pin-on: #ffd092;
+  --pin-ink: #f0f1f4;
+  --pin-lit-ink: #392914;
+}
+.light-pin[data-variant='plan'] .face[data-picked='true'] {
+  --pin-size: var(--control-size, 0.9);
+}
+.light-pin[data-variant='plan'] .face::before {
+  content: '';
+  position: absolute;
+  inset: -2.3px;
+  background: var(--canvas, #1b1c21);
+  border-radius: var(--pill);
+  corner-shape: round;
+  transition: inset-inline 210ms var(--pin-ease);
+}
+.light-pin[data-variant='plan'] .face[data-picked='true']::before {
+  inset-inline: -15.3px;
+  transition-duration: 280ms;
+}
+.light-pin[data-variant='plan'] .rail-shadow {
+  display: none;
+}
+.light-pin[data-variant='plan'] .chassis {
+  background: transparent;
+}
+.light-pin[data-variant='plan'] .face :is(.coin-material, .rail-inner, .rail-on, .clear-lens) {
+  box-shadow: none;
+}
+.light-pin[data-variant='plan'] :is(.rail-inner, .coin-material) {
+  background: var(--pin-off);
+}
+.light-pin[data-variant='plan'] .face[data-picked='true'] .coin-material {
+  background: #fff;
+}
+.light-pin[data-variant='plan'] :is(.rail-on, .coin-lit) {
+  background: var(--pin-on);
+}
+.light-pin[data-variant='plan'] .coin-material .lamp-glyph {
+  width: 21px;
+  height: 21px;
+  top: 5.5px;
+  left: 5.5px;
+  stroke-width: 2;
+}
+.light-pin[data-variant='plan'] .reveal .lamp-glyph {
+  width: 19px;
+  height: 19px;
+}
+.light-pin[data-variant='plan'] .left {
+  color: var(--pin-lit-ink);
+}
+.light-pin[data-variant='plan'] .right {
+  color: var(--pin-ink);
+}
+.light-pin[data-variant='plan'] .clear-lens {
+  background: rgb(255 255 255 / 0.16);
+  border: 1.5px solid #ffffffed;
+}
+.light-pin[data-variant='plan'] .face[data-lit='true'] .clear-lens {
+  background: #fff8;
+  border-color: #fff;
+}
+.light-pin:focus-visible {
+  outline: none;
+}
+.light-pin:focus-visible .face::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: var(--pill);
+  corner-shape: round;
+  border: 2px solid #d9e8ff;
+}
+.light-pin.picked:focus-visible .face::after {
+  inset-inline: -17px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .light-pin[data-variant='plan']:enabled:hover .face[data-picked='false'] {
+    --pin-on: #ffdcaa;
+    --pin-off: #535763;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .light-pin[data-variant='room']:enabled:hover .face[data-picked='false'] {
+    scale: calc(var(--pin-size) * 1.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .light-pin[data-pressing] .face[data-picked='true'] {
+    --pin-press: 1;
+  }
+  .light-pin .face,
+  .light-pin .face *,
+  .light-pin .face::before {
+    transition: opacity 90ms linear !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .light-pin[data-pressing] .face[data-picked='true'] {
+    --pin-clear: 0;
+  }
+  .light-pin[data-pressing] .coin-material {
+    outline: 2px solid #4b4d55;
+  }
+}
+@media (forced-colors: active) {
+  .light-pin .face {
+    forced-color-adjust: none;
+  }
+  .light-pin:focus-visible .face::after {
+    border-color: Highlight;
+  }
+}

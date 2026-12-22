@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 55 components and 25 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 56 components and 25 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.3`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.4`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -66,7 +66,7 @@ createRoot(document.getElementById('root')!).render(<App />)
 | [Feedback](https://ui.eavilo.com/?lang=en#/basic/feedback) | [Rolling number](#rolling-number) · [Dialog](#dialog) · [Dialog actions](#dialog-actions) · [Tooltip](#tips) · [Toast](#toast) · [Hint](#hint) · [Inline error](#inline-error) · [Spinner](#spinner) · [Brand loader](#loader) |
 | [Motion](https://ui.eavilo.com/?lang=en#/basic/motion) | [Liquid split](#liquid-split) |
 
-### Composite components (20)
+### Composite components (21)
 
 | Category | Components |
 | --- | --- |
@@ -74,7 +74,7 @@ createRoot(document.getElementById('root')!).render(<App />)
 | [Forms](https://ui.eavilo.com/?lang=en#/composite/form) | [AI chat composer](#chat-composer) · [Setting switch](#switch) · [Number field](#num) · [Text field](#text-field) · [Color picker](#color-picker) · [Swatches](#swatches) |
 | [Navigation](https://ui.eavilo.com/?lang=en#/composite/navigation) | [Object row](#tree-item) |
 | [Feedback](https://ui.eavilo.com/?lang=en#/composite/feedback) | [Waiting](#waiting) · [Load failure](#failed) |
-| [Smart home](https://ui.eavilo.com/?lang=en#/composite/devices) | [3D device pin](#device-pin) · [2D device badge](#device-badge) · [Device row](#device-row) · [Scene button](#scene-button) · [Power row](#power-row) · [Value control](#range-field) · [Thermostat](#thermostat) · [Light tones](#tone-picker) · [Device controls](#device-group) |
+| [Smart home](https://ui.eavilo.com/?lang=en#/composite/devices) | [3D device pin](#device-pin) · [2D device badge](#device-badge) · [Light switch pin](#light-pin) · [Device row](#device-row) · [Scene button](#scene-button) · [Power row](#power-row) · [Value control](#range-field) · [Thermostat](#thermostat) · [Light tones](#tone-picker) · [Device controls](#device-group) |
 
 ## Actions
 
@@ -3207,6 +3207,79 @@ export default function Example() {
         />
       </Surface>
     </div>
+  )
+}
+```
+
+<a id="light-pin"></a>
+
+### Light switch pin `LightPin`
+
+The selected light pin expands into a switch in place.
+
+The canvas positions each pin and tracks selection separately from power. The switch supports taps, dragging and keyboard input. Escape cancels a drag. The thumb grows to 115% on press and keeps its original size with reduced motion. This example simulates both lights.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `icon` | `LucideIcon` | Required | Pass the icon component itself. |
+| `label` | `string` | Required | Tooltip and accessible name containing only the light name and current state. |
+| `on` | `boolean` | Required | Whether the device is on. |
+| `selected` | `boolean` | Required | Expand the switch in place when selected. |
+| `variant` | `'plan' \| 'room'` | Required | Use plan for flat, solid colors in 2D. Use room in 3D for a pearl white thumb that turns to clear glass on press. |
+| `onSelect` | `() => void` | Required | Select the light on the first tap and preserve its power state. |
+| `onChange` | `(next: boolean) => void` | Required | Receive the next switch state. |
+| `disabled` | `boolean` | `false` | Allow selection for inspection and disable power changes. |
+| `deviceId` | `string` | — | Light identifier for the button’s data-pin attribute. |
+| `className` | `string` | — | Extra class on the root element. |
+| `style` | `CSSProperties` | — | Additional inline styles. |
+| `ref` | `Ref<HTMLButtonElement>` | — | Reference to the native button. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/light-pin)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/light-pin.css`
+
+```tsx
+import { useState } from 'react'
+import { LampDesk, LampFloor } from 'lucide-react'
+import { LightPin, Stack, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [selected, select] = useState<'plan' | 'room' | null>(null)
+  const [power, setPower] = useState({ plan: true, room: false })
+  const lights = [
+    ['plan', t('2D · 实色', '2D · Solid'), LampDesk, t('台灯', 'Desk lamp')],
+    ['room', t('3D · 柔白', '3D · Pearl'), LampFloor, t('落地灯', 'Floor lamp')],
+  ] as const
+  return (
+    <Stack style={{ textAlign: 'center', fontSize: 'var(--sm)' }}>
+      <div data-tools="" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)' }}>
+        {lights.map(([variant, view, icon, name]) => {
+          const active = selected === variant
+          const on = power[variant]
+          const label = name + ' · ' + (on ? t('开', 'On') : t('关', 'Off'))
+          return (
+            <Stack key={variant} style={{ alignItems: 'center', gap: 6 }}>
+              <span>{view}</span>
+              <LightPin
+                variant={variant}
+                icon={icon}
+                label={label}
+                selected={active}
+                on={on}
+                onSelect={() => select(variant)}
+                onChange={(next) => setPower((prev) => ({ ...prev, [variant]: next }))}
+              />
+              <span className="muted" style={{ fontSize: 'var(--xs)' }}>
+                {label}
+              </span>
+            </Stack>
+          )
+        })}
+      </div>
+    </Stack>
   )
 }
 ```
