@@ -1,11 +1,19 @@
-import type { ComponentPropsWithRef, CSSProperties } from 'react'
+import { memo, type ComponentPropsWithRef, type CSSProperties } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { PinDisc } from './PinDisc.js'
 
 type Marker = { icon: LucideIcon; on: boolean; selected?: boolean; label: string }
 
 /** Share the same flat symbol in SVG drawings and projected HTML buttons. */
-function MarkerFace({ icon: Glyph, size, solid }: { icon: LucideIcon; size: number; solid?: boolean }) {
+const MarkerFace = memo(function MarkerFace({
+  icon: Glyph,
+  size,
+  solid,
+}: {
+  icon: LucideIcon
+  size: number
+  solid?: boolean
+}) {
   const radius = size / 2
   const glyph = size * (solid ? 21 / 32 : 0.56)
   return (
@@ -23,7 +31,8 @@ function MarkerFace({ icon: Glyph, size, solid }: { icon: LucideIcon; size: numb
       </g>
     </>
   )
-}
+})
+
 export function DevicePin({
   deviceId,
   icon: Glyph,

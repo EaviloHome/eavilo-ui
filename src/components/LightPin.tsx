@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties, type PointerEvent, type Ref } from 'react'
+import { memo, useLayoutEffect, useRef, type CSSProperties, type PointerEvent, type Ref } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { PinDisc } from './PinDisc.js'
 
@@ -195,23 +195,32 @@ export function LightPin({
       }}
     >
       <span ref={face} aria-hidden="true" className="face" data-lit={on} data-picked={selected}>
-        <span className="rail-shadow" />
-        <span className="chassis">
-          <span className="rail-inner">
-            <span className="rail-on" />
-            <span className="reveal left">
-              <Glyph className="lamp-glyph" />
-            </span>
-            <span className="reveal right">
-              <Glyph className="lamp-glyph" />
-            </span>
-          </span>
-        </span>
-        <span className="coin">
-          <span className="clear-lens" />
-          <PinDisc icon={Glyph} />
-        </span>
+        <LightArtwork icon={Glyph} />
       </span>
     </button>
   )
 }
+
+// The parent owns position, power and gesture state. Only the glyph changes this subtree.
+const LightArtwork = memo(function LightArtwork({ icon: Glyph }: Pick<LightPinProps, 'icon'>) {
+  return (
+    <>
+      <span className="rail-shadow" />
+      <span className="chassis">
+        <span className="rail-inner">
+          <span className="rail-on" />
+          <span className="reveal left">
+            <Glyph className="lamp-glyph" />
+          </span>
+          <span className="reveal right">
+            <Glyph className="lamp-glyph" />
+          </span>
+        </span>
+      </span>
+      <span className="coin">
+        <span className="clear-lens" />
+        <PinDisc icon={Glyph} />
+      </span>
+    </>
+  )
+})
