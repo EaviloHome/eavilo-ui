@@ -509,3 +509,30 @@ for (const [id, selector] of [
     await expect(page.getByRole('tooltip')).toHaveCount(0)
   })
 }
+
+test('A pending hover tolerates a compact pin losing its hint on keyboard selection', async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.clock.install()
+  await open(page, 'device-pin/home')
+  const pin = stage(page).locator('.pin.compact').nth(1)
+  await pin.focus()
+  await page.keyboard.press('Escape')
+  await page.clock.runFor(500)
+  await pin.hover()
+  await expect(pin).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(pin).toHaveAttribute('aria-current', 'true')
+  await expect(pin).not.toHaveAttribute('data-tip')
+  await page.clock.runFor(550)
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+  await expect(pin).not.toHaveAttribute('aria-describedby')
+  await expect(pin).toBeFocused()
+  const next = stage(page).locator('.pin.compact').nth(2)
+  await next.hover()
+  await page.clock.runFor(550)
+  await expect(page.getByRole('tooltip')).toHaveText((await next.getAttribute('aria-label'))!)
+  expect(errors).toEqual([])
+})

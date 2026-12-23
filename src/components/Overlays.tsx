@@ -88,13 +88,15 @@ export function Tips() {
       group = nextGroup
       timer = window.setTimeout(
         () => {
-          if (!el.isConnected) return hide()
+          // Keyboard selection can remove a compact pin's hint while it stays mounted.
+          const label = el.dataset.tip
+          if (!el.isConnected || label === undefined) return hide()
           const r = el.getBoundingClientRect(),
             below = r.top < 48
           const h = Math.min(
             130,
             innerWidth / 2 - 12,
-            (el.dataset.tip!.length * 13 + (el.dataset.keyhint ? 64 : 24)) / 2,
+            (label.length * 13 + (el.dataset.keyhint ? 64 : 24)) / 2,
           )
           show({
             el,
