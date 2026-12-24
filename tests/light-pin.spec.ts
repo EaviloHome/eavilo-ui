@@ -27,9 +27,9 @@ async function expectShape(part: Locator, width: number, height: number, offset 
 
 function expectThumb(part: Locator, side: number, zoom = 1) {
   // Both end caps share the same center, even when the lens grows.
-  const railCap = (58 - 32) / 2
-  const thumbCap = ((36 - 24) / 2) * zoom
-  return expectShape(part, 36 * zoom, 24 * zoom, side * (railCap - thumbCap))
+  const railCap = (64 - 32) / 2
+  const thumbCap = ((38 - 24) / 2) * zoom
+  return expectShape(part, 38 * zoom, 24 * zoom, side * (railCap - thumbCap))
 }
 
 test('A light opens in place before it can switch, with separate power and selection', async ({
@@ -78,10 +78,13 @@ test('Both views keep the rail fixed while the glass thumb grows to 115% on pres
     const side = variant === 'plan' ? 1 : -1
     await expectShape(solid, 32, 32)
     await button.click()
-    await expectShape(rail, 58, 32)
-    await expectShape(button.locator('.coin'), 32, 32, side * 7)
+    await expectShape(rail, 64, 32)
+    await expectShape(button.locator('.coin'), 32, 32, side * 9)
     await expectThumb(solid, side)
-    const bounds = await rail.boundingBox()
+    const bounds = (await rail.boundingBox())!
+    const thumb = (await solid.boundingBox())!
+    expect(bounds.width).toBeCloseTo(64 * (variant === 'plan' ? 0.9 : 1), 1)
+    expect(Math.abs(thumb.width / bounds.width - 0.59)).toBeLessThanOrEqual(0.01)
     await expect(lens).toHaveCSS('opacity', '0')
     await expect(lens).toHaveCSS('backdrop-filter', 'none')
     await button.hover()
@@ -113,9 +116,9 @@ test('Escape cancels a slide and the next horizontal drag commits once', async (
   await expect(pin).toHaveAttribute('aria-pressed', 'false')
   const { x, y, width, height } = (await pin.boundingBox())!
   const dragRight = async () => {
-    await page.mouse.move(x + width / 2 - 7, y + height / 2)
+    await page.mouse.move(x + width / 2 - 9, y + height / 2)
     await page.mouse.down()
-    await page.mouse.move(x + width / 2 + 7, y + height / 2, { steps: 4 })
+    await page.mouse.move(x + width / 2 + 9, y + height / 2, { steps: 4 })
     await expect(pin).toHaveAttribute('data-sliding', '')
   }
   await dragRight()

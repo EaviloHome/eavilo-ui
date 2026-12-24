@@ -65,7 +65,7 @@ export function LightSwitchControl({
     release(true)
     // Only a switch being operated needs a lens, even on a plan with many lights.
     if (!el.style.getPropertyValue('--pin-lens'))
-      el.style.setProperty('--pin-lens', glassLens(el.ownerDocument, 36, 24))
+      el.style.setProperty('--pin-lens', glassLens(el.ownerDocument, 38, 24))
     press.current = { el, start: performance.now() }
     el.setAttribute('data-pressing', '')
   }

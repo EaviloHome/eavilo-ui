@@ -1,9 +1,8 @@
 import { expect, test, type Locator } from '@playwright/test'
 
-const travel = 8
 const sizes = [
-  { slug: 'switch', width: 40, height: 24, thumb: { width: 24, height: 16 } },
-  { slug: 'device-row', width: 36, height: 22, thumb: { width: 20, height: 14 } },
+  { slug: 'switch', width: 48, height: 24, thumb: { width: 28, height: 16 }, travel: 12 },
+  { slug: 'device-row', width: 44, height: 22, thumb: { width: 26, height: 14 }, travel: 10 },
 ] as const
 
 function lens(button: Locator) {
@@ -26,7 +25,7 @@ test('Glass lifts at either end without moving the regular or compact switch tra
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  for (const { slug, width, height, thumb: size } of sizes) {
+  for (const { slug, width, height, thumb: size, travel } of sizes) {
     await page.goto('/?lang=en#/components/' + slug)
     const button = page.locator('[data-demo="' + slug + '"]').getByRole('switch')
     await button.hover()
@@ -37,6 +36,7 @@ test('Glass lifts at either end without moving the regular or compact switch tra
       await expect.poll(() => lens(button)).toMatchObject({ opacity: '0', position })
       const thumb = (await button.locator('span').boundingBox())!
       expect(thumb).toMatchObject(size)
+      expect(Math.abs(thumb.width / box.width - 0.59)).toBeLessThanOrEqual(0.01)
       expect(thumb.y - box.y).toBeCloseTo(4)
       expect(thumb.x - box.x).toBeCloseTo(4 + (on ? travel : 0))
       const radius = size.height / 2
@@ -51,9 +51,11 @@ test('Glass lifts at either end without moving the regular or compact switch tra
           filter: expect.stringMatching(/url\(.*#lens/),
           position,
           origin: [cap, radius],
-          scale: [expect.closeTo(1.3, 4), expect.closeTo(1.3, 4)],
+          scale: [expect.closeTo(1.56, 4), expect.closeTo(1.56, 4)],
         })
       const glass = await lens(button)
+      const pressedPercent = Math.round((thumb.width * glass.scale[0] * 100) / box.width)
+      expect(Math.abs(pressedPercent - 92)).toBeLessThanOrEqual(1)
       expect(glass.tint.endsWith(', 0)')).toBe(!on)
       await expect(button).toBeChecked({ checked: on })
       expect(await button.boundingBox()).toEqual(box)
@@ -67,7 +69,7 @@ test('Glass lifts at either end without moving the regular or compact switch tra
 
 test('Both thumb sizes follow a partial drag and switch once on release', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  for (const { slug } of sizes) {
+  for (const { slug, travel } of sizes) {
     await page.goto('/?lang=en#/components/' + slug)
     const button = page.locator('[data-demo="' + slug + '"]').getByRole('switch')
     await button.hover()
@@ -114,7 +116,7 @@ test('Returning to the starting side, interruptions and disabled switches never 
 }) => {
   await page.goto('/?lang=en#/components/toggle')
   const panel = page.locator('[data-demo="toggle"]')
-  const half = travel / 2
+  const half = sizes[0].travel / 2
   for (const action of ['midpoint', 'reverse', 'escape', 'blur', 'vertical', 'disabled']) {
     const button = panel.getByRole('switch', { name: action === 'disabled' ? 'Offline device' : 'Fan' })
     await button.hover()
@@ -196,7 +198,7 @@ test.describe('Touch with reduced motion', () => {
       const session = await page.context().newCDPSession(page)
       const x = box.x + box.width / 2,
         y = box.y + box.height / 2
-      const half = travel / 2
+      const half = sizes[0].travel / 2
       const touch = (
         type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
         dx?: number,

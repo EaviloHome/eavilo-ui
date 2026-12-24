@@ -79,10 +79,10 @@
   color: var(--muted);
 }
 :is(.device-row, .devices-panel) .switch {
+  --switch-width: 44px;
+  --switch-travel: 10px;
   --switch-thumb-height: 14px;
   position: relative;
-  min-width: 36px;
-  width: 36px;
   height: 22px;
 }
 :is(.device-row, .devices-panel) .switch::before {

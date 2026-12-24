@@ -24,8 +24,9 @@
   scale: 1;
 }
 .light-switch .face {
-  /* Leave 4px at either stop so the lifted lens clears the rail highlight. */
-  --switch-travel: 14px;
+  /* Expand the 32px marker symmetrically inside its existing hit area. */
+  --rail-extension: 16px;
+  --switch-travel: 18px;
   --switch-thumb-height: 24px;
   --pin-clear: 0;
   --pin-press: 1;
@@ -34,7 +35,7 @@
   --pin-size: var(--control-size, 1);
 }
 .light-switch .face :is(.rail-shadow, .chassis) {
-  inset-inline: -13px;
+  inset-inline: calc(-1 * var(--rail-extension));
   opacity: 0;
 }
 .light-switch .rail-shadow {
@@ -49,7 +50,7 @@
 }
 .light-switch .chassis {
   background: #26272b;
-  clip-path: inset(0 13px round 20px);
+  clip-path: inset(0 var(--rail-extension) round 20px);
   transition:
     clip-path 185ms var(--pin-ease),
     opacity 140ms ease-out;
@@ -92,7 +93,8 @@
     box-shadow 210ms ease-out;
 }
 .light-switch .face[data-picked='true'] :is(.coin-material, .clear-lens) {
-  inset: calc((100% - var(--switch-thumb-height)) / 2) -2px;
+  inset: calc((100% - var(--switch-thumb-height)) / 2)
+    calc(4px + var(--switch-travel) / 2 - var(--rail-extension));
   transform-origin: calc(50% + (var(--pin-value) - 0.5) * (100% - var(--switch-thumb-height))) 50%;
   transform: scale(var(--pin-press));
 }
@@ -165,7 +167,7 @@
   place-items: center;
   position: absolute;
   inset: 0 auto 0 0;
-  width: 16px;
+  width: 20px;
   color: #4f2f0c;
   opacity: 0;
   transition: opacity 95ms ease-out;
@@ -210,7 +212,7 @@
   transition: inset-inline 210ms var(--pin-ease);
 }
 .light-switch[data-variant='plan'] .face[data-picked='true']::before {
-  inset-inline: -15.3px;
+  inset-inline: calc(-2.3px - var(--rail-extension));
   transition-duration: 280ms;
 }
 .light-switch[data-variant='plan'] .rail-shadow {
@@ -244,7 +246,7 @@
   color: var(--pin-ink);
 }
 .light-switch.picked:focus-visible .face::after {
-  inset-inline: -17px;
+  inset-inline: calc(-4px - var(--rail-extension));
 }
 @media (prefers-reduced-motion: reduce) {
   .light-switch[data-pressing] .face[data-picked='true'] {
