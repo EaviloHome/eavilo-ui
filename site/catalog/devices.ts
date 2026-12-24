@@ -1,5 +1,21 @@
-import type { Entry } from './schema.ts'
+import type { Entry, Prop } from './schema.ts'
 import { props as p } from './props.ts'
+
+const lightVariant: Prop = [
+  'variant',
+  "'plan' | 'room'",
+  null,
+  'plan 用于二维平面图，开关采用实色。room 用于三维视图，柔白滑块按下时呈透明玻璃质感。',
+  'Use plan for flat, solid colors in 2D. Use room in 3D for a pearl white thumb that turns to clear glass on press.',
+]
+const buttonRef: Prop = [
+  'ref',
+  'Ref<HTMLButtonElement>',
+  '—',
+  '指向原生按钮。',
+  'Reference to the native button.',
+]
+
 export const devices: Entry[] = [
   {
     name: 'DevicePin',
@@ -85,8 +101,8 @@ export const devices: Entry[] = [
     wide: true,
     title: ['画布灯光开关', 'Light switch pin'],
     summary: [
-      '选中的灯光标记在原位展开为开关。',
-      'The selected light pin expands into a switch in place.',
+      '选中灯光标记后，原位展开灯具开关（LightSwitch）。',
+      'Select a light pin to expand it into a LightSwitch in place.',
     ],
     usage: [
       '画布负责定位，选中状态与电源状态分别管理。开关支持点按、拖动和键盘操作，Esc 可取消拖动。按下时滑块放大到 115%，开启减少动态效果后保持原尺寸。示例仅模拟灯光变化。',
@@ -109,13 +125,7 @@ export const devices: Entry[] = [
         '选中时在原位展开开关。',
         'Expand the switch in place when selected.',
       ],
-      [
-        'variant',
-        "'plan' | 'room'",
-        null,
-        'plan 用于二维平面图，开关采用实色。room 用于三维视图，柔白滑块按下时呈透明玻璃质感。',
-        'Use plan for flat, solid colors in 2D. Use room in 3D for a pearl white thumb that turns to clear glass on press.',
-      ],
+      lightVariant,
       [
         'onSelect',
         '() => void',
@@ -140,10 +150,43 @@ export const devices: Entry[] = [
       ],
       p.className,
       p.style,
-      ['ref', 'Ref<HTMLButtonElement>', '—', '指向原生按钮。', 'Reference to the native button.'],
+      buttonRef,
     ],
     keywords: '灯光 小开关 2D 3D 二维 三维 平面图 实色 柔白 玻璃 灯泡 点位 pin switch light lamp',
     styles: ['light-pin'],
+  },
+  {
+    name: 'LightSwitch',
+    kind: 'composite',
+    wide: true,
+    title: ['灯具开关', 'Light switch'],
+    summary: [
+      '直接显示选中灯光标记后出现的开关。点按或左右拖动就能开关灯。',
+      'Use the switch from a selected light pin on its own. Tap or drag it to turn the light on or off.',
+    ],
+    usage: [
+      '向右拖动或按右方向键开灯，向左拖动或按左方向键关灯。按 Esc 取消拖动。需要先选中灯具再操作时，请使用 LightPin。示例仅模拟灯光变化。',
+      'Drag right or press the right arrow to turn the light on. Drag left or press the left arrow to turn it off. Escape cancels a drag. Use LightPin when the first tap should select the light. This example simulates both lights.',
+    ],
+    props: [
+      p.icon,
+      [
+        'label',
+        'string',
+        null,
+        '灯具名称，用于悬停提示和读屏。读屏软件会单独播报开关状态。',
+        'Use the light name for the tooltip and accessible name. Screen readers announce the switch state separately.',
+      ],
+      p.on,
+      lightVariant,
+      p.changeBool,
+      p.disabled,
+      p.className,
+      p.style,
+      buttonRef,
+    ],
+    keywords: '灯具 灯光 开关 2D 3D 二维 三维 实色 柔白 灯泡 light switch lamp pearl',
+    styles: ['light-switch'],
   },
   {
     name: 'DeviceRow',

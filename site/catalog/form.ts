@@ -308,8 +308,8 @@ export const form: Entry[] = [
       'Adjust a value with a glass thumb or a filled bar. Choose a height and a solid, gradient or animated background.',
     ],
     usage: [
-      '点按、拖动或用方向键调节，通过 currentTarget.valueAsNumber 读取数值。默认的 glass 按住时放大，松开后回弹。filled 在条内显示图标和读数，建议搭配深色底和浅色填充。需要反转配色时，在父元素上设置 --slider-text 和 --slider-fill-text，分别调整底色和填充区域上的文字与图标颜色。',
-      'Tap, drag or use the arrow keys. Read currentTarget.valueAsNumber for the numeric value. The glass thumb expands on press and springs back on release. For filled, pair a dark track with a light fill. To reverse the contrast, set --slider-text and --slider-fill-text on a parent for the icon and reading over each surface.',
+      '点按、拖动或用方向键调节，通过 currentTarget.valueAsNumber 读取数值。按住 glass 滑块时，白色滑块会放大成透明透镜，松开后回弹。支持背景折射的浏览器会在透镜边缘显示弯曲的轨道。开启减少动态效果后，滑块保持原尺寸。filled 在条内显示图标和读数，建议搭配深色底和浅色填充。需要反转配色时，在父元素上设置 --slider-text 和 --slider-fill-text，分别调整底色和填充区域上的文字与图标颜色。',
+      'Tap, drag or use the arrow keys. Read currentTarget.valueAsNumber for the numeric value. Press and hold to turn the white thumb into a clear lens. The track bends at the edges in browsers that support refraction. The thumb springs back on release and stays the same size with reduced motion. For filled, pair a dark track with a light fill. To reverse the contrast, set --slider-text and --slider-fill-text on a parent for the icon and reading over each surface.',
     ],
     props: [
       ['variant', "'glass' | 'filled'", 'glass', '透明滑块或填充条。', 'Glass thumb or filled bar.'],
@@ -375,8 +375,8 @@ export const form: Entry[] = [
       'Adjust two curtain panels independently on one track. Each outer edge marks 0% (fully open) and the center line marks 100% (fully closed).',
     ],
     usage: [
-      '点按轨道只会调节对应一侧。向中线拖动句柄会增大闭合度，向外拖动则减小。按 Tab 在两个句柄间切换，用方向键微调。分别为 left 和 right 传入 value 和 onChange，也可以单独设置 step 和 aria-label。',
-      'Tap either half to adjust that side. Drag a thumb inward to close the panel or outward to open it. Press Tab to move between thumbs and use the arrow keys for fine adjustments. Give left and right their own value and onChange. Each side also accepts step and aria-label.',
+      '点按轨道只会调节对应一侧。按住时，只有这一侧的句柄变成玻璃透镜。向中线拖动句柄会增大闭合度，向外拖动则减小。按 Tab 在两个句柄间切换，用方向键微调。分别为 left 和 right 传入 value 和 onChange，也可以单独设置 step 和 aria-label。',
+      'Tap either half to adjust that side. Only the thumb you hold turns into a glass lens. Drag a thumb inward to close the panel or outward to open it. Press Tab to move between thumbs and use the arrow keys for fine adjustments. Give left and right their own value and onChange. Each side also accepts step and aria-label.',
     ],
     props: [
       [
@@ -502,8 +502,8 @@ export const form: Entry[] = [
       'Adjust color and vividness with the sliders or select the swatch to open the system color picker. Expand “Fine-tune color” to see the hue angle and enter a color code.',
     ],
     usage: [
-      '传入 #rrggbb。「精细调色」默认收起。输入六位颜色代码时可省略 #，按回车或移开焦点提交，Esc 或无效输入会恢复原值。滑块保留原色的 HSV 明度。灰色会记住上次选择的色相，从纯黑提高鲜艳度时使用最大明度。',
-      'Pass #rrggbb. Fine-tuning starts collapsed. Type six hex digits with or without #. Enter or blur commits the color. Escape or invalid input restores the previous value. The sliders preserve HSV value and remember hue through gray. Increasing vividness from black starts at full value.',
+      '传入 #rrggbb。「精细调色」默认收起。输入六位颜色代码时可省略 #，按回车或移开焦点提交，Esc 或无效输入会恢复原值。按住滑块时可以透过滑块看见色带。调色时保留原色的 HSV 明度。灰色会记住上次选择的色相，从纯黑提高鲜艳度时使用最大明度。',
+      'Pass #rrggbb. Fine-tuning starts collapsed. Type six hex digits with or without #. Enter or blur commits the color. Escape or invalid input restores the previous value. The color bands remain visible through the pressed thumbs. The sliders preserve HSV value and remember hue through gray. Increasing vividness from black starts at full value.',
     ],
     props: [
       p.color,

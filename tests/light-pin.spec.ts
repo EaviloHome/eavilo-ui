@@ -21,6 +21,7 @@ test('A light opens in place before it can switch, with separate power and selec
   await expect(plan).toHaveAttribute('aria-expanded', 'false')
   await plan.hover()
   const initial = await plan.boundingBox()
+  expect(initial).toMatchObject({ width: 44, height: 44 })
   await plan.click()
   await expect(plan).toHaveAttribute('aria-expanded', 'true')
   await expect(plan).toHaveAttribute('aria-pressed', 'true')

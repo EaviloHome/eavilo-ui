@@ -97,7 +97,7 @@
 .canvas-pin .pin-glyph > * {
   vector-effect: none;
 }
-.canvas-pin:not(.light-pin) .face[data-picked='true'] .pin-glyph {
+.canvas-pin:not(.light-switch) .face[data-picked='true'] .pin-glyph {
   color: #17181b;
 }
 .canvas-pin[data-variant='plan'],

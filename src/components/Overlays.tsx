@@ -198,6 +198,13 @@ export function Dialog({
     return () => {
       d.close()
       restoreControl(old)
+      // Several dialogs can unmount together, parent first. The child is
+      // still modal at that point. Retry after teardown only if focus was
+      // lost, without taking it from the next dialog or screen.
+      if (old && document.activeElement !== old)
+        queueMicrotask(() => {
+          if (document.activeElement === document.body) restoreControl(old)
+        })
     }
   }, [])
   return createPortal(
@@ -206,6 +213,10 @@ export function Dialog({
       ref={ref}
       className={'dialog ' + className}
       onCancel={(e) => {
+        // React propagates a portal's cancel event through its component
+        // ancestors. Escape belongs to the topmost native dialog alone.
+        e.stopPropagation()
+        if (e.target !== e.currentTarget) return
         e.preventDefault()
         onClose()
       }}
@@ -217,8 +228,11 @@ export function Dialog({
             e.clientX > rect.right ||
             e.clientY < rect.top ||
             e.clientY > rect.bottom)
-        )
+        ) {
+          // Prevent the backdrop's default focus change after teardown.
+          e.preventDefault()
           onClose()
+        }
       }}
     >
       <div className="dialog-head">

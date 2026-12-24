@@ -183,6 +183,8 @@ test('Prop rows match compiled declarations and all mandatory component props ar
 test('Search handles names in both languages, aliases, props and categories', () => {
   assert.equal(findItems('device pin')[0].name, 'DevicePin')
   assert.equal(findItems('light pin')[0].name, 'LightPin')
+  assert.equal(findItems('light switch')[0].name, 'LightSwitch')
+  assert.equal(findItems('灯具开关', 'devices', 'composite')[0].name, 'LightSwitch')
   assert.equal(findItems('灯光 小开关', 'devices', 'composite')[0].name, 'LightPin')
   assert.equal(findItems('设备 标记').length, 2)
   assert.equal(findItems('swatches')[0].name, 'Swatches')

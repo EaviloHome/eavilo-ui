@@ -7,6 +7,7 @@ import {
   type CSSProperties,
 } from 'react'
 import type { LucideIcon } from 'lucide-react'
+import { sliderLens } from './sliderLens.js'
 
 export type SliderProps = Omit<ComponentPropsWithRef<'input'>, 'type' | 'height'> & {
   variant?: 'glass' | 'filled'
@@ -54,7 +55,12 @@ export function Slider({
       const { signal } = gesture
       const start = performance.now()
       field.dataset.pressing = ''
-      if (filled) {
+      if (!filled) {
+        // Build one small map on first use. Dragging only moves the native
+        // thumb, without capturing the page or repainting the rail in JS.
+        if (!field.style.getPropertyValue('--thumb-lens'))
+          field.style.setProperty('--thumb-lens', sliderLens(field.ownerDocument))
+      } else {
         view.addEventListener(
           'pointermove',
           (move) => {

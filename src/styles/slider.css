@@ -17,15 +17,14 @@
         var(--slider-fill) var(--progress),
         var(--slider-rest) var(--progress)
       );
-      --thumb-body: #fcfcfc;
-      --thumb-rim: #ffffffcf;
-      --thumb-shadow: inset 0 1px 1px #fff, 0 1px 3px #0005, 0 3px 9px #0003;
-      --thumb-wash: linear-gradient(174deg, #ffffff50, transparent 24% 76%, #ffffff32);
+      --thumb-body: #fff;
+      --thumb-shadow: inset 0 -1px 1px #1718290a, 0 1px 3px #0004, 0 3px 8px #0002;
+      --thumb-wash: none;
+      --thumb-filter: none;
       --thumb-scale: 1;
-      --press: cubic-bezier(0.25, 1.48, 0.38, 1);
+      --thumb-lift: 400ms cubic-bezier(0.22, 1.32, 0.32, 1);
       --thumb-motion:
-        transform 300ms var(--press), background-color 170ms ease-out, border-color 170ms ease-out,
-        box-shadow 210ms ease-out;
+        transform var(--thumb-lift), background-color 165ms ease-out, box-shadow 190ms ease-out;
       appearance: none;
       background: transparent;
       height: var(--slider-height, auto);
@@ -46,17 +45,29 @@
     }
     @media (hover: hover) and (pointer: fine) {
       input.slider:enabled:hover {
-        --thumb-scale: 1.09;
-        --thumb-shadow: inset 0 1px 1px #fff, 0 0 0 3px #ffffff18, 0 3px 10px #0006;
+        --thumb-scale: 1.05;
+        --thumb-shadow: inset 0 -1px 1px #1718290d, 0 1px 3px #0004, 0 4px 10px #0004;
       }
     }
     input.slider:enabled:is(:active, [data-pressing]) {
-      --thumb-scale: 1.65;
+      --thumb-scale: 1.55;
+      --thumb-lift: 270ms cubic-bezier(0.24, 1.46, 0.36, 1);
       --thumb-body: transparent;
-      --thumb-rim: #ffffff91;
+      --thumb-filter: var(--thumb-lens, none);
+      /* Keep a clear window through the middle. The glint moves across
+         the top edge as the thumb travels, including the mirrored half. */
+      --glint: calc(46% - var(--slider-fraction, 0.5) * 14%);
+      --thumb-wash:
+        radial-gradient(ellipse 8% 11% at var(--glint) 12%, #fff6, transparent),
+        radial-gradient(ellipse 14% 9% at calc(var(--glint) - 10%) 13%, #fff3, transparent),
+        linear-gradient(172deg, #ffffff1a, transparent 34% 65%, #ffffff1a);
       --thumb-shadow:
-        inset 0 1px 0.8px #ffffffaa, inset 0 -1px 0.8px #ffffff60, inset 0 0 2px #ffffff40,
-        0 3px 8px #05070b50, 0 1px 2px #05070b30;
+        inset 0 0 0 0.45px #080a0e8c, inset 0 1px 0.5px #ffffff96, inset 0 -1px 0.45px #ffffff70,
+        inset 0.8px 0 1px #ffffff52, inset -0.8px 0 1px #ffffff47, inset 0 -3px 6px -3px #f7fbff45,
+        inset 0 3px 5px -3px #fff3, 0 4px 7px -1px #03040866, 0 1px 2px #03040821;
+    }
+    input.slider:dir(rtl):enabled:is(:active, [data-pressing]) {
+      --glint: calc(32% + var(--slider-fraction, 0.5) * 14%);
     }
     .slider::-webkit-slider-runnable-track {
       height: var(--track-h);
@@ -75,8 +86,9 @@
       margin-top: calc((var(--track-h) - var(--thumb-h)) / 2);
       width: var(--thumb-w);
       height: var(--thumb-h);
-      border: 1px solid var(--thumb-rim);
+      border: 0;
       background: var(--thumb-wash) var(--thumb-body);
+      backdrop-filter: var(--thumb-filter);
       border-radius: var(--pill);
       box-shadow: var(--thumb-shadow);
       transform: scale(var(--thumb-scale));
@@ -86,8 +98,9 @@
       box-sizing: border-box;
       width: var(--thumb-w);
       height: var(--thumb-h);
-      border: 1px solid var(--thumb-rim);
+      border: 0;
       background: var(--thumb-wash) var(--thumb-body);
+      backdrop-filter: var(--thumb-filter);
       border-radius: var(--pill);
       box-shadow: var(--thumb-shadow);
       transform: scale(var(--thumb-scale));
@@ -104,6 +117,8 @@
     @media (prefers-reduced-transparency: reduce) {
       input.slider:enabled:is(:active, [data-pressing]) {
         --thumb-body: #fff;
+        --thumb-filter: none;
+        --thumb-wash: none;
       }
     }
   }

@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 56 components and 25 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 57 components and 26 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.5`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.6`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -66,7 +66,7 @@ createRoot(document.getElementById('root')!).render(<App />)
 | [Feedback](https://ui.eavilo.com/?lang=en#/basic/feedback) | [Rolling number](#rolling-number) · [Dialog](#dialog) · [Dialog actions](#dialog-actions) · [Tooltip](#tips) · [Toast](#toast) · [Hint](#hint) · [Inline error](#inline-error) · [Spinner](#spinner) · [Brand loader](#loader) |
 | [Motion](https://ui.eavilo.com/?lang=en#/basic/motion) | [Liquid split](#liquid-split) |
 
-### Composite components (21)
+### Composite components (22)
 
 | Category | Components |
 | --- | --- |
@@ -74,7 +74,7 @@ createRoot(document.getElementById('root')!).render(<App />)
 | [Forms](https://ui.eavilo.com/?lang=en#/composite/form) | [AI chat composer](#chat-composer) · [Setting switch](#switch) · [Number field](#num) · [Text field](#text-field) · [Color picker](#color-picker) · [Swatches](#swatches) |
 | [Navigation](https://ui.eavilo.com/?lang=en#/composite/navigation) | [Object row](#tree-item) |
 | [Feedback](https://ui.eavilo.com/?lang=en#/composite/feedback) | [Waiting](#waiting) · [Load failure](#failed) |
-| [Smart home](https://ui.eavilo.com/?lang=en#/composite/devices) | [3D device pin](#device-pin) · [2D device badge](#device-badge) · [Light switch pin](#light-pin) · [Device row](#device-row) · [Scene button](#scene-button) · [Power row](#power-row) · [Value control](#range-field) · [Thermostat](#thermostat) · [Light tones](#tone-picker) · [Device controls](#device-group) |
+| [Smart home](https://ui.eavilo.com/?lang=en#/composite/devices) | [3D device pin](#device-pin) · [2D device badge](#device-badge) · [Light switch pin](#light-pin) · [Light switch](#light-switch) · [Device row](#device-row) · [Scene button](#scene-button) · [Power row](#power-row) · [Value control](#range-field) · [Thermostat](#thermostat) · [Light tones](#tone-picker) · [Device controls](#device-group) |
 
 ## Actions
 
@@ -1114,7 +1114,7 @@ export default function Example() {
 
 Adjust a value with a glass thumb or a filled bar. Choose a height and a solid, gradient or animated background.
 
-Tap, drag or use the arrow keys. Read currentTarget.valueAsNumber for the numeric value. The glass thumb expands on press and springs back on release. For filled, pair a dark track with a light fill. To reverse the contrast, set --slider-text and --slider-fill-text on a parent for the icon and reading over each surface.
+Tap, drag or use the arrow keys. Read currentTarget.valueAsNumber for the numeric value. Press and hold to turn the white thumb into a clear lens. The track bends at the edges in browsers that support refraction. The thumb springs back on release and stays the same size with reduced motion. For filled, pair a dark track with a light fill. To reverse the contrast, set --slider-text and --slider-fill-text on a parent for the icon and reading over each surface.
 
 Accepts common `input` attributes and events.
 
@@ -1256,7 +1256,7 @@ export default function Example() {
 
 Adjust two curtain panels independently on one track. Each outer edge marks 0% (fully open) and the center line marks 100% (fully closed).
 
-Tap either half to adjust that side. Drag a thumb inward to close the panel or outward to open it. Press Tab to move between thumbs and use the arrow keys for fine adjustments. Give left and right their own value and onChange. Each side also accepts step and aria-label.
+Tap either half to adjust that side. Only the thumb you hold turns into a glass lens. Drag a thumb inward to close the panel or outward to open it. Press Tab to move between thumbs and use the arrow keys for fine adjustments. Give left and right their own value and onChange. Each side also accepts step and aria-label.
 
 Accepts common `span` attributes and events.
 
@@ -1437,7 +1437,7 @@ export default function Example() {
 
 Adjust color and vividness with the sliders or select the swatch to open the system color picker. Expand “Fine-tune color” to see the hue angle and enter a color code.
 
-Pass #rrggbb. Fine-tuning starts collapsed. Type six hex digits with or without #. Enter or blur commits the color. Escape or invalid input restores the previous value. The sliders preserve HSV value and remember hue through gray. Increasing vividness from black starts at full value.
+Pass #rrggbb. Fine-tuning starts collapsed. Type six hex digits with or without #. Enter or blur commits the color. Escape or invalid input restores the previous value. The color bands remain visible through the pressed thumbs. The sliders preserve HSV value and remember hue through gray. Increasing vividness from black starts at full value.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -2345,7 +2345,7 @@ export default function Example() {
 
 Collect a short input or confirm an important action in a modal window.
 
-Mount conditionally and add data-autofocus to the initial control. Escape, backdrop clicks and the close button call onClose.
+Mount conditionally and add data-autofocus to the initial control. Escape, backdrop clicks and the close button call onClose. For nested dialogs, Escape closes only the top dialog and returns focus to its trigger.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -2399,6 +2399,65 @@ export default function Example() {
               </Button>
             </DialogActions>
           </form>
+        </Dialog>
+      )}
+    </>
+  )
+}
+```
+
+#### Confirm inside a dialog
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/dialog/confirm)
+
+For selective styling, import `@eavilo/ui/styles/base.css`
+
+```tsx
+import { useState } from 'react'
+import { Button, Dialog, DialogActions, Input, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [open, show] = useState(false)
+  const [confirm, ask] = useState(false)
+  const [text, edit] = useState('')
+  function close() {
+    show(false)
+    ask(false)
+    edit('')
+  }
+  function leave() {
+    if (text.trim()) ask(true)
+    else close()
+  }
+  return (
+    <>
+      <Button onClick={() => show(true)}>{t('写备注', 'Write a note')}</Button>
+      {open && (
+        <Dialog title={t('备注', 'Note')} onClose={leave}>
+          <Input
+            data-autofocus
+            aria-label={t('备注内容', 'Note text')}
+            value={text}
+            placeholder={t('输入备注', 'Enter a note')}
+            onChange={(e) => edit(e.target.value)}
+          />
+          <DialogActions>
+            <Button onClick={leave}>{t('退出', 'Exit')}</Button>
+          </DialogActions>
+          {confirm && (
+            <Dialog title={t('放弃这条备注？', 'Discard this note?')} onClose={() => ask(false)}>
+              <p>
+                {t('退出后，刚才输入的内容会丢失。', 'If you exit, the text you entered will be lost.')}
+              </p>
+              <DialogActions>
+                <Button data-autofocus onClick={() => ask(false)}>
+                  {t('继续编辑', 'Keep editing')}
+                </Button>
+                <Button onClick={close}>{t('放弃备注', 'Discard note')}</Button>
+              </DialogActions>
+            </Dialog>
+          )}
         </Dialog>
       )}
     </>
@@ -3222,7 +3281,7 @@ export default function Example() {
 
 ### Light switch pin `LightPin`
 
-The selected light pin expands into a switch in place.
+Select a light pin to expand it into a LightSwitch in place.
 
 The canvas positions each pin and tracks selection separately from power. The switch supports taps, dragging and keyboard input. Escape cancels a drag. The thumb grows to 115% on press and keeps its original size with reduced motion. This example simulates both lights.
 
@@ -3287,6 +3346,69 @@ export default function Example() {
         })}
       </div>
     </Stack>
+  )
+}
+```
+
+<a id="light-switch"></a>
+
+### Light switch `LightSwitch`
+
+Use the switch from a selected light pin on its own. Tap or drag it to turn the light on or off.
+
+Drag right or press the right arrow to turn the light on. Drag left or press the left arrow to turn it off. Escape cancels a drag. Use LightPin when the first tap should select the light. This example simulates both lights.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `icon` | `LucideIcon` | Required | Pass the icon component itself. |
+| `label` | `string` | Required | Use the light name for the tooltip and accessible name. Screen readers announce the switch state separately. |
+| `on` | `boolean` | Required | Whether the device is on. |
+| `variant` | `'plan' \| 'room'` | Required | Use plan for flat, solid colors in 2D. Use room in 3D for a pearl white thumb that turns to clear glass on press. |
+| `onChange` | `(next: boolean) => void` | Required | Receive the next switch state. |
+| `disabled` | `boolean` | `false` | Disable interaction. |
+| `className` | `string` | — | Extra class on the root element. |
+| `style` | `CSSProperties` | — | Additional inline styles. |
+| `ref` | `Ref<HTMLButtonElement>` | — | Reference to the native button. |
+
+#### Basic usage
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/light-switch)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/light-switch.css`
+
+```tsx
+import { useState } from 'react'
+import { LampDesk, LampFloor } from 'lucide-react'
+import { LightSwitch, Stack, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [power, setPower] = useState({ plan: true, room: false })
+  const lights = [
+    ['plan', t('2D · 实色', '2D · Solid'), LampDesk, t('台灯', 'Desk lamp')],
+    ['room', t('3D · 柔白', '3D · Pearl'), LampFloor, t('落地灯', 'Floor lamp')],
+  ] as const
+  return (
+    <div
+      data-tools=""
+      style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', fontSize: 'var(--sm)' }}
+    >
+      {lights.map(([variant, view, icon, name]) => (
+        <Stack key={variant} style={{ alignItems: 'center', gap: 4 }}>
+          <span>{view}</span>
+          <LightSwitch
+            variant={variant}
+            icon={icon}
+            label={name}
+            on={power[variant]}
+            onChange={(on) => setPower((prev) => ({ ...prev, [variant]: on }))}
+          />
+          <span className="muted" style={{ fontSize: 'var(--xs)' }}>
+            {name} · {power[variant] ? t('开', 'On') : t('关', 'Off')}
+          </span>
+        </Stack>
+      ))}
+    </div>
   )
 }
 ```

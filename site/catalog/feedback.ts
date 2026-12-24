@@ -36,8 +36,8 @@ export const feedback: Entry[] = [
       'Collect a short input or confirm an important action in a modal window.',
     ],
     usage: [
-      '通过条件渲染打开和关闭。用 data-autofocus 标识初始焦点。按 Esc、点击背景或关闭按钮都会调用 onClose。',
-      'Mount conditionally and add data-autofocus to the initial control. Escape, backdrop clicks and the close button call onClose.',
+      '通过条件渲染打开和关闭。用 data-autofocus 标识初始焦点。按 Esc、点击背景或关闭按钮都会调用 onClose。打开多层对话框时，按一次 Esc 只关闭最上层，焦点回到打开它的控件。',
+      'Mount conditionally and add data-autofocus to the initial control. Escape, backdrop clicks and the close button call onClose. For nested dialogs, Escape closes only the top dialog and returns focus to its trigger.',
     ],
     props: [
       ['title', 'string', null, '对话框标题与无障碍名称。', 'Dialog heading and accessible name.'],
