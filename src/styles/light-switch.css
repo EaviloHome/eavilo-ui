@@ -24,7 +24,8 @@
   scale: 1;
 }
 .light-switch .face {
-  --switch-travel: 20px;
+  /* Leave 4px at either stop so the lifted lens clears the rail highlight. */
+  --switch-travel: 18px;
   --pin-clear: 0;
   --pin-press: 1;
 }
@@ -161,7 +162,7 @@
   place-items: center;
   position: absolute;
   inset: 0 auto 0 0;
-  width: 24px;
+  width: 23px;
   color: #4f2f0c;
   opacity: 0;
   transition: opacity 95ms ease-out;

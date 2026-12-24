@@ -68,7 +68,7 @@ test('Both views keep the rail fixed while the glass thumb grows to 115% on pres
     const solid = button.locator('.coin-material')
     const lens = button.locator('.clear-lens')
     const rail = button.locator('.rail-inner')
-    const offset = variant === 'plan' ? 10 : -10
+    const offset = variant === 'plan' ? 9 : -9
     await expectShape(solid, 32, 32)
     await button.click()
     await expectShape(rail, 58, 32)
@@ -106,9 +106,9 @@ test('Escape cancels a slide and the next horizontal drag commits once', async (
   await expect(pin).toHaveAttribute('aria-pressed', 'false')
   const { x, y, width, height } = (await pin.boundingBox())!
   const dragRight = async () => {
-    await page.mouse.move(x + width / 2 - 10, y + height / 2)
+    await page.mouse.move(x + width / 2 - 9, y + height / 2)
     await page.mouse.down()
-    await page.mouse.move(x + width / 2 + 10, y + height / 2, { steps: 4 })
+    await page.mouse.move(x + width / 2 + 9, y + height / 2, { steps: 4 })
     await expect(pin).toHaveAttribute('data-sliding', '')
   }
   await dragRight()
@@ -135,7 +135,7 @@ test.describe('Touch with reduced motion', () => {
     const pin = panel.getByRole('button', { name: /^台灯/ })
     await pin.tap()
     await expect(pin).toHaveAccessibleName('台灯 · 开')
-    await expectShape(pin.locator('.coin-material'), 32, 21, 10)
+    await expectShape(pin.locator('.coin-material'), 32, 21, 9)
     await pin.tap()
     await expect(pin).toHaveAccessibleName('台灯 · 关')
     await pin.tap()
@@ -143,7 +143,7 @@ test.describe('Touch with reduced motion', () => {
     await pin.focus()
     await page.keyboard.down('Space')
     await expect(pin).toHaveAttribute('data-pressing', '')
-    await expectShape(pin.locator('.clear-lens'), 32, 21, 10)
+    await expectShape(pin.locator('.clear-lens'), 32, 21, 9)
     await page.keyboard.up('Space')
     await expect(pin).toHaveAttribute('aria-pressed', 'false')
     expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
