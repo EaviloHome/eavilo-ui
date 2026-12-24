@@ -1,5 +1,5 @@
 /* Resolve the glint on the moving surface, where its position is defined. */
-:where(input.slider, .light-switch .clear-lens, .switch > span),
+:where(input.slider, .switch > span),
 .segments::after {
   --lens-wash:
     radial-gradient(ellipse 8% 11% at var(--glint) var(--glint-y, 12%), #fff6, transparent),
@@ -10,7 +10,7 @@
     inset 0.8px 0 1px #ffffff52, inset -0.8px 0 1px #ffffff47, inset 0 -3px 6px -3px #f7fbff45,
     inset 0 3px 5px -3px #fff3, 0 4px 7px -1px #03040866, 0 1px 2px #03040821;
 }
-:where(.light-switch .clear-lens, .switch > span) {
+:where(.switch > span) {
   /* The rail fills the whole circle. Keep its edge visible even over a solid color. */
   --lens-round:
     var(--lens-wash), radial-gradient(circle at 65% 93%, #fff3, transparent 14%),

@@ -51,6 +51,45 @@ test('The standalone light switch follows a drag and allows Escape to cancel it'
   }
 })
 
+test.describe('Glass reflections', () => {
+  test.use({ deviceScaleFactor: 3, reducedMotion: 'no-preference' })
+
+  test('Pressing or dragging a light keeps the sides of the lens free of a white rim', async ({
+    page,
+  }) => {
+    await page.goto('/?lang=en#/components/light-switch')
+    for (const variant of ['plan', 'room']) {
+      const button = page.locator(demo + ' .light-switch[data-variant=' + variant + ']')
+      const lens = button.locator('.clear-lens')
+      await button.hover()
+      await page.mouse.down()
+      await expect(lens).toHaveCSS('opacity', '1')
+      for (const dragging of [false, true]) {
+        if (dragging) {
+          const { x, y, width, height } = (await button.boundingBox())!
+          await page.mouse.move(x + width / 2 + (variant === 'plan' ? -12 : 13), y + height / 2)
+          await expect(button).toHaveAttribute('data-sliding', '')
+        }
+        const png = await lens.screenshot({ animations: 'disabled' })
+        // A white ring lifts the blue channel on both amber and charcoal rails.
+        // Sample across the middle, away from the two glints and the rail ends.
+        const lift = await page.evaluate(async (src) => {
+          const image = new Image()
+          image.src = 'data:image/png;base64,' + src
+          await image.decode()
+          const ctx = document.createElement('canvas').getContext('2d')!
+          ctx.drawImage(image, 0, 0)
+          const row = ctx.getImageData(0, Math.floor(image.height / 2), image.width, 1).data
+          const blue = row.filter((_, i) => i % 4 === 2)
+          return Math.max(...blue) - blue[Math.floor(blue.length / 2)]
+        }, png.toString('base64'))
+        expect(lift).toBeLessThan(20)
+      }
+      await page.mouse.up()
+    }
+  })
+})
+
 test.describe('Touch with reduced motion', () => {
   test.use({
     viewport: { width: 320, height: 720 },
