@@ -5,8 +5,8 @@ const lightVariant: Prop = [
   'variant',
   "'plan' | 'room'",
   null,
-  'plan 用于二维平面图，开关采用实色。room 用于三维视图，柔白滑块按下时呈透明玻璃质感。',
-  'Use plan for flat, solid colors in 2D. Use room in 3D for a pearl white thumb that turns to clear glass on press.',
+  'plan 用于二维平面图，圆钮为纯白色。room 用于三维视图，圆钮为柔白色。两种圆钮按下时都会变成透明玻璃，松开后恢复。',
+  'Use plan for a solid white thumb in 2D or room for a pearl white thumb in 3D. Both turn to clear glass on press and return to white on release.',
 ]
 const buttonRef: Prop = [
   'ref',
@@ -105,7 +105,7 @@ export const devices: Entry[] = [
       'Select a light pin to expand it into a LightSwitch in place.',
     ],
     usage: [
-      '画布负责定位，选中状态与电源状态分别管理。开关支持点按、拖动和键盘操作，Esc 可取消拖动。按下时滑块放大到 115%，开启减少动态效果后保持原尺寸。示例仅模拟灯光变化。',
+      '画布负责定位，选中状态与电源状态分别管理。开关支持点按、拖动和键盘操作，Esc 可取消拖动。按下时圆钮放大到 115%，开启减少动态效果后保持原尺寸。示例仅模拟灯光变化。',
       'The canvas positions each pin and tracks selection separately from power. The switch supports taps, dragging and keyboard input. Escape cancels a drag. The thumb grows to 115% on press and keeps its original size with reduced motion. This example simulates both lights.',
     ],
     props: [
@@ -185,7 +185,7 @@ export const devices: Entry[] = [
       p.style,
       buttonRef,
     ],
-    keywords: '灯具 灯光 开关 2D 3D 二维 三维 实色 柔白 灯泡 light switch lamp pearl',
+    keywords: '灯具 灯光 开关 2D 3D 二维 三维 实色 柔白 灯泡 玻璃 light switch lamp pearl glass',
     styles: ['light-switch'],
   },
   {

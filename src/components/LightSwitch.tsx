@@ -1,6 +1,7 @@
 import { memo, useLayoutEffect, useRef, type CSSProperties, type PointerEvent, type Ref } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { PinDisc } from './PinDisc.js'
+import { glassLens } from './sliderLens.js'
 
 export type LightSwitchProps = {
   icon: LucideIcon
@@ -74,6 +75,9 @@ export function LightSwitchControl({
   }
   function hold(el: HTMLButtonElement) {
     release(true)
+    // Only a switch being operated needs a lens, even on a plan with many lights.
+    if (!el.style.getPropertyValue('--pin-lens'))
+      el.style.setProperty('--pin-lens', glassLens(el.ownerDocument, 26, 26))
     press.current = { el, start: performance.now() }
     el.setAttribute('data-pressing', '')
   }

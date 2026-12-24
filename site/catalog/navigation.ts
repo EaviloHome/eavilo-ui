@@ -10,8 +10,8 @@ export const navigation: Entry[] = [
       'Group mutually exclusive views such as plan, model and split view.',
     ],
     usage: [
-      '用 options 传入选项，每项提供唯一的 value、可显示图标和文字的 label 以及可选的 disabled。纯图标选项请补充 aria-label。方向键、Home 和 End 可切换选项。',
-      'Give each option a unique value, a label with text or icons and an optional disabled flag. Name icon-only options with aria-label. Use arrows, Home and End to switch.',
+      '用 options 传入选项，每项提供唯一的 value、可显示图标和文字的 label 以及可选的 disabled。纯图标选项请补充 aria-label。按住选项会出现玻璃效果。拖到目标选项后松手切换，按 Esc 取消。也可用方向键、Home 和 End 切换。',
+      'Give each option a unique value, a label with text or icons and an optional disabled flag. Name icon-only options with aria-label. Press to reveal the glass, then drag and release to select. Escape cancels the drag. You can also use the arrow keys, Home and End.',
     ],
     props: [
       ['aria-label', 'string', '—', '分组的无障碍名称。', 'Accessible name of the group.'],

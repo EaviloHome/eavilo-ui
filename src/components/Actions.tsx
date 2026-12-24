@@ -1,9 +1,10 @@
-import type { ReactNode, ButtonHTMLAttributes, Ref } from 'react'
+import { useEffect, useRef, type ReactNode, type ButtonHTMLAttributes, type Ref } from 'react'
 import { ChevronDown, Languages, type LucideIcon } from 'lucide-react'
 import { setLocale, useLocale } from '../locale.js'
 import { languages } from '../languages.js'
 import { Select } from './Select.js'
 import { Button } from './Primitives.js'
+import { glassLens } from './sliderLens.js'
 export type IconProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   icon: LucideIcon
   label: string
@@ -53,6 +54,11 @@ export function Language({ compact = false }: { compact?: boolean }) {
   )
 }
 
+function prepareSwitchLens(button: HTMLButtonElement) {
+  if (!button.matches(':disabled') && !button.style.getPropertyValue('--switch-lens'))
+    button.style.setProperty('--switch-lens', glassLens(button.ownerDocument, 18, 18))
+}
+
 export function Toggle({
   label,
   checked,
@@ -64,6 +70,8 @@ export function Toggle({
   onChange: (v: boolean) => void
   disabled?: boolean
 }) {
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
   return (
     <button
       role="switch"
@@ -72,7 +80,22 @@ export function Toggle({
       aria-checked={checked}
       aria-label={label}
       className="switch"
-      onClick={() => onChange(!checked)}
+      onPointerDown={(e) => {
+        if (e.isPrimary && e.button === 0) prepareSwitchLens(e.currentTarget)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === ' ') prepareSwitchLens(e.currentTarget)
+      }}
+      onClick={(e) => {
+        // The native button owns activation. Keep the lens up for the crossing
+        // even when a tap starts and finishes within one frame.
+        const button = e.currentTarget
+        prepareSwitchLens(button)
+        window.clearTimeout(timer.current)
+        button.dataset.pressing = ''
+        timer.current = window.setTimeout(() => delete button.dataset.pressing, 220)
+        onChange(!checked)
+      }}
     >
       <span aria-hidden />
     </button>

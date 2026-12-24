@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.7`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.8`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -1044,7 +1044,7 @@ export default function Example() {
 
 Switch between on and off in a compact space.
 
-Name the controlled feature with label. Press Space to toggle. onChange receives the next boolean.
+Name the controlled feature with label. Tap or press Space to toggle. The thumb briefly turns to glass and onChange receives the new state immediately.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -1083,7 +1083,7 @@ export default function Example() {
 
 Align a visible setting name with a switch in an inspector.
 
-The callback receives a boolean. Use Toggle alone for compact controls and Switch for a labeled row.
+The row uses Toggle. Its thumb briefly turns to glass when switched. The change callback receives the new state. Use Toggle alone if you already have a label.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -1856,7 +1856,7 @@ export default function Example() {
 
 Group mutually exclusive views such as plan, model and split view.
 
-Give each option a unique value, a label with text or icons and an optional disabled flag. Name icon-only options with aria-label. Use arrows, Home and End to switch.
+Give each option a unique value, a label with text or icons and an optional disabled flag. Name icon-only options with aria-label. Press to reveal the glass, then drag and release to select. Escape cancels the drag. You can also use the arrow keys, Home and End.
 
 Accepts common `div` attributes and events.
 
@@ -3291,7 +3291,7 @@ The canvas positions each pin and tracks selection separately from power. The sw
 | `label` | `string` | Required | Tooltip and accessible name containing only the light name and current state. |
 | `on` | `boolean` | Required | Whether the device is on. |
 | `selected` | `boolean` | Required | Expand the switch in place when selected. |
-| `variant` | `'plan' \| 'room'` | Required | Use plan for flat, solid colors in 2D. Use room in 3D for a pearl white thumb that turns to clear glass on press. |
+| `variant` | `'plan' \| 'room'` | Required | Use plan for a solid white thumb in 2D or room for a pearl white thumb in 3D. Both turn to clear glass on press and return to white on release. |
 | `onSelect` | `() => void` | Required | Select the light on the first tap and preserve its power state. |
 | `onChange` | `(next: boolean) => void` | Required | Receive the next switch state. |
 | `disabled` | `boolean` | `false` | Allow selection for inspection and disable power changes. |
@@ -3363,7 +3363,7 @@ Drag right or press the right arrow to turn the light on. Drag left or press the
 | `icon` | `LucideIcon` | Required | Pass the icon component itself. |
 | `label` | `string` | Required | Use the light name for the tooltip and accessible name. Screen readers announce the switch state separately. |
 | `on` | `boolean` | Required | Whether the device is on. |
-| `variant` | `'plan' \| 'room'` | Required | Use plan for flat, solid colors in 2D. Use room in 3D for a pearl white thumb that turns to clear glass on press. |
+| `variant` | `'plan' \| 'room'` | Required | Use plan for a solid white thumb in 2D or room for a pearl white thumb in 3D. Both turn to clear glass on press and return to white on release. |
 | `onChange` | `(next: boolean) => void` | Required | Receive the next switch state. |
 | `disabled` | `boolean` | `false` | Disable interaction. |
 | `className` | `string` | — | Extra class on the root element. |

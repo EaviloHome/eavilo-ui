@@ -36,8 +36,13 @@ test('The standalone light switch follows a drag and allows Escape to cancel it'
   for (const cancel of [true, false]) {
     await page.mouse.move(x + width / 2 - 13, y + height / 2)
     await page.mouse.down()
+    const lens = room.locator('.clear-lens')
+    const glint = () => lens.evaluate((el) => getComputedStyle(el).backgroundImage)
+    const start = await glint()
     await page.mouse.move(x + width / 2 + 13, y + height / 2, { steps: 5 })
     await expect(room).toHaveAttribute('data-sliding', '')
+    await expect(lens).toHaveCSS('backdrop-filter', /url\(.*#lens/)
+    expect(await glint()).not.toBe(start)
     await expect(room).not.toBeChecked()
     if (cancel) await page.keyboard.press('Escape')
     await page.mouse.up()

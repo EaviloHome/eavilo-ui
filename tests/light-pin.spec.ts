@@ -43,7 +43,7 @@ test('A light opens in place before it can switch, with separate power and selec
   await expect(plan).toHaveAccessibleName('Desk lamp · Off')
 })
 
-test('A press grows the thumb to 115% in both views and keeps the plan flat', async ({ page }) => {
+test('Both views keep the rail fixed while the glass thumb grows to 115% on press', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/?lang=zh#/components/light-pin')
   for (const variant of ['plan', 'room']) {
@@ -52,20 +52,28 @@ test('A press grows the thumb to 115% in both views and keeps the plan flat', as
     const lens = button.locator('.clear-lens')
     await button.click()
     const resting = await settledWidth(solid)
+    const rail = button.locator('.rail-inner')
+    const bounds = await rail.boundingBox()
+    await expect(lens).toHaveCSS('opacity', '0')
+    await expect(lens).toHaveCSS('backdrop-filter', 'none')
     await button.hover()
     await page.mouse.down()
     await expect(button).toHaveAttribute('data-pressing', '')
     if (variant === 'plan') {
       await expect(solid).toHaveCSS('box-shadow', 'none')
       await expect(solid).toHaveCSS('background-image', 'none')
-      await expect(lens).toHaveCSS('background-image', 'none')
-    } else {
-      await expect(lens).toHaveCSS('opacity', '1')
-      await expect(solid).toHaveCSS('opacity', '0')
+      await expect(rail).toHaveCSS('background-image', 'none')
+      await expect(rail).toHaveCSS('box-shadow', 'none')
     }
+    await expect(lens).toHaveCSS('opacity', '1')
+    await expect(solid).toHaveCSS('opacity', '0')
+    await expect(lens).toHaveCSS('background-image', /radial-gradient/)
+    await expect(lens).toHaveCSS('backdrop-filter', /url\(.*#lens/)
+    expect(await rail.boundingBox()).toEqual(bounds)
     expect((await settledWidth(lens)) / resting).toBeCloseTo(1.15, 2)
     await page.mouse.up()
     await expect(solid).toHaveCSS('opacity', '1')
+    await expect(lens).toHaveCSS('backdrop-filter', 'none')
     expect(await settledWidth(solid)).toBeCloseTo(resting, 2)
   }
 })

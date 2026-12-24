@@ -1,4 +1,5 @@
 import { useImperativeHandle, useRef, type ComponentPropsWithRef, type ReactNode } from 'react'
+import { useSegmentGesture } from './useSegmentGesture.js'
 import { useIndicator } from './motion.js'
 
 type Native<Tag extends keyof React.JSX.IntrinsicElements> = ComponentPropsWithRef<Tag>
@@ -54,6 +55,8 @@ export function Segments<V extends string = string>({
   className,
   ref,
   onKeyDown,
+  onPointerDown,
+  onClickCapture,
   options,
   value,
   onValueChange,
@@ -61,6 +64,7 @@ export function Segments<V extends string = string>({
 }: SegmentsProps<V>) {
   const group = useRef<HTMLDivElement>(null)
   useImperativeHandle(ref, () => group.current!, [])
+  const gesture = useSegmentGesture()
   useIndicator(group, ':scope > [aria-pressed="true"]')
   return (
     <div
@@ -68,6 +72,16 @@ export function Segments<V extends string = string>({
       role="group"
       className={join('segments', className)}
       {...props}
+      onPointerDown={(event) => {
+        onPointerDown?.(event)
+        gesture.press(event)
+      }}
+      onClickCapture={(event) => {
+        if (event.detail && gesture.consumed.current) {
+          event.preventDefault()
+          event.stopPropagation()
+        } else onClickCapture?.(event)
+      }}
       onKeyDown={(event) => {
         onKeyDown?.(event)
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return

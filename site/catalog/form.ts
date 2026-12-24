@@ -271,11 +271,11 @@ export const form: Entry[] = [
       'Switch between on and off in a compact space.',
     ],
     usage: [
-      '用 label 描述控制对象。聚焦后按空格切换，新的布尔值由 onChange 返回。',
-      'Name the controlled feature with label. Press Space to toggle. onChange receives the next boolean.',
+      '用 label 描述控制对象。点按或按空格切换时，圆钮短暂呈现玻璃效果。onChange 立即返回新的开关状态。',
+      'Name the controlled feature with label. Tap or press Space to toggle. The thumb briefly turns to glass and onChange receives the new state immediately.',
     ],
     props: [p.accessible, p.checked, p.changeBool, p.disabled],
-    keywords: '切换 状态 kaiguan switch on off',
+    keywords: '切换 状态 玻璃 kaiguan switch on off glass',
   },
   {
     name: 'Switch',
@@ -287,15 +287,15 @@ export const form: Entry[] = [
       'Align a visible setting name with a switch in an inspector.',
     ],
     usage: [
-      '操作时只传回新的布尔值。开关逻辑可单独使用 Toggle，整行布局使用 Switch。',
-      'The callback receives a boolean. Use Toggle alone for compact controls and Switch for a labeled row.',
+      '右侧的开关使用 Toggle，切换时圆钮短暂呈现玻璃效果。change 接收新的开关状态。只需要开关时，可直接使用 Toggle。',
+      'The row uses Toggle. Its thumb briefly turns to glass when switched. The change callback receives the new state. Use Toggle alone if you already have a label.',
     ],
     props: [
       p.label,
       p.on,
       ['change', '(next: boolean) => void', null, '接收切换后的状态。', 'Receive the next state.'],
     ],
-    keywords: '设置 智能吸附 开关 toggle settings',
+    keywords: '设置 智能吸附 开关 玻璃 toggle settings glass',
     styles: ['fields'],
   },
   {

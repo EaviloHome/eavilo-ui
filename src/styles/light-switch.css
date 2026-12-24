@@ -1,4 +1,5 @@
 @import './pin-disc.css';
+@import './lens.css';
 
 /* Reserve the full hit area outside a canvas, including both ends of the rail. */
 .light-switch {
@@ -91,14 +92,13 @@
   box-sizing: border-box;
   opacity: var(--pin-clear);
   transform: scale(0.8125);
-  background: linear-gradient(174deg, #ffffff50, transparent 24% 76%, #ffffff32);
-  border: 1px solid #ffffff91;
-  box-shadow:
-    inset 0 1px 0.8px #ffffffaa,
-    inset 0 -1px 0.8px #ffffff60,
-    inset 0 0 2px #ffffff40,
-    0 3px 8px #05070b50,
-    0 1px 2px #05070b30;
+  --glint: calc(46% - var(--pin-value) * 14%);
+  --glint-y: calc(10% + var(--pin-value) * 4%);
+  background: var(--lens-round);
+  box-shadow: var(--lens-shadow);
+}
+.light-switch[data-pressing] .clear-lens {
+  backdrop-filter: var(--pin-lens, none);
 }
 .light-switch .face[data-picked='true'] :is(.coin-material, .clear-lens) {
   transform: scale(calc(0.8125 * var(--pin-press)));
@@ -186,7 +186,7 @@
 .light-switch[data-variant='plan'] .chassis {
   background: transparent;
 }
-.light-switch[data-variant='plan'] .face :is(.coin-material, .rail-inner, .rail-on, .clear-lens) {
+.light-switch[data-variant='plan'] .face :is(.coin-material, .rail-inner, .rail-on) {
   box-shadow: none;
 }
 .light-switch[data-variant='plan'] :is(.rail-inner, .coin-material) {
@@ -215,14 +215,6 @@
 .light-switch[data-variant='plan'] .right {
   color: var(--pin-ink);
 }
-.light-switch[data-variant='plan'] .clear-lens {
-  background: rgb(255 255 255 / 0.16);
-  border: 1.5px solid #ffffffed;
-}
-.light-switch[data-variant='plan'] .face[data-lit='true'] .clear-lens {
-  background: #fff8;
-  border-color: #fff;
-}
 .light-switch.picked:focus-visible .face::after {
   inset-inline: -17px;
 }
@@ -234,6 +226,9 @@
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   .light-switch[data-pressing] .face[data-picked='true'] {
     --pin-clear: 0;
+  }
+  .light-switch[data-pressing] .clear-lens {
+    backdrop-filter: none;
   }
   .light-switch[data-pressing] .coin-material {
     outline: 2px solid #4b4d55;

@@ -1,3 +1,5 @@
+@import './lens.css';
+
 /* The native thumb keeps a fixed hit box. Only its glass surface scales,
    so grabbing near an endpoint never changes the value under the pointer. */
 @media not (forced-colors: active) {
@@ -57,14 +59,8 @@
       /* Keep a clear window through the middle. The glint moves across
          the top edge as the thumb travels, including the mirrored half. */
       --glint: calc(46% - var(--slider-fraction, 0.5) * 14%);
-      --thumb-wash:
-        radial-gradient(ellipse 8% 11% at var(--glint) 12%, #fff6, transparent),
-        radial-gradient(ellipse 14% 9% at calc(var(--glint) - 10%) 13%, #fff3, transparent),
-        linear-gradient(172deg, #ffffff1a, transparent 34% 65%, #ffffff1a);
-      --thumb-shadow:
-        inset 0 0 0 0.45px #080a0e8c, inset 0 1px 0.5px #ffffff96, inset 0 -1px 0.45px #ffffff70,
-        inset 0.8px 0 1px #ffffff52, inset -0.8px 0 1px #ffffff47, inset 0 -3px 6px -3px #f7fbff45,
-        inset 0 3px 5px -3px #fff3, 0 4px 7px -1px #03040866, 0 1px 2px #03040821;
+      --thumb-wash: var(--lens-wash);
+      --thumb-shadow: var(--lens-shadow);
     }
     input.slider:dir(rtl):enabled:is(:active, [data-pressing]) {
       --glint: calc(32% + var(--slider-fraction, 0.5) * 14%);

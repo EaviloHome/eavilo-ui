@@ -1,3 +1,5 @@
+@import './lens.css';
+
 .row {
   display: flex;
   align-items: center;
@@ -83,6 +85,83 @@
   :is(.segments, .selection-track)[data-indicator]::before {
     outline: 2px solid Highlight;
     background: none;
+  }
+}
+
+/* The button labels are the backdrop. Only the optical layer sits above them.
+   The original plate still supplies the resting fill and LiquidSplit geometry. */
+.segments > button {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.segments[data-pressing] > button:enabled:not([aria-pressed='true']):hover {
+  background: transparent;
+}
+.segments[data-pressing]::before {
+  opacity: 0;
+}
+.segments[data-pressing]::before,
+.segments::after {
+  width: var(--segment-w, var(--indicator-w));
+  height: var(--segment-h, var(--indicator-h));
+  transform: translate3d(var(--segment-x, var(--indicator-x)), var(--segment-y, var(--indicator-y)), 0);
+}
+@media not (forced-colors: active) {
+  .segments:is([data-indicator], [data-pressing])::after {
+    --glint: var(--segment-glint, 38%);
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    border-radius: var(--indicator-radius, var(--pill));
+    background: var(--lens-wash) #ffffff13;
+    box-shadow: var(--lens-shadow);
+  }
+  .segments[data-pressing]:not(:has(> [data-liquid-anchor]))::after {
+    opacity: 1;
+    backdrop-filter: var(--segment-lens, none);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .segments[data-indicator]:not([data-snap])::before {
+    transition-property: transform, width, height, opacity;
+    transition-duration: 370ms, 330ms, 330ms, 115ms;
+  }
+  .segments[data-pressing]:not([data-snap])::before {
+    transition-duration: 270ms, 250ms, 250ms, 55ms;
+  }
+  .segments[data-sliding]:not([data-snap])::before {
+    transition: none;
+  }
+  .segments[data-pressing]::after {
+    width: calc(var(--segment-w, var(--indicator-w)) + 12px);
+    height: calc(var(--segment-h, var(--indicator-h)) + 12px);
+    top: -6px;
+    left: -6px;
+  }
+  .segments:not([data-snap])::after {
+    transition:
+      transform 270ms var(--ease),
+      width 250ms var(--ease),
+      height 250ms var(--ease),
+      top 250ms var(--ease),
+      left 250ms var(--ease),
+      opacity 120ms ease-out;
+  }
+  .segments[data-sliding]::after {
+    transition: opacity 100ms ease-out;
+  }
+}
+@media (forced-colors: active), (prefers-reduced-transparency: reduce) {
+  .segments[data-pressing]::after {
+    display: none;
+  }
+  .segments[data-pressing]::before {
+    opacity: 1;
   }
 }
 
