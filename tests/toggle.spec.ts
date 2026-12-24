@@ -257,3 +257,46 @@ test('The thumb stays solid in forced colors and with reduced transparency', asy
     await session.detach()
   }
 })
+
+for (const { slug } of sizes) {
+  for (const cached of [false, true]) {
+    test(`Hidden ${slug} ignores scripted clicks ${cached ? 'after' : 'before'} lens setup`, async ({
+      page,
+    }) => {
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto('/?lang=' + (slug === 'switch' ? 'en' : 'zh') + '#/components/' + slug)
+      const button = page.locator('[data-demo="' + slug + '"] button.switch')
+      await expect(button).toBeChecked()
+      if (cached) {
+        await button.click()
+        await expect(button).not.toBeChecked()
+        await expect(button).not.toHaveAttribute('data-pressing', '')
+      }
+      for (const hide of ['display', 'visibility'] as const) {
+        const state = await button.evaluate(async (el: HTMLButtonElement, hide) => {
+          const parent = el.parentElement!
+          const previous = parent.style[hide]
+          parent.style[hide] = hide === 'display' ? 'none' : 'hidden'
+          el.click()
+          const pressing = el.hasAttribute('data-pressing')
+          await new Promise(requestAnimationFrame)
+          parent.style[hide] = previous
+          return {
+            pressing,
+            checked: el.getAttribute('aria-checked'),
+            lens: !!el.style.getPropertyValue('--switch-lens'),
+          }
+        }, hide)
+        expect(errors).toEqual([])
+        expect(state).toEqual({ pressing: false, checked: String(!cached), lens: cached })
+      }
+      await button.evaluate((el: HTMLButtonElement) => el.click())
+      await expect(button).toBeChecked({ checked: cached })
+      await button.press('Space')
+      await expect(button).toBeChecked({ checked: !cached })
+      await expect(button).toBeFocused()
+      expect(errors).toEqual([])
+    })
+  }
+}

@@ -58,10 +58,9 @@ export function Language({ compact = false }: { compact?: boolean }) {
 function prepareSwitchLens(button: HTMLButtonElement) {
   if (button.style.getPropertyValue('--switch-lens')) return
   const thumb = button.firstElementChild as HTMLElement
-  button.style.setProperty(
-    '--switch-lens',
-    glassLens(button.ownerDocument, thumb.offsetWidth, thumb.offsetHeight),
-  )
+  const { offsetWidth: width, offsetHeight: height } = thumb
+  if (!width || !height) return
+  button.style.setProperty('--switch-lens', glassLens(button.ownerDocument, width, height))
 }
 
 export function Toggle({
@@ -114,9 +113,15 @@ export function Toggle({
           e.stopPropagation()
           return
         }
+        const button = e.currentTarget
+        // A scripted click can reach a hidden switch even after its lens is cached.
+        if (
+          !e.isTrusted &&
+          (!button.getClientRects().length || getComputedStyle(button).visibility !== 'visible')
+        )
+          return
         // The native button owns activation. Keep the lens up for the crossing
         // even when a tap starts and finishes within one frame.
-        const button = e.currentTarget
         prepareSwitchLens(button)
         window.clearTimeout(timer.current)
         button.dataset.pressing = ''
