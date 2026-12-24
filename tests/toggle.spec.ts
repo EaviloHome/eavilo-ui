@@ -80,10 +80,24 @@ test.describe('Touch with reduced motion', () => {
     viewport: { width: 320, height: 720 },
     reducedMotion: 'reduce',
   })
-  test('Repeated taps retain a stationary lens and a fixed target', async ({ page }) => {
+  test('Repeated taps retain a stationary lens and a fixed target', async ({ page, browserName }) => {
     await page.goto('/?lang=zh#/components/switch')
     const button = page.locator('[data-demo="switch"]').getByRole('switch', { name: '智能吸附' })
-    const box = await button.boundingBox()
+    await button.scrollIntoViewIfNeeded()
+    await page.evaluate(() => document.fonts.ready)
+    const box = (await button.boundingBox())!
+    if (browserName === 'chromium') {
+      const session = await page.context().newCDPSession(page)
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
+      })
+      await expect.poll(() => lens(button)).toMatchObject({ opacity: '1', transform: 'none' })
+      await session.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] })
+      await expect.poll(() => lens(button)).toMatchObject({ opacity: '0', filter: 'none' })
+      await expect(button).toBeChecked()
+      await session.detach()
+    }
     for (const checked of [false, true]) {
       await button.tap()
       await expect(button).toBeChecked({ checked })
@@ -91,4 +105,32 @@ test.describe('Touch with reduced motion', () => {
       expect(await button.boundingBox()).toEqual(box)
     }
   })
+})
+
+test('The thumb stays solid in forced colors and with reduced transparency', async ({
+  page,
+  browserName,
+}) => {
+  await page.goto('/?lang=en#/components/switch')
+  const button = page.locator('[data-demo="switch"]').getByRole('switch')
+  const solid = async () => {
+    await button.hover()
+    await page.mouse.down()
+    await expect.poll(async () => (await lens(button)).filter).toBe('none')
+    await expect(button.locator('span')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await page.mouse.up()
+  }
+  await page.emulateMedia({ forcedColors: 'active' })
+  await solid()
+  if (browserName === 'chromium') {
+    const session = await page.context().newCDPSession(page)
+    await session.send('Emulation.setEmulatedMedia', {
+      features: [
+        { name: 'forced-colors', value: 'none' },
+        { name: 'prefers-reduced-transparency', value: 'reduce' },
+      ],
+    })
+    await solid()
+    await session.detach()
+  }
 })

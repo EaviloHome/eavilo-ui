@@ -271,7 +271,7 @@ export const form: Entry[] = [
       'Switch between on and off in a compact space.',
     ],
     usage: [
-      '用 label 描述控制对象。点按或按空格切换时，圆钮短暂呈现玻璃效果。onChange 立即返回新的开关状态。',
+      '用 label 描述控制对象。点按或按空格切换时，圆钮短暂呈现玻璃效果。onChange 会立即收到新的开关状态。',
       'Name the controlled feature with label. Tap or press Space to toggle. The thumb briefly turns to glass and onChange receives the new state immediately.',
     ],
     props: [p.accessible, p.checked, p.changeBool, p.disabled],

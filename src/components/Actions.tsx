@@ -1,4 +1,11 @@
-import { useEffect, useRef, type ReactNode, type ButtonHTMLAttributes, type Ref } from 'react'
+import {
+  useEffect,
+  useRef,
+  type ReactNode,
+  type ButtonHTMLAttributes,
+  type PointerEvent,
+  type Ref,
+} from 'react'
 import { ChevronDown, Languages, type LucideIcon } from 'lucide-react'
 import { setLocale, useLocale } from '../locale.js'
 import { languages } from '../languages.js'
@@ -55,8 +62,12 @@ export function Language({ compact = false }: { compact?: boolean }) {
 }
 
 function prepareSwitchLens(button: HTMLButtonElement) {
-  if (!button.matches(':disabled') && !button.style.getPropertyValue('--switch-lens'))
+  if (!button.style.getPropertyValue('--switch-lens'))
     button.style.setProperty('--switch-lens', glassLens(button.ownerDocument, 18, 18))
+}
+
+function endSwitchPress(e: PointerEvent<HTMLButtonElement>) {
+  if (e.isPrimary) delete e.currentTarget.dataset.held
 }
 
 export function Toggle({
@@ -81,8 +92,16 @@ export function Toggle({
       aria-label={label}
       className="switch"
       onPointerDown={(e) => {
-        if (e.isPrimary && e.button === 0) prepareSwitchLens(e.currentTarget)
+        const button = e.currentTarget
+        if (!e.isPrimary || e.button !== 0 || button.matches(':disabled')) return
+        prepareSwitchLens(button)
+        // A direct touch may never match :active. Keep the browser's implicit
+        // capture so scrolling can still cancel the press without toggling.
+        if (e.pointerType !== 'mouse') button.dataset.held = ''
       }}
+      onPointerUp={endSwitchPress}
+      onPointerCancel={endSwitchPress}
+      onLostPointerCapture={endSwitchPress}
       onKeyDown={(e) => {
         if (e.key === ' ') prepareSwitchLens(e.currentTarget)
       }}

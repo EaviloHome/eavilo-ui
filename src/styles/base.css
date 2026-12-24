@@ -588,10 +588,10 @@
       transform 420ms cubic-bezier(0.22, 1.32, 0.32, 1),
       opacity 160ms ease-out;
   }
-  .switch:enabled:is(:active, [data-pressing]) > span {
-    background-color: transparent;
+  .switch:enabled:is(:active, [data-pressing], [data-held]) > span {
+    background-color: var(--switch-pressed, transparent);
   }
-  .switch:enabled:is(:active, [data-pressing]) > span::after {
+  .switch:enabled:is(:active, [data-pressing], [data-held]) > span::after {
     opacity: 1;
     backdrop-filter: var(--switch-lens, none);
     transition:
@@ -599,14 +599,15 @@
       opacity 130ms ease-out;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .switch:enabled:is(:active, [data-pressing]) > span::after {
+    .switch:enabled:is(:active, [data-pressing], [data-held]) > span::after {
       transform: scale(1.55);
     }
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .switch:enabled:is(:active, [data-pressing]) > span {
-    background-color: var(--switch-color);
+  .switch > span {
+    --switch-pressed: var(--switch-color);
+    --switch-lens: none;
   }
   .switch > span::after {
     display: none;
