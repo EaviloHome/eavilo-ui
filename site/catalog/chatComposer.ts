@@ -10,8 +10,8 @@ export const chatComposer: Entry = {
     'Compose a message with attachments, references, a model picker and optional voice dictation.',
   ],
   usage: [
-    '输入 @ 搜索引用，用方向键选择，Enter 确认。Esc 关闭列表或移除最后一条引用。Enter 发送，Shift+Enter 换行。可选择、拖入或粘贴文件。消息和附件仅在本地预览，点击引号可引用上一条消息或其中选中的文字。点击麦克风后，浏览器可能将音频发送至其语音识别服务。',
-    'Type @ to find references, use the arrow keys to choose and press Enter to confirm. Escape dismisses suggestions, then removes the last reference. Enter sends and Shift+Enter adds a line. Choose, drop or paste files. Messages and attachments stay in the preview. Click the quote icon to reply to the last message or a selected passage. Clicking the microphone may send audio to your browser’s speech service.',
+    '输入 @ 搜索引用，用方向键选择，Enter 确认。Esc 关闭列表或移除最后一条引用。Enter 发送，Shift+Enter 换行。可选择、拖入或粘贴文件。图片和视频只显示缩略图，音频只显示图标，点击即可预览。消息和附件仅在本地预览，点击引号可引用上一条消息或其中选中的文字。点击麦克风后，浏览器可能将音频发送至其语音识别服务。',
+    'Type @ to find references, use the arrow keys to choose and press Enter to confirm. Escape dismisses suggestions, then removes the last reference. Enter sends and Shift+Enter adds a line. Choose, drop or paste files. Images and videos appear as thumbnails and audio files as icons. Select one to preview it. Messages and attachments stay in the preview. Click the quote icon to reply to the last message or a selected passage. Clicking the microphone may send audio to your browser’s speech service.',
   ],
   props: [
     [

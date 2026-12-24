@@ -102,8 +102,14 @@ test('Picked, dropped and pasted files share a removable tray and an accessible 
   await button('Attach files').click()
   await (await chooser).setFiles('public/examples/grove.webp')
   const preview = button('Preview image grove.webp')
+  const tray = root.getByRole('group', { name: 'Attachments' })
+  await expect(tray).toHaveText('')
+  await preview.hover()
+  await expect(page.getByRole('tooltip')).toHaveText('Preview image')
+  await expect(button('Remove attachment grove.webp')).toHaveAttribute('data-tip', 'Remove attachment')
   await preview.click()
   await expect(page.getByRole('dialog').locator('img')).toBeVisible()
+  await expect(page.getByRole('dialog')).not.toContainText('grove.webp')
   await page.keyboard.press('Escape')
   await expect(preview).toBeFocused()
   await button('Remove attachment grove.webp').click()
@@ -116,6 +122,8 @@ test('Picked, dropped and pasted files share a removable tray and an accessible 
     el.dispatchEvent(new DragEvent('drop', { bubbles: true, dataTransfer: data }))
   })
   await expect(root.locator('.chat-file')).toHaveCount(1)
+  await expect(tray).toContainText('note.txt')
+  await expect(tray.getByRole('status')).toHaveText('3 B')
   const paste = () =>
     field.evaluate((el) => {
       const data = new DataTransfer()
@@ -131,6 +139,44 @@ test('Picked, dropped and pasted files share a removable tray and an accessible 
   await expect(page.locator('.doc-preview .hint')).toContainText('note.txt · pasted.txt')
   await expect(root.getByRole('alert')).toHaveCount(0)
   await expect(root.locator('.chat-file')).toHaveCount(0)
+})
+
+test('Media stays compact next to a document, including when a preview cannot load', async ({
+  page,
+}) => {
+  const { root, button } = await open(page)
+  const file = (name: string, mimeType: string) => ({ name, mimeType, buffer: Buffer.from('test') })
+  await root
+    .locator('input[type=file]')
+    .setInputFiles([
+      file('recording.mp3', 'audio/mpeg'),
+      file('clip.mp4', 'video/mp4'),
+      file('damaged.png', 'image/png'),
+      file('notes.txt', 'text/plain'),
+    ])
+  const items = root.locator('.chat-file')
+  await expect(items).toHaveText(['', '', '', /notes\.txt4\sB/])
+  await expect(button('Remove attachment clip.mp4')).toBeAttached()
+  await expect(items.nth(2).locator('svg.lucide-image-off')).toBeVisible()
+  await button('Preview audio recording.mp3').click()
+  await expect(page.getByRole('dialog').locator('audio[controls]')).toBeVisible()
+  await page.keyboard.press('Escape')
+  expect(await items.first().evaluate((el) => el.clientWidth)).toBeLessThan(100)
+})
+
+test('Image uploads show only the transfer status until retry succeeds', async ({ page }) => {
+  const { root, button, send } = await open(page, '/upload')
+  await root.locator('input[type=file]').setInputFiles('public/examples/grove.webp')
+  const tray = root.getByRole('group', { name: 'Attachments' })
+  await expect(tray).toHaveText('Upload failed')
+  await expect(send).toBeDisabled()
+  const retry = button('Retry upload grove.webp')
+  await expect(retry).toHaveAttribute('data-tip', 'Retry upload')
+  await retry.click()
+  await expect(tray).toHaveText(/^\d+%$/)
+  await expect(send).toBeEnabled()
+  await expect(tray).toHaveText('')
+  await expect(button('Preview image grove.webp')).toBeVisible()
 })
 
 test('Failed and pending uploads block sending until retry or removal, then Stop restores editing', async ({
@@ -191,6 +237,12 @@ test('Touch reference and model pickers fit a narrow pane and keep the draft', a
     expect(await root.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
     await button('Remove reference Reading nook').tap()
     await expect(field).toBeFocused()
+    await root.locator('input[type=file]').setInputFiles('public/examples/grove.webp')
+    await button('Preview image grove.webp').tap()
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).tap()
+    await button('Remove attachment grove.webp').tap()
+    await expect(root.locator('.chat-file')).toHaveCount(0)
+    await expect(field).toHaveValue('灯光')
   } finally {
     await context.close()
   }

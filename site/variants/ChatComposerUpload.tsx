@@ -46,8 +46,8 @@ export default function Example() {
         {busy
           ? t('正在模拟生成，点停止可继续编辑。', 'Simulating a response. Press Stop to edit again.')
           : t(
-              '选择图片或 TXT 文件试用。首次上传会模拟失败，点击重试即可完成。文件仅保留在本地。',
-              'Choose an image or TXT file. The first upload simulates a failure. Retry to finish. Files stay on this device.',
+              '选择图片或 TXT 文件试用。点击缩略图可预览图片。首次上传会模拟失败，点击重试即可完成。文件仅保留在本地。',
+              'Choose an image or TXT file. Select the thumbnail to preview an image. The first upload simulates a failure. Retry to finish. Files stay on this device.',
             )}
       </Hint>
     </Stack>

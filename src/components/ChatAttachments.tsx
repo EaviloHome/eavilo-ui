@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { FileText, RotateCw, X } from 'lucide-react'
+import { AudioLines, FileText, ImageOff, RotateCw, Video, X } from 'lucide-react'
 import { useLocale } from '../locale.js'
 import { Icon } from './Actions.js'
 import { Dialog } from './Overlays.js'
@@ -119,39 +119,70 @@ function fileSize(bytes: number) {
   return Math.round(bytes * 10) / 10 + '\u00a0' + units[i]
 }
 
-function FilePreview({ file, disabled }: { file: File; disabled: boolean }) {
+function mediaKind(file: File) {
+  if (file.type.startsWith('image/')) return 'image'
+  if (file.type.startsWith('video/')) return 'video'
+  if (file.type.startsWith('audio/')) return 'audio'
+}
+
+function MediaPreview({
+  file,
+  kind,
+  disabled,
+}: {
+  file: File
+  kind: 'image' | 'video' | 'audio'
+  disabled: boolean
+}) {
   const { t } = useLocale()
   const [src, setSrc] = useState('')
   const [open, setOpen] = useState(false)
   useEffect(() => {
-    if (!file.type.startsWith('image/')) return
     const url = URL.createObjectURL(file)
     setSrc(url)
     return () => URL.revokeObjectURL(url)
   }, [file])
-  if (!src)
+  if (!src) {
+    const Glyph = kind === 'image' ? ImageOff : kind === 'video' ? Video : AudioLines
     return (
       <span className="chat-file-thumb">
-        <FileText aria-hidden size={20} />
+        <Glyph aria-hidden size={20} />
       </span>
     )
-  const label = t('预览图片 ', 'Preview image ') + file.name
+  }
+  const label = {
+    image: t('预览图片', 'Preview image'),
+    video: t('预览视频', 'Preview video'),
+    audio: t('预览音频', 'Preview audio'),
+  }[kind]
   return (
     <>
       <button
         className="chat-file-thumb"
         type="button"
-        aria-label={label}
+        aria-label={label + ' ' + file.name}
         aria-haspopup="dialog"
         data-tip={label}
         disabled={disabled}
         onClick={() => setOpen(true)}
       >
-        <img src={src} onError={() => setSrc('')} alt="" draggable={false} />
+        {kind === 'image' ? (
+          <img src={src} onError={() => setSrc('')} alt="" draggable={false} />
+        ) : kind === 'video' ? (
+          <video src={src} muted playsInline preload="metadata" onError={() => setSrc('')} />
+        ) : (
+          <AudioLines aria-hidden size={20} />
+        )}
       </button>
       {open && (
-        <Dialog title={file.name} className="chat-file-preview" onClose={() => setOpen(false)}>
-          <img src={src} alt={file.name} />
+        <Dialog title={label} className="chat-file-preview" onClose={() => setOpen(false)}>
+          {kind === 'image' ? (
+            <img src={src} alt={file.name} />
+          ) : kind === 'video' ? (
+            <video src={src} controls playsInline />
+          ) : (
+            <audio src={src} controls />
+          )}
         </Dialog>
       )}
     </>
@@ -235,38 +266,51 @@ export function useChatFiles(options: FileOptions) {
         {files.length > 0 && (
           <div className="chat-files" role="group" aria-label={t('附件', 'Attachments')}>
             {files.map((file) => {
+              const media = mediaKind(file)
               const state = upload && transfers.get(file)
-              const working = upload && !state?.id && !state?.failed
+              const status = state?.failed
+                ? t('上传失败', 'Upload failed')
+                : upload && !state?.id
+                  ? state?.progress === undefined
+                    ? t('上传中…', 'Uploading…')
+                    : state.progress + '%'
+                  : !media && fileSize(file.size)
+              const action = (label: string) => ({
+                label: media ? label : label + ' ' + file.name,
+                'aria-label': label + ' ' + file.name,
+              })
               return (
-                <div className="chat-file" key={fileKey(file)} data-tools>
-                  <FilePreview file={file} disabled={disabled} />
-                  <span className="chat-file-info">
-                    <FileName name={file.name} />
-                    <span className={'numeric ' + (state?.failed ? 'danger' : 'muted')} role="status">
-                      {state?.failed
-                        ? t('上传失败', 'Upload failed')
-                        : working
-                          ? state?.progress === undefined
-                            ? t('上传中…', 'Uploading…')
-                            : state.progress + '%'
-                          : fileSize(file.size)}
+                <div className="chat-file" key={fileKey(file)} data-media={media} data-tools>
+                  {media ? (
+                    <MediaPreview file={file} kind={media} disabled={disabled} />
+                  ) : (
+                    <span className="chat-file-thumb">
+                      <FileText aria-hidden size={20} />
                     </span>
-                  </span>
+                  )}
+                  {status && (
+                    <span className="chat-file-info">
+                      {!media && <FileName name={file.name} />}
+                      <span className={'numeric ' + (state?.failed ? 'danger' : 'muted')} role="status">
+                        {status}
+                      </span>
+                    </span>
+                  )}
                   {state?.failed && (
                     <Icon
                       className="small"
                       size={16}
                       icon={RotateCw}
-                      label={t('重试上传 ', 'Retry upload ') + file.name}
+                      {...action(t('重试上传', 'Retry upload'))}
                       disabled={disabled}
                       onClick={() => retry(file)}
                     />
                   )}
                   <Icon
-                    className="small"
+                    className="small chat-file-remove"
                     size={16}
                     icon={X}
-                    label={t('移除附件 ', 'Remove attachment ') + file.name}
+                    {...action(t('移除附件', 'Remove attachment'))}
                     disabled={disabled}
                     onClick={() => {
                       setIssues([])

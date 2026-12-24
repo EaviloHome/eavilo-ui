@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.6`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.7`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -669,7 +669,7 @@ export default function Example() {
 
 Compose a message with attachments, references, a model picker and optional voice dictation.
 
-Type @ to find references, use the arrow keys to choose and press Enter to confirm. Escape dismisses suggestions, then removes the last reference. Enter sends and Shift+Enter adds a line. Choose, drop or paste files. Messages and attachments stay in the preview. Click the quote icon to reply to the last message or a selected passage. Clicking the microphone may send audio to your browser’s speech service.
+Type @ to find references, use the arrow keys to choose and press Enter to confirm. Escape dismisses suggestions, then removes the last reference. Enter sends and Shift+Enter adds a line. Choose, drop or paste files. Images and videos appear as thumbnails and audio files as icons. Select one to preview it. Messages and attachments stay in the preview. Click the quote icon to reply to the last message or a selected passage. Clicking the microphone may send audio to your browser’s speech service.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -852,8 +852,8 @@ export default function Example() {
         {busy
           ? t('正在模拟生成，点停止可继续编辑。', 'Simulating a response. Press Stop to edit again.')
           : t(
-              '选择图片或 TXT 文件试用。首次上传会模拟失败，点击重试即可完成。文件仅保留在本地。',
-              'Choose an image or TXT file. The first upload simulates a failure. Retry to finish. Files stay on this device.',
+              '选择图片或 TXT 文件试用。点击缩略图可预览图片。首次上传会模拟失败，点击重试即可完成。文件仅保留在本地。',
+              'Choose an image or TXT file. Select the thumbnail to preview an image. The first upload simulates a failure. Retry to finish. Files stay on this device.',
             )}
       </Hint>
     </Stack>
