@@ -90,6 +90,7 @@ export function useSwitchDrag({ checked, enabled, onChange, parts, hold, release
     if (!g.sliding && Math.hypot(x, y) >= 4) {
       if (Math.abs(x) <= Math.abs(y)) return finish(true)
       g.sliding = true
+      if (enabled && !end) g.button.dataset.sliding = ''
     }
     const position = clamp(g.from + x / g.travel)
     if (end) {
@@ -98,7 +99,6 @@ export function useSwitchDrag({ checked, enabled, onChange, parts, hold, release
       const next = position > 0.5
       if (commit && position !== 0.5 && next !== checked) onChange(next)
     } else if (enabled && g.sliding) {
-      g.button.dataset.sliding = ''
       g.button.style.setProperty('--progress', String(position))
     }
   }

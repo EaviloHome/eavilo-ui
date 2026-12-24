@@ -61,14 +61,12 @@ export function Slider({
         if (!field.style.getPropertyValue('--thumb-lens'))
           field.style.setProperty('--thumb-lens', glassLens(field.ownerDocument, 28, 18))
       } else {
-        view.addEventListener(
-          'pointermove',
-          (move) => {
-            if (move.pointerId === event.pointerId && Math.abs(move.clientX - event.clientX) > 2)
-              field.dataset.dragging = ''
-          },
-          { capture: true, signal },
-        )
+        const markDrag = (move: PointerEvent) => {
+          if (move.pointerId !== event.pointerId || Math.abs(move.clientX - event.clientX) <= 2) return
+          field.dataset.dragging = ''
+          view.removeEventListener('pointermove', markDrag, true)
+        }
+        view.addEventListener('pointermove', markDrag, { capture: true, signal })
       }
       const finish = (end: PointerEvent) => {
         if (end.pointerId !== event.pointerId) return
