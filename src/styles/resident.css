@@ -79,6 +79,7 @@
   color: var(--muted);
 }
 :is(.device-row, .devices-panel) .switch {
+  --switch-travel: 14px;
   position: relative;
   min-width: 36px;
   width: 36px;
@@ -88,9 +89,6 @@
 :is(.device-row, .devices-panel) .switch > span {
   width: 16px;
   height: 16px;
-}
-:is(.device-row, .devices-panel) .switch[aria-checked='true'] > span {
-  transform: translateX(14px);
 }
 :is(.device-row, .devices-panel) .switch::before {
   position: absolute;

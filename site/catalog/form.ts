@@ -271,11 +271,11 @@ export const form: Entry[] = [
       'Switch between on and off in a compact space.',
     ],
     usage: [
-      '用 label 描述控制对象。点按或按空格切换时，圆钮短暂呈现玻璃效果。onChange 会立即收到新的开关状态。',
-      'Name the controlled feature with label. Tap or press Space to toggle. The thumb briefly turns to glass and onChange receives the new state immediately.',
+      '用 label 描述控制对象。点按或按空格切换，也可以左右拖动玻璃圆钮。拖过中点后松手，onChange 才会收到新状态。拖回原侧或按 Esc 取消。',
+      'Name the controlled feature with label. Tap or press Space to toggle, or drag the glass thumb past the midpoint and release. A drag calls onChange only on release. Drag back or press Escape to cancel.',
     ],
     props: [p.accessible, p.checked, p.changeBool, p.disabled],
-    keywords: '切换 状态 玻璃 kaiguan switch on off glass',
+    keywords: '切换 状态 玻璃 拖动 kaiguan switch on off glass drag',
   },
   {
     name: 'Switch',
@@ -287,15 +287,15 @@ export const form: Entry[] = [
       'Align a visible setting name with a switch in an inspector.',
     ],
     usage: [
-      '右侧的开关使用 Toggle，切换时圆钮短暂呈现玻璃效果。change 接收新的开关状态。只需要开关时，可直接使用 Toggle。',
-      'The row uses Toggle. Its thumb briefly turns to glass when switched. The change callback receives the new state. Use Toggle alone if you already have a label.',
+      '点按右侧的开关，或按住玻璃圆钮向右拖动开启、向左拖动关闭。拖过中点后松手生效，拖回原侧或按 Esc 取消。只需要开关时，可直接使用 Toggle。',
+      'Tap the switch, or drag the glass thumb right to turn it on and left to turn it off. Release past the midpoint to switch. Drag back or press Escape to cancel. Use Toggle alone if you already have a label.',
     ],
     props: [
       p.label,
       p.on,
       ['change', '(next: boolean) => void', null, '接收切换后的状态。', 'Receive the next state.'],
     ],
-    keywords: '设置 智能吸附 开关 玻璃 toggle settings glass',
+    keywords: '设置 智能吸附 开关 玻璃 拖动 toggle settings glass drag',
     styles: ['fields'],
   },
   {

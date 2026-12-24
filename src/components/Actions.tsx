@@ -1,16 +1,10 @@
-import {
-  useEffect,
-  useRef,
-  type ReactNode,
-  type ButtonHTMLAttributes,
-  type PointerEvent,
-  type Ref,
-} from 'react'
+import { useEffect, useRef, type ReactNode, type ButtonHTMLAttributes, type Ref } from 'react'
 import { ChevronDown, Languages, type LucideIcon } from 'lucide-react'
 import { setLocale, useLocale } from '../locale.js'
 import { languages } from '../languages.js'
 import { Select } from './Select.js'
 import { Button } from './Primitives.js'
+import { useSwitchDrag } from './useSwitchDrag.js'
 import { glassLens } from './sliderLens.js'
 export type IconProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   icon: LucideIcon
@@ -66,10 +60,6 @@ function prepareSwitchLens(button: HTMLButtonElement) {
     button.style.setProperty('--switch-lens', glassLens(button.ownerDocument, 18, 18))
 }
 
-function endSwitchPress(e: PointerEvent<HTMLButtonElement>) {
-  if (e.isPrimary) delete e.currentTarget.dataset.held
-}
-
 export function Toggle({
   label,
   checked,
@@ -83,6 +73,25 @@ export function Toggle({
 }) {
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
+  const { events, consumed, drag } = useSwitchDrag({
+    checked,
+    enabled: !disabled,
+    onChange,
+    measure(button) {
+      const track = button.getBoundingClientRect()
+      const thumb = button.firstElementChild!.getBoundingClientRect()
+      return { track, thumb, travel: track.width - track.height }
+    },
+    hold(button) {
+      window.clearTimeout(timer.current)
+      delete button.dataset.pressing
+      prepareSwitchLens(button)
+      button.dataset.held = ''
+    },
+    release(button) {
+      delete button.dataset.held
+    },
+  })
   return (
     <button
       role="switch"
@@ -91,21 +100,20 @@ export function Toggle({
       aria-checked={checked}
       aria-label={label}
       className="switch"
-      onPointerDown={(e) => {
-        const button = e.currentTarget
-        if (!e.isPrimary || e.button !== 0 || button.matches(':disabled')) return
-        prepareSwitchLens(button)
-        // A direct touch may never match :active. Keep the browser's implicit
-        // capture so scrolling can still cancel the press without toggling.
-        if (e.pointerType !== 'mouse') button.dataset.held = ''
+      {...events}
+      onContextMenu={(e) => {
+        if (drag.current) e.preventDefault()
       }}
-      onPointerUp={endSwitchPress}
-      onPointerCancel={endSwitchPress}
-      onLostPointerCapture={endSwitchPress}
       onKeyDown={(e) => {
-        if (e.key === ' ') prepareSwitchLens(e.currentTarget)
+        if (drag.current && (e.key === ' ' || e.key === 'Enter')) e.preventDefault()
+        else if (e.key === ' ') prepareSwitchLens(e.currentTarget)
       }}
       onClick={(e) => {
+        if (e.detail && consumed.current) {
+          e.preventDefault()
+          e.stopPropagation()
+          return
+        }
         // The native button owns activation. Keep the lens up for the crossing
         // even when a tap starts and finishes within one frame.
         const button = e.currentTarget

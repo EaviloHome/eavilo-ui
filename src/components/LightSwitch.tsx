@@ -1,5 +1,6 @@
-import { memo, useLayoutEffect, useRef, type CSSProperties, type PointerEvent, type Ref } from 'react'
+import { memo, useLayoutEffect, useRef, type CSSProperties, type Ref } from 'react'
 import type { LucideIcon } from 'lucide-react'
+import { useSwitchDrag } from './useSwitchDrag.js'
 import { PinDisc } from './PinDisc.js'
 import { glassLens } from './sliderLens.js'
 
@@ -26,17 +27,6 @@ export type LightPinSelection = {
   deviceId?: string
 }
 
-type Gesture = {
-  button: HTMLButtonElement
-  id: number
-  x: number
-  y: number
-  travel: number
-  from: number
-  axis?: 'x' | 'y'
-  listeners: AbortController
-}
-
 const activationKeys = ['Enter', ' ']
 const directionKeys = ['ArrowLeft', 'ArrowRight']
 
@@ -55,8 +45,6 @@ export function LightSwitchControl({
 }: LightSwitchProps & { pin?: LightPinSelection }) {
   const selected = pin?.selected ?? true
   const face = useRef<HTMLSpanElement>(null)
-  const drag = useRef<Gesture | null>(null)
-  const consumed = useRef(false)
   const press = useRef<{ el: HTMLButtonElement; start: number; timer?: number } | null>(null)
   const enabled = selected && !disabled
 
@@ -81,79 +69,30 @@ export function LightSwitchControl({
     press.current = { el, start: performance.now() }
     el.setAttribute('data-pressing', '')
   }
-  function finish(cancel = false) {
-    const g = drag.current
-    if (g) {
-      drag.current = null
-      g.listeners.abort()
-      consumed.current = cancel || !!g.axis
-      g.button.removeAttribute('data-sliding')
-      g.button.style.removeProperty('--progress')
-      if (g.button.hasPointerCapture(g.id)) g.button.releasePointerCapture(g.id)
-    }
-    release(cancel)
-  }
-  useLayoutEffect(() => () => finish(true), [pin?.deviceId, variant, selected, disabled])
-
-  function start(e: PointerEvent<HTMLButtonElement>) {
-    if (!e.isPrimary || e.button !== 0 || drag.current || e.currentTarget.matches(':disabled')) return
-    consumed.current = false
-    const button = e.currentTarget
-    const surface = face.current!
-    const rect = surface.getBoundingClientRect()
-    const thumb = surface.querySelector('.coin')!.getBoundingClientRect()
-    // The 26 px travel scales with the 32 px face. The glass scales independently.
-    const travel = rect.width * (26 / 32)
-    const from = 0.5 + (thumb.x + thumb.width / 2 - rect.x - rect.width / 2) / travel
-    const listeners = new AbortController()
-    drag.current = {
-      button,
-      id: e.pointerId,
-      x: e.clientX,
-      y: e.clientY,
-      travel,
-      from: Math.min(1, Math.max(0, from)),
-      listeners,
-    }
-    button.setPointerCapture(e.pointerId)
-    // Moving focus from another control to this button must not cancel the tap.
-    window.addEventListener('blur', () => finish(true), { signal: listeners.signal })
-    window.addEventListener(
-      'keydown',
-      (event) => {
-        if (event.key === 'Escape') {
-          event.preventDefault()
-          event.stopPropagation()
-          finish(true)
-        }
-      },
-      { signal: listeners.signal, capture: true },
-    )
-    if (enabled) hold(button)
-  }
-  function move(e: PointerEvent<HTMLButtonElement>, end: boolean) {
-    const g = drag.current
-    if (!g || g.id !== e.pointerId) return
-    const x = e.clientX - g.x,
-      y = e.clientY - g.y
-    if (!g.axis && Math.hypot(x, y) > 5) {
-      g.axis = Math.abs(x) > Math.abs(y) ? 'x' : 'y'
-      if (g.axis === 'y') release(true)
-    }
-    const position = Math.min(1, Math.max(0, g.from + x / g.travel))
-    if (end) {
-      const commit = enabled && g.axis === 'x' && Math.abs(x) > Math.abs(y)
-      finish(g.axis === 'y')
-      const next = position > 0.5
-      if (commit && next !== on) onChange(next)
-    } else if (enabled && g.axis === 'x') {
-      g.button.setAttribute('data-sliding', '')
-      g.button.style.setProperty('--progress', String(position))
-    }
-  }
-  function cancel(e: PointerEvent<HTMLButtonElement>) {
-    if (drag.current?.id === e.pointerId) finish(true)
-  }
+  const { drag, consumed, finish, events } = useSwitchDrag({
+    checked: on,
+    enabled,
+    onChange,
+    hold,
+    release: (_, cancel) => release(cancel),
+    measure: () => {
+      const surface = face.current!
+      const track = surface.getBoundingClientRect()
+      // The 26px travel scales with the 32px face, independently of the lens.
+      return {
+        track,
+        thumb: surface.querySelector('.coin')!.getBoundingClientRect(),
+        travel: track.width * (26 / 32),
+      }
+    },
+  })
+  useLayoutEffect(
+    () => () => {
+      finish(true)
+      release(true)
+    },
+    [pin?.deviceId, variant, selected, disabled],
+  )
 
   return (
     <button
@@ -180,11 +119,7 @@ export function LightSwitchControl({
       aria-current={pin?.selected || undefined}
       aria-pressed={pin?.selected ? on : undefined}
       aria-disabled={(pin?.selected && disabled) || undefined}
-      onPointerDown={start}
-      onPointerMove={(e) => move(e, false)}
-      onPointerUp={(e) => move(e, true)}
-      onLostPointerCapture={cancel}
-      onPointerCancel={cancel}
+      {...events}
       onContextMenu={(e) => {
         if (drag.current) e.preventDefault()
       }}
