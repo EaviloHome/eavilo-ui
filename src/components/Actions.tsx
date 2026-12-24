@@ -56,8 +56,12 @@ export function Language({ compact = false }: { compact?: boolean }) {
 }
 
 function prepareSwitchLens(button: HTMLButtonElement) {
-  if (!button.style.getPropertyValue('--switch-lens'))
-    button.style.setProperty('--switch-lens', glassLens(button.ownerDocument, 18, 18))
+  if (button.style.getPropertyValue('--switch-lens')) return
+  const thumb = button.firstElementChild as HTMLElement
+  button.style.setProperty(
+    '--switch-lens',
+    glassLens(button.ownerDocument, thumb.offsetWidth, thumb.offsetHeight),
+  )
 }
 
 export function Toggle({
@@ -77,11 +81,7 @@ export function Toggle({
     checked,
     enabled: !disabled,
     onChange,
-    measure(button) {
-      const track = button.getBoundingClientRect()
-      const thumb = button.firstElementChild!.getBoundingClientRect()
-      return { track, thumb, travel: track.width - track.height }
-    },
+    parts: (button) => ({ track: button, thumb: button.firstElementChild! }),
     hold(button) {
       window.clearTimeout(timer.current)
       delete button.dataset.pressing

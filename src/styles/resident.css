@@ -79,7 +79,7 @@
   color: var(--muted);
 }
 :is(.device-row, .devices-panel) .switch {
-  --switch-travel: 14px;
+  --switch-travel: 8px;
   position: relative;
   min-width: 36px;
   width: 36px;
@@ -87,8 +87,7 @@
   padding: 3px;
 }
 :is(.device-row, .devices-panel) .switch > span {
-  width: 16px;
-  height: 16px;
+  height: 14px;
 }
 :is(.device-row, .devices-panel) .switch::before {
   position: absolute;

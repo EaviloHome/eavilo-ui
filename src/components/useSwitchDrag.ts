@@ -15,7 +15,7 @@ type SwitchDrag = {
   checked: boolean
   enabled: boolean
   onChange: (on: boolean) => void
-  measure: (button: HTMLButtonElement) => { track: DOMRect; thumb: DOMRect; travel: number }
+  parts: (button: HTMLButtonElement) => { track: HTMLElement; thumb: Element }
   hold: (button: HTMLButtonElement) => void
   release: (button: HTMLButtonElement, cancel: boolean) => void
 }
@@ -23,7 +23,7 @@ type SwitchDrag = {
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
 
 /** Preview on the thumb only. A tap keeps its native click, a drag commits once on release. */
-export function useSwitchDrag({ checked, enabled, onChange, measure, hold, release }: SwitchDrag) {
+export function useSwitchDrag({ checked, enabled, onChange, parts, hold, release }: SwitchDrag) {
   const drag = useRef<Drag | null>(null)
   const consumed = useRef(false)
   function finish(cancel = false) {
@@ -43,8 +43,13 @@ export function useSwitchDrag({ checked, enabled, onChange, measure, hold, relea
     const button = e.currentTarget
     if (!e.isPrimary || e.button !== 0 || drag.current || button.matches(':disabled')) return
     consumed.current = false
-    const { track, thumb, travel } = measure(button)
-    if (travel <= 0) return
+    const { track: rail, thumb: knob } = parts(button)
+    const track = rail.getBoundingClientRect()
+    const thumb = knob.getBoundingClientRect()
+    // Use the same travel as the CSS transform, in screen pixels even on a scaled plan.
+    const distance = parseFloat(getComputedStyle(rail).getPropertyValue('--switch-travel'))
+    const travel = distance * (track.width / rail.offsetWidth)
+    if (!Number.isFinite(travel) || travel <= 0) return
     // Read the moving thumb rather than the last value when a transition is interrupted.
     // An enlarged target can be grabbed outside the painted rail without jumping.
     const from = 0.5 + (thumb.x + thumb.width / 2 - track.x - track.width / 2) / travel

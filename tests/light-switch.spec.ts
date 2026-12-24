@@ -32,15 +32,20 @@ test('The standalone switches act on the first click and expose independent powe
 test('The standalone light switch follows a drag and allows Escape to cancel it', async ({ page }) => {
   await page.goto('/?lang=zh#/components/light-switch')
   const room = page.locator(demo).getByRole('switch', { name: '落地灯' })
-  const { x, y, width, height } = (await room.boundingBox())!
+  const box = (await room.boundingBox())!
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2
   for (const cancel of [true, false]) {
-    await page.mouse.move(x + width / 2 - 13, y + height / 2)
+    await page.mouse.move(x - 10, y)
     await page.mouse.down()
     const lens = room.locator('.clear-lens')
     const glint = () => lens.evaluate((el) => getComputedStyle(el).backgroundImage)
     const start = await glint()
-    await page.mouse.move(x + width / 2 + 13, y + height / 2, { steps: 5 })
+    await page.mouse.move(x, y)
     await expect(room).toHaveAttribute('data-sliding', '')
+    const mid = (await lens.boundingBox())!
+    expect(mid.x + mid.width / 2).toBeCloseTo(x, 1)
+    await page.mouse.move(x + 10, y, { steps: 3 })
     await expect(lens).toHaveCSS('backdrop-filter', /url\(.*#lens/)
     expect(await glint()).not.toBe(start)
     await expect(room).not.toBeChecked()
@@ -67,7 +72,7 @@ test.describe('Glass reflections', () => {
       for (const dragging of [false, true]) {
         if (dragging) {
           const { x, y, width, height } = (await button.boundingBox())!
-          await page.mouse.move(x + width / 2 + (variant === 'plan' ? -12 : 13), y + height / 2)
+          await page.mouse.move(x + width / 2 + (variant === 'plan' ? -9 : 10), y + height / 2)
           await expect(button).toHaveAttribute('data-sliding', '')
         }
         const png = await lens.screenshot({ animations: 'disabled' })

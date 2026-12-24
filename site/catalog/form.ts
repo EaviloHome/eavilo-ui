@@ -271,8 +271,8 @@ export const form: Entry[] = [
       'Switch between on and off in a compact space.',
     ],
     usage: [
-      '用 label 描述控制对象。点按或按空格切换，也可以左右拖动玻璃圆钮。拖过中点后松手，onChange 才会收到新状态。拖回原侧或按 Esc 取消。',
-      'Name the controlled feature with label. Tap or press Space to toggle, or drag the glass thumb past the midpoint and release. A drag calls onChange only on release. Drag back or press Escape to cancel.',
+      '用 label 描述控制对象。点按或按空格切换，也可以左右拖动椭圆滑钮。拖过中点后松手，onChange 才会收到新状态。拖回原侧或按 Esc 取消。',
+      'Name the controlled feature with label. Tap or press Space to toggle, or drag the oval glass thumb past the midpoint and release. A drag calls onChange only on release. Drag back or press Escape to cancel.',
     ],
     props: [p.accessible, p.checked, p.changeBool, p.disabled],
     keywords: '切换 状态 玻璃 拖动 kaiguan switch on off glass drag',
@@ -287,8 +287,8 @@ export const form: Entry[] = [
       'Align a visible setting name with a switch in an inspector.',
     ],
     usage: [
-      '点按右侧的开关，或按住玻璃圆钮向右拖动开启、向左拖动关闭。拖过中点后松手生效，拖回原侧或按 Esc 取消。只需要开关时，可直接使用 Toggle。',
-      'Tap the switch, or drag the glass thumb right to turn it on and left to turn it off. Release past the midpoint to switch. Drag back or press Escape to cancel. Use Toggle alone if you already have a label.',
+      '点按右侧的开关，或按住椭圆滑钮向右拖动开启、向左拖动关闭。拖过中点后松手生效，拖回原侧或按 Esc 取消。只需要开关时，可直接使用 Toggle。',
+      'Tap the switch, or drag the oval glass thumb right to turn it on and left to turn it off. Release past the midpoint to switch. Drag back or press Escape to cancel. Use Toggle alone if you already have a label.',
     ],
     props: [
       p.label,

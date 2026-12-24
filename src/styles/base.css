@@ -528,7 +528,7 @@
   margin-block-start: 6px;
 }
 .switch {
-  --switch-travel: 16px;
+  --switch-travel: 10px;
   touch-action: pan-y pinch-zoom;
   -webkit-touch-callout: none;
   user-select: none;
@@ -558,10 +558,11 @@
   display: grid;
   place-items: center;
   color: var(--accent);
-  width: 18px;
-  height: 18px;
+  width: calc(100% - var(--switch-travel));
+  height: 16px;
   background: var(--switch-color);
-  border-radius: 50%;
+  border-radius: var(--pill);
+  corner-shape: round;
   transition:
     transform 250ms var(--ease),
     --switch-position 250ms var(--ease),
@@ -609,7 +610,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .switch:enabled:is(:focus-visible:active, [data-pressing], [data-held]) > span::after {
-      transform: scale(1.55);
+      transform: scale(1.3);
     }
   }
 }

@@ -2,11 +2,27 @@ import { expect, test, type Locator } from '@playwright/test'
 
 const demo = '[data-demo="light-pin"]'
 
-async function settledWidth(thumb: Locator) {
-  return thumb.evaluate(async (el) => {
-    await Promise.allSettled(el.getAnimations().map((animation) => animation.finished))
-    return el.getBoundingClientRect().width
+async function expectShape(part: Locator, width: number, height: number, offset = 0) {
+  const shape = await part.evaluate(async (el) => {
+    const face = el.closest<HTMLElement>('.face')!
+    await Promise.allSettled(
+      face.getAnimations({ subtree: true }).map((animation) => animation.finished),
+    )
+    // Remove only the canvas scale, preserving the pressed lens's own zoom.
+    const anchor = face.getBoundingClientRect()
+    const scale = anchor.width / face.offsetWidth
+    const rect = el.getBoundingClientRect()
+    return {
+      width: rect.width / scale,
+      height: rect.height / scale,
+      offset: (rect.x + rect.width / 2 - anchor.x - anchor.width / 2) / scale,
+      y: (rect.y + rect.height / 2 - anchor.y - anchor.height / 2) / scale,
+    }
   })
+  expect(shape.width).toBeCloseTo(width, 1)
+  expect(shape.height).toBeCloseTo(height, 1)
+  expect(shape.offset).toBeCloseTo(offset, 1)
+  expect(shape.y).toBeCloseTo(0, 1)
 }
 
 test('A light opens in place before it can switch, with separate power and selection', async ({
@@ -31,6 +47,7 @@ test('A light opens in place before it can switch, with separate power and selec
   await expect(plan).toHaveAccessibleName('Desk lamp · Off')
   await room.press('Enter')
   await expect(plan).toHaveAttribute('aria-expanded', 'false')
+  await expectShape(plan.locator('.coin-material'), 32, 32)
   await expect(room).toHaveAttribute('aria-pressed', 'false')
   await room.press('Space')
   await expect(room).toHaveAttribute('aria-pressed', 'true')
@@ -50,9 +67,13 @@ test('Both views keep the rail fixed while the glass thumb grows to 115% on pres
     const button = page.locator(demo + ' .light-pin[data-variant=' + variant + ']')
     const solid = button.locator('.coin-material')
     const lens = button.locator('.clear-lens')
-    await button.click()
-    const resting = await settledWidth(solid)
     const rail = button.locator('.rail-inner')
+    const offset = variant === 'plan' ? 10 : -10
+    await expectShape(solid, 32, 32)
+    await button.click()
+    await expectShape(rail, 58, 32)
+    await expectShape(button.locator('.coin'), 32, 32, offset)
+    await expectShape(solid, 32, 21, offset)
     const bounds = await rail.boundingBox()
     await expect(lens).toHaveCSS('opacity', '0')
     await expect(lens).toHaveCSS('backdrop-filter', 'none')
@@ -70,11 +91,11 @@ test('Both views keep the rail fixed while the glass thumb grows to 115% on pres
     await expect(lens).toHaveCSS('background-image', /radial-gradient/)
     await expect(lens).toHaveCSS('backdrop-filter', /url\(.*#lens/)
     expect(await rail.boundingBox()).toEqual(bounds)
-    expect((await settledWidth(lens)) / resting).toBeCloseTo(1.15, 2)
+    await expectShape(lens, 32 * 1.15, 21 * 1.15, offset)
     await page.mouse.up()
     await expect(solid).toHaveCSS('opacity', '1')
     await expect(lens).toHaveCSS('backdrop-filter', 'none')
-    expect(await settledWidth(solid)).toBeCloseTo(resting, 2)
+    await expectShape(solid, 32, 21, -offset)
   }
 })
 
@@ -85,9 +106,9 @@ test('Escape cancels a slide and the next horizontal drag commits once', async (
   await expect(pin).toHaveAttribute('aria-pressed', 'false')
   const { x, y, width, height } = (await pin.boundingBox())!
   const dragRight = async () => {
-    await page.mouse.move(x + width / 2 - 13, y + height / 2)
+    await page.mouse.move(x + width / 2 - 10, y + height / 2)
     await page.mouse.down()
-    await page.mouse.move(x + width / 2 + 13, y + height / 2, { steps: 4 })
+    await page.mouse.move(x + width / 2 + 10, y + height / 2, { steps: 4 })
     await expect(pin).toHaveAttribute('data-sliding', '')
   }
   await dragRight()
@@ -114,7 +135,7 @@ test.describe('Touch with reduced motion', () => {
     const pin = panel.getByRole('button', { name: /^台灯/ })
     await pin.tap()
     await expect(pin).toHaveAccessibleName('台灯 · 开')
-    const width = await settledWidth(pin.locator('.coin-material'))
+    await expectShape(pin.locator('.coin-material'), 32, 21, 10)
     await pin.tap()
     await expect(pin).toHaveAccessibleName('台灯 · 关')
     await pin.tap()
@@ -122,7 +143,7 @@ test.describe('Touch with reduced motion', () => {
     await pin.focus()
     await page.keyboard.down('Space')
     await expect(pin).toHaveAttribute('data-pressing', '')
-    expect(await settledWidth(pin.locator('.clear-lens'))).toBeCloseTo(width, 2)
+    await expectShape(pin.locator('.clear-lens'), 32, 21, 10)
     await page.keyboard.up('Space')
     await expect(pin).toHaveAttribute('aria-pressed', 'false')
     expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)

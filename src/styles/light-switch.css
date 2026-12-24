@@ -24,6 +24,7 @@
   scale: 1;
 }
 .light-switch .face {
+  --switch-travel: 20px;
   --pin-clear: 0;
   --pin-press: 1;
 }
@@ -76,8 +77,20 @@
   transition: transform 220ms var(--pin-ease);
 }
 .light-switch .face[data-picked='true'] .coin {
-  transform: translateX(calc((2 * var(--pin-value) - 1) * 13px));
+  transform: translateX(calc((var(--pin-value) - 0.5) * var(--switch-travel)));
   transition-duration: 280ms;
+}
+/* Only the expanded switch uses a pill. The closed marker stays a 32px disc. */
+.light-switch .face :is(.coin-material, .clear-lens) {
+  transition:
+    inset-block 220ms var(--pin-ease),
+    transform 300ms cubic-bezier(0.25, 1.48, 0.38, 1),
+    opacity 170ms ease-out,
+    box-shadow 210ms ease-out;
+}
+.light-switch .face[data-picked='true'] :is(.coin-material, .clear-lens) {
+  inset-block: 5.5px;
+  transform: scale(var(--pin-press));
 }
 .light-switch .face[data-picked='true'] .coin-material {
   opacity: calc(1 - var(--pin-clear));
@@ -86,11 +99,9 @@
     0 0.5px 1px #20110426,
     inset 0 -1px 1px #0001;
 }
-/* Cross-fade the opaque disc and the lens without changing the 26px travel. */
 .light-switch .clear-lens {
   box-sizing: border-box;
   opacity: var(--pin-clear);
-  transform: scale(0.8125);
   --glint: calc(46% - var(--pin-value) * 14%);
   --glint-y: calc(10% + var(--pin-value) * 4%);
   background:
@@ -118,13 +129,6 @@
 .light-switch[data-pressing] .clear-lens {
   backdrop-filter: var(--pin-lens, none);
 }
-.light-switch .face[data-picked='true'] :is(.coin-material, .clear-lens) {
-  transform: scale(calc(0.8125 * var(--pin-press)));
-  transition:
-    transform 300ms cubic-bezier(0.25, 1.48, 0.38, 1),
-    opacity 170ms ease-out,
-    box-shadow 210ms ease-out;
-}
 .light-switch[data-pressing] .face[data-picked='true'] {
   --pin-clear: 1;
   --pin-press: 1.15;
@@ -140,6 +144,10 @@
 .light-switch .lamp-glyph > * {
   vector-effect: none;
 }
+.light-switch .coin-material .pin-glyph {
+  top: 50%;
+  translate: 0 -50%;
+}
 .light-switch .face[data-picked='true'] .coin-material .pin-glyph {
   opacity: 0;
   transform: scale(0.7);
@@ -153,7 +161,7 @@
   place-items: center;
   position: absolute;
   inset: 0 auto 0 0;
-  width: 50%;
+  width: 24px;
   color: #4f2f0c;
   opacity: 0;
   transition: opacity 95ms ease-out;
@@ -219,7 +227,6 @@
 .light-switch[data-variant='plan'] .coin-material .pin-glyph {
   width: 21px;
   height: 21px;
-  top: 5.5px;
   left: 5.5px;
   stroke-width: 2;
 }

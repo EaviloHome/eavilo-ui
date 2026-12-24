@@ -65,7 +65,7 @@ export function LightSwitchControl({
     release(true)
     // Only a switch being operated needs a lens, even on a plan with many lights.
     if (!el.style.getPropertyValue('--pin-lens'))
-      el.style.setProperty('--pin-lens', glassLens(el.ownerDocument, 26, 26))
+      el.style.setProperty('--pin-lens', glassLens(el.ownerDocument, 32, 21))
     press.current = { el, start: performance.now() }
     el.setAttribute('data-pressing', '')
   }
@@ -75,16 +75,7 @@ export function LightSwitchControl({
     onChange,
     hold,
     release: (_, cancel) => release(cancel),
-    measure: () => {
-      const surface = face.current!
-      const track = surface.getBoundingClientRect()
-      // The 26px travel scales with the 32px face, independently of the lens.
-      return {
-        track,
-        thumb: surface.querySelector('.coin')!.getBoundingClientRect(),
-        travel: track.width * (26 / 32),
-      }
-    },
+    parts: () => ({ track: face.current!, thumb: face.current!.querySelector('.coin')! }),
   })
   useLayoutEffect(
     () => () => {
