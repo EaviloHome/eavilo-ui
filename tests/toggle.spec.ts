@@ -1,8 +1,8 @@
 import { expect, test, type Locator } from '@playwright/test'
 
 const sizes = [
-  { slug: 'switch', width: 48, height: 24, thumb: { width: 28, height: 16 }, travel: 12 },
-  { slug: 'device-row', width: 44, height: 22, thumb: { width: 26, height: 14 }, travel: 10 },
+  { slug: 'switch', width: 48, height: 24, thumb: { width: 30, height: 18 }, travel: 12 },
+  { slug: 'device-row', width: 44, height: 22, thumb: { width: 28, height: 16 }, travel: 10 },
 ] as const
 
 function lens(button: Locator) {
@@ -36,9 +36,10 @@ test('Glass lifts at either end without moving the regular or compact switch tra
       await expect.poll(() => lens(button)).toMatchObject({ opacity: '0', position })
       const thumb = (await button.locator('span').boundingBox())!
       expect(thumb).toMatchObject(size)
-      expect(Math.abs(thumb.width / box.width - 0.59)).toBeLessThanOrEqual(0.01)
-      expect(thumb.y - box.y).toBeCloseTo(4)
-      expect(thumb.x - box.x).toBeCloseTo(4 + (on ? travel : 0))
+      expect(Math.abs(thumb.width / box.width - 0.63)).toBeLessThanOrEqual(0.01)
+      expect(thumb.y - box.y).toBeCloseTo(3)
+      expect(box.y + height - thumb.y - thumb.height).toBeCloseTo(3)
+      expect(thumb.x - box.x).toBeCloseTo(3 + (on ? travel : 0))
       const radius = size.height / 2
       const cap = on ? size.width - radius : radius
       expect(thumb.x + cap - box.x).toBeCloseTo(on ? width - height / 2 : height / 2)
@@ -51,7 +52,7 @@ test('Glass lifts at either end without moving the regular or compact switch tra
           filter: expect.stringMatching(/url\(.*#lens/),
           position,
           origin: [cap, radius],
-          scale: [expect.closeTo(1.56, 4), expect.closeTo(1.56, 4)],
+          scale: [expect.closeTo(1.46, 4), expect.closeTo(1.46, 4)],
         })
       const glass = await lens(button)
       const pressedPercent = Math.round((thumb.width * glass.scale[0] * 100) / box.width)

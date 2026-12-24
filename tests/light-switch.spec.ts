@@ -44,7 +44,7 @@ test('The standalone light switch follows a drag and allows Escape to cancel it'
     await page.mouse.move(x, y)
     await expect(room).toHaveAttribute('data-sliding', '')
     const mid = (await lens.boundingBox())!
-    expect(mid).toMatchObject({ width: 38, height: 24 })
+    expect(mid).toMatchObject({ width: 40, height: 26 })
     expect(mid.x + mid.width / 2).toBeCloseTo(x, 1)
     expect(mid.y + mid.height / 2).toBeCloseTo(y, 1)
     await page.mouse.move(x + 9, y, { steps: 3 })

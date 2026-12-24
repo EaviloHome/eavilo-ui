@@ -27,7 +27,7 @@
   /* Expand the 32px marker symmetrically inside its existing hit area. */
   --rail-extension: 16px;
   --switch-travel: 18px;
-  --switch-thumb-height: 24px;
+  --switch-thumb-height: calc(32px - 2 * var(--switch-inset));
   --pin-clear: 0;
   --pin-press: 1;
 }
@@ -93,8 +93,7 @@
     box-shadow 210ms ease-out;
 }
 .light-switch .face[data-picked='true'] :is(.coin-material, .clear-lens) {
-  inset: calc((100% - var(--switch-thumb-height)) / 2)
-    calc(4px + var(--switch-travel) / 2 - var(--rail-extension));
+  inset: var(--switch-inset) calc(var(--switch-inset) + var(--switch-travel) / 2 - var(--rail-extension));
   transform-origin: calc(50% + (var(--pin-value) - 0.5) * (100% - var(--switch-thumb-height))) 50%;
   transform: scale(var(--pin-press));
 }

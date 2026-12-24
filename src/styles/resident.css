@@ -80,10 +80,9 @@
 }
 :is(.device-row, .devices-panel) .switch {
   --switch-width: 44px;
+  --switch-height: 22px;
   --switch-travel: 10px;
-  --switch-thumb-height: 14px;
   position: relative;
-  height: 22px;
 }
 :is(.device-row, .devices-panel) .switch::before {
   position: absolute;

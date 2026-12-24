@@ -28,8 +28,8 @@ async function expectShape(part: Locator, width: number, height: number, offset 
 function expectThumb(part: Locator, side: number, zoom = 1) {
   // Both end caps share the same center, even when the lens grows.
   const railCap = (64 - 32) / 2
-  const thumbCap = ((38 - 24) / 2) * zoom
-  return expectShape(part, 38 * zoom, 24 * zoom, side * (railCap - thumbCap))
+  const thumbCap = ((40 - 26) / 2) * zoom
+  return expectShape(part, 40 * zoom, 26 * zoom, side * (railCap - thumbCap))
 }
 
 test('A light opens in place before it can switch, with separate power and selection', async ({
@@ -83,8 +83,15 @@ test('Both views keep the rail fixed while the glass thumb grows to 115% on pres
     await expectThumb(solid, side)
     const bounds = (await rail.boundingBox())!
     const thumb = (await solid.boundingBox())!
-    expect(bounds.width).toBeCloseTo(64 * (variant === 'plan' ? 0.9 : 1), 1)
-    expect(Math.abs(thumb.width / bounds.width - 0.59)).toBeLessThanOrEqual(0.01)
+    const scale = variant === 'plan' ? 0.9 : 1
+    expect(bounds.width).toBeCloseTo(64 * scale, 1)
+    expect(Math.abs(thumb.width / bounds.width - 0.63)).toBeLessThanOrEqual(0.01)
+    const left = thumb.x - bounds.x
+    const top = thumb.y - bounds.y
+    const end = side < 0 ? left : bounds.width - left - thumb.width
+    for (const gap of [top, bounds.height - top - thumb.height, end]) {
+      expect(gap / scale).toBeCloseTo(3, 1)
+    }
     await expect(lens).toHaveCSS('opacity', '0')
     await expect(lens).toHaveCSS('backdrop-filter', 'none')
     await button.hover()
