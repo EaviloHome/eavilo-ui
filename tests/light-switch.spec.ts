@@ -36,7 +36,7 @@ test('The standalone light switch follows a drag and allows Escape to cancel it'
   const x = box.x + box.width / 2,
     y = box.y + box.height / 2
   for (const cancel of [true, false]) {
-    await page.mouse.move(x - 9, y)
+    await page.mouse.move(x - 7, y)
     await page.mouse.down()
     const lens = room.locator('.clear-lens')
     const glint = () => lens.evaluate((el) => getComputedStyle(el).backgroundImage)
@@ -44,8 +44,10 @@ test('The standalone light switch follows a drag and allows Escape to cancel it'
     await page.mouse.move(x, y)
     await expect(room).toHaveAttribute('data-sliding', '')
     const mid = (await lens.boundingBox())!
+    expect(mid).toMatchObject({ width: 36, height: 24 })
     expect(mid.x + mid.width / 2).toBeCloseTo(x, 1)
-    await page.mouse.move(x + 9, y, { steps: 3 })
+    expect(mid.y + mid.height / 2).toBeCloseTo(y, 1)
+    await page.mouse.move(x + 7, y, { steps: 3 })
     await expect(lens).toHaveCSS('backdrop-filter', /url\(.*#lens/)
     expect(await glint()).not.toBe(start)
     await expect(room).not.toBeChecked()
@@ -72,7 +74,7 @@ test.describe('Glass reflections', () => {
       for (const dragging of [false, true]) {
         if (dragging) {
           const { x, y, width, height } = (await button.boundingBox())!
-          await page.mouse.move(x + width / 2 + (variant === 'plan' ? -8.1 : 9), y + height / 2)
+          await page.mouse.move(x + width / 2 + (variant === 'plan' ? -6.3 : 7), y + height / 2)
           await expect(button).toHaveAttribute('data-sliding', '')
         }
         const png = await lens.screenshot({ animations: 'disabled' })

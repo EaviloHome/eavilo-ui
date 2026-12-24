@@ -25,7 +25,8 @@
 }
 .light-switch .face {
   /* Leave 4px at either stop so the lifted lens clears the rail highlight. */
-  --switch-travel: 18px;
+  --switch-travel: 14px;
+  --switch-thumb-height: 24px;
   --pin-clear: 0;
   --pin-press: 1;
 }
@@ -84,13 +85,15 @@
 /* Only the expanded switch uses a pill. The closed marker stays a 32px disc. */
 .light-switch .face :is(.coin-material, .clear-lens) {
   transition:
-    inset-block 220ms var(--pin-ease),
+    inset 220ms var(--pin-ease),
+    transform-origin var(--pin-pivot-time, 280ms) var(--pin-ease),
     transform 300ms cubic-bezier(0.25, 1.48, 0.38, 1),
     opacity 170ms ease-out,
     box-shadow 210ms ease-out;
 }
 .light-switch .face[data-picked='true'] :is(.coin-material, .clear-lens) {
-  inset-block: 5.5px;
+  inset: calc((100% - var(--switch-thumb-height)) / 2) -2px;
+  transform-origin: calc(50% + (var(--pin-value) - 0.5) * (100% - var(--switch-thumb-height))) 50%;
   transform: scale(var(--pin-press));
 }
 .light-switch .face[data-picked='true'] .coin-material {
@@ -138,8 +141,8 @@
   display: block;
   position: relative;
   overflow: visible;
-  width: 17px;
-  height: 17px;
+  width: 14px;
+  height: 14px;
   stroke-width: 2;
 }
 .light-switch .lamp-glyph > * {
@@ -162,7 +165,7 @@
   place-items: center;
   position: absolute;
   inset: 0 auto 0 0;
-  width: 23px;
+  width: 16px;
   color: #4f2f0c;
   opacity: 0;
   transition: opacity 95ms ease-out;
@@ -180,6 +183,9 @@
 .light-switch .face[data-picked='true'][data-lit='true'] .left,
 .light-switch .face[data-picked='true'][data-lit='false'] .right {
   transition: opacity 120ms ease-out 96ms;
+}
+.light-switch[data-sliding] .face {
+  --pin-pivot-time: 0s;
 }
 .light-switch[data-sliding] .face[data-picked='true'] :is(.coin, .rail-on, .reveal) {
   transition: none;
@@ -230,10 +236,6 @@
   height: 21px;
   left: 5.5px;
   stroke-width: 2;
-}
-.light-switch[data-variant='plan'] .reveal .lamp-glyph {
-  width: 19px;
-  height: 19px;
 }
 .light-switch[data-variant='plan'] .left {
   color: var(--pin-lit-ink);

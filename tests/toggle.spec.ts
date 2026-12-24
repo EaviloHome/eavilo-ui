@@ -1,14 +1,18 @@
 import { expect, test, type Locator } from '@playwright/test'
 
+const travel = 8
 const sizes = [
-  { slug: 'switch', width: 40, height: 24, thumb: { width: 24, height: 16 }, travel: 10 },
-  { slug: 'device-row', width: 36, height: 22, thumb: { width: 22, height: 14 }, travel: 8 },
+  { slug: 'switch', width: 40, height: 24, thumb: { width: 24, height: 16 } },
+  { slug: 'device-row', width: 36, height: 22, thumb: { width: 20, height: 14 } },
 ] as const
 
 function lens(button: Locator) {
   return button.locator('span').evaluate((thumb) => {
     const glass = getComputedStyle(thumb, '::after')
+    const matrix = new DOMMatrixReadOnly(glass.transform === 'none' ? undefined : glass.transform)
     return {
+      scale: [matrix.a, matrix.d],
+      origin: glass.transformOrigin.split(' ').map(parseFloat),
       opacity: glass.opacity,
       filter: glass.backdropFilter,
       transform: glass.transform,
@@ -22,31 +26,38 @@ test('Glass lifts at either end without moving the regular or compact switch tra
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  for (const { slug, width, height, thumb: size, travel } of sizes) {
+  for (const { slug, width, height, thumb: size } of sizes) {
     await page.goto('/?lang=en#/components/' + slug)
     const button = page.locator('[data-demo="' + slug + '"]').getByRole('switch')
     await button.hover()
     const box = (await button.boundingBox())!
     expect(box).toMatchObject({ width, height })
     for (const on of [true, false]) {
-      await expect.poll(async () => (await lens(button)).opacity).toBe('0')
+      const position = on ? '1' : '0'
+      await expect.poll(() => lens(button)).toMatchObject({ opacity: '0', position })
+      const thumb = (await button.locator('span').boundingBox())!
+      expect(thumb).toMatchObject(size)
+      expect(thumb.y - box.y).toBeCloseTo(4)
+      expect(thumb.x - box.x).toBeCloseTo(4 + (on ? travel : 0))
+      const radius = size.height / 2
+      const cap = on ? size.width - radius : radius
+      expect(thumb.x + cap - box.x).toBeCloseTo(on ? width - height / 2 : height / 2)
+      expect(thumb.y + radius - box.y).toBeCloseTo(height / 2)
       await page.mouse.down()
       await expect
         .poll(() => lens(button))
         .toMatchObject({
           opacity: '1',
           filter: expect.stringMatching(/url\(.*#lens/),
-          position: on ? '1' : '0',
+          position,
+          origin: [cap, radius],
+          scale: [expect.closeTo(1.3, 4), expect.closeTo(1.3, 4)],
         })
       const glass = await lens(button)
-      expect(glass.transform).not.toBe('none')
       expect(glass.tint.endsWith(', 0)')).toBe(!on)
       await expect(button).toBeChecked({ checked: on })
       expect(await button.boundingBox()).toEqual(box)
-      const thumb = (await button.locator('span').boundingBox())!
-      expect(thumb).toMatchObject(size)
-      expect(thumb.y - box.y).toBeCloseTo((height - size.height) / 2)
-      expect(thumb.x - box.x).toBeCloseTo(3 + (on ? travel : 0))
+      expect(await button.locator('span').boundingBox()).toEqual(thumb)
       await page.mouse.up()
       await expect(button).toBeChecked({ checked: !on })
     }
@@ -56,7 +67,7 @@ test('Glass lifts at either end without moving the regular or compact switch tra
 
 test('Both thumb sizes follow a partial drag and switch once on release', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  for (const { slug, travel } of sizes) {
+  for (const { slug } of sizes) {
     await page.goto('/?lang=en#/components/' + slug)
     const button = page.locator('[data-demo="' + slug + '"]').getByRole('switch')
     await button.hover()
@@ -75,9 +86,14 @@ test('Both thumb sizes follow a partial drag and switch once on release', async 
     await page.mouse.down()
     await page.mouse.move(x, y)
     await expect(button).toHaveAttribute('data-sliding', '')
-    await expect.poll(async () => (await lens(button)).opacity).toBe('1')
-    expect(Number((await lens(button)).position)).toBeCloseTo(0.5)
     const thumb = (await button.locator('span').boundingBox())!
+    await expect
+      .poll(() => lens(button))
+      .toMatchObject({
+        opacity: '1',
+        position: '0.5',
+        origin: [thumb.width / 2, thumb.height / 2],
+      })
     expect(thumb.x + thumb.width / 2).toBeCloseTo(x)
     expect(await button.boundingBox()).toEqual(box)
     await page.mouse.move(x - 2, y)
@@ -98,7 +114,7 @@ test('Returning to the starting side, interruptions and disabled switches never 
 }) => {
   await page.goto('/?lang=en#/components/toggle')
   const panel = page.locator('[data-demo="toggle"]')
-  const half = sizes[0].travel / 2
+  const half = travel / 2
   for (const action of ['midpoint', 'reverse', 'escape', 'blur', 'vertical', 'disabled']) {
     const button = panel.getByRole('switch', { name: action === 'disabled' ? 'Offline device' : 'Fan' })
     await button.hover()
@@ -180,7 +196,7 @@ test.describe('Touch with reduced motion', () => {
       const session = await page.context().newCDPSession(page)
       const x = box.x + box.width / 2,
         y = box.y + box.height / 2
-      const half = sizes[0].travel / 2
+      const half = travel / 2
       const touch = (
         type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
         dx?: number,
