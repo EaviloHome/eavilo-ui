@@ -1,4 +1,4 @@
-import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { ArrowUp, AudioLines, Check, Mic, Paperclip, Square, X } from 'lucide-react'
 import { useLocale } from '../locale.js'
 import { Icon } from './Actions.js'
@@ -21,6 +21,17 @@ export type ChatComposerProps = {
   value: ChatDraft
   onChange: (draft: ChatDraft) => void
   onSend: (message: ChatMessage) => void
+  /** Replaces the textarea, built-in references and dictation. The caller owns focus and shortcuts. */
+  renderInput?: (props: {
+    text: string
+    label: string
+    placeholder: string
+    maxLength?: number
+    disabled: boolean
+    readOnly: boolean
+    onChange: (text: string) => void
+    onSend: () => void
+  }) => ReactNode
   models?: readonly SelectOption[]
   references?: readonly ChatReference[]
   onOpenReference?: (item: ChatReference) => void
@@ -45,6 +56,7 @@ export function ChatComposer({
   value,
   onChange,
   onSend,
+  renderInput,
   models,
   references = [],
   onOpenReference,
@@ -64,7 +76,8 @@ export function ChatComposer({
 }: ChatComposerProps) {
   const { t } = useLocale()
   const field = useRef<HTMLTextAreaElement>(null)
-  useImperativeHandle(ref, () => field.current!, [])
+  const custom = !!renderInput
+  useImperativeHandle(custom ? undefined : ref, () => field.current!, [custom])
   const caret = useRef<number | undefined>(undefined)
   const [dragging, setDragging] = useState(false)
   const locked = disabled || busy
@@ -76,15 +89,19 @@ export function ChatComposer({
     onChange({ ...value, ...patch })
     field.current?.focus({ preventScroll: true })
   }
-  const voice = useChatDictation(field, !locked && dictation, text, maxLength, (next, position) =>
-    edit({ text: next }, position),
+  const voice = useChatDictation(
+    field,
+    !custom && !locked && dictation,
+    text,
+    maxLength,
+    (next, position) => edit({ text: next }, position),
   )
   const blocked = locked || voice.active
   const quotes = useChatReferences({
     field,
     text,
-    selected,
-    options: references,
+    selected: custom ? [] : selected,
+    options: custom ? [] : references,
     onOpen: onOpenReference,
     disabled: blocked,
     change: (text, references, position) => edit({ text, references }, position),
@@ -105,6 +122,12 @@ export function ChatComposer({
     (!models?.length || models.some((item) => item.value === model && !item.disabled)) &&
     (maxLength === undefined || text.length <= maxLength)
   const content = voice.preview ?? text
+  const name = label ?? t('消息', 'Message')
+  const hint =
+    placeholder ??
+    (!custom && references.length
+      ? t('输入消息，按 @ 引用…', 'Message or @ to reference…')
+      : t('输入消息…', 'Write a message…'))
   function send() {
     if (!canSend) return
     quotes.close()
@@ -114,15 +137,14 @@ export function ChatComposer({
   }
 
   useLayoutEffect(() => {
-    const input = field.current!
     if (caret.current !== undefined) {
-      input.setSelectionRange(caret.current, caret.current)
+      field.current?.setSelectionRange(caret.current, caret.current)
       caret.current = undefined
     }
   })
   useLayoutEffect(() => {
-    if (CSS.supports('field-sizing', 'content')) return
-    const input = field.current!
+    const input = field.current
+    if (!input || CSS.supports('field-sizing', 'content')) return
     let width = -1
     const resize = () => {
       if (input.offsetWidth === width) return
@@ -136,7 +158,7 @@ export function ChatComposer({
     const observer = new ResizeObserver(resize)
     observer.observe(input)
     return () => observer.disconnect()
-  }, [content, placeholder])
+  }, [content, placeholder, custom])
 
   return (
     <div
@@ -158,6 +180,13 @@ export function ChatComposer({
         e.preventDefault()
         if (canAttach) media.add(e.dataTransfer.files)
       }}
+      onPaste={(e) => {
+        if (e.defaultPrevented || (!custom && e.target !== field.current)) return
+        if (!canAttach || !e.clipboardData.files.length) return
+        e.preventDefault()
+        quotes.close()
+        media.add(e.clipboardData.files)
+      }}
       onKeyDown={(e) => {
         if (voice.active && e.key === 'Escape') {
           e.preventDefault()
@@ -169,44 +198,46 @@ export function ChatComposer({
       {quotes.tray}
       {attachments && media.input}
       {media.tray}
-      <Textarea
-        ref={field}
-        className="chat-text"
-        aria-label={label ?? t('消息', 'Message')}
-        placeholder={
-          placeholder ??
-          (references.length
-            ? t('输入消息，按 @ 引用…', 'Message or @ to reference…')
-            : t('输入消息…', 'Write a message…'))
-        }
-        value={content}
-        maxLength={maxLength}
-        rows={2}
-        disabled={disabled}
-        readOnly={busy || voice.active}
-        {...quotes.fieldProps}
-        onChange={(e) => {
-          quotes.search(e.currentTarget)
-          onChange({ ...value, text: e.currentTarget.value })
-        }}
-        onPaste={(e) => {
-          if (!e.clipboardData.files.length) return
-          if (canAttach) {
-            e.preventDefault()
-            quotes.close()
-            media.add(e.clipboardData.files)
-          }
-        }}
-        onKeyDown={(e) => {
-          if (e.nativeEvent.isComposing || e.keyCode === 229 || blocked) return
-          if (quotes.keyDown(e)) return
-          if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault()
-            e.stopPropagation()
-            if (!e.repeat) send()
-          }
-        }}
-      />
+      {renderInput ? (
+        renderInput({
+          text,
+          label: name,
+          placeholder: hint,
+          maxLength,
+          disabled,
+          readOnly: busy,
+          onChange: (text) => {
+            if (!blocked) onChange({ ...value, text })
+          },
+          onSend: send,
+        })
+      ) : (
+        <Textarea
+          ref={field}
+          className="chat-text"
+          aria-label={name}
+          placeholder={hint}
+          value={content}
+          maxLength={maxLength}
+          rows={2}
+          disabled={disabled}
+          readOnly={busy || voice.active}
+          {...quotes.fieldProps}
+          onChange={(e) => {
+            quotes.search(e.currentTarget)
+            onChange({ ...value, text: e.currentTarget.value })
+          }}
+          onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing || e.keyCode === 229 || blocked) return
+            if (quotes.keyDown(e)) return
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault()
+              e.stopPropagation()
+              if (!e.repeat) send()
+            }
+          }}
+        />
+      )}
       {quotes.popup}
       {voice.error && (
         <p role="alert" className="error">
@@ -251,7 +282,7 @@ export function ChatComposer({
               />
             )}
             <span className="chat-space" />
-            {dictation && (
+            {!custom && dictation && (
               <Icon
                 icon={Mic}
                 label={t('语音输入', 'Dictate')}

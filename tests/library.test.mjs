@@ -207,6 +207,58 @@ test('ChatComposer only enables requested capabilities and is safe to render on 
   assert.ok(locked.match(/<(?:button|textarea|input) [^>]*>/g).every((el) => el.includes('disabled')))
 })
 
+test('Custom chat fields own their references and respect the send and edit guards', () => {
+  const reference = { id: 'book', label: 'Bookcase' }
+  const edits = []
+  const messages = []
+  let field
+  function preview(props) {
+    return html('ChatComposer', {
+      references: [reference],
+      value: { text: 'move', references: [reference] },
+      models: [{ value: 'a', label: 'Alpha' }],
+      dictation: true,
+      maxLength: 8,
+      onChange: (draft) => edits.push(draft),
+      onSend: (message) => messages.push(message),
+      renderInput: (input) => {
+        field = input
+        return element('div', { role: 'textbox', 'aria-label': input.label }, input.text)
+      },
+      ...props,
+    })
+  }
+  const markup = preview({ disabled: true })
+  assert.match(markup, /role="textbox" aria-label="消息">move/)
+  assert.doesNotMatch(markup, /textarea|添加引用|语音输入|Bookcase/)
+  assert.match(markup, /type="file"/)
+  assert.match(markup, /切换模型 · Alpha/)
+  assert.equal(field.placeholder, '输入消息…')
+  assert.equal(field.maxLength, 8)
+  assert.ok(field.disabled)
+  field.onChange('test')
+  field.onSend()
+  preview({ busy: true })
+  assert.ok(field.readOnly)
+  field.onChange('test')
+  field.onSend()
+  assert.deepEqual(edits, [])
+  for (const props of [
+    { value: { text: '  ' } },
+    { maxLength: 3 },
+    { models: [{ value: 'a', label: 'Alpha', disabled: true }] },
+  ]) {
+    preview(props)
+    field.onSend()
+  }
+  assert.deepEqual(messages, [])
+  preview({})
+  field.onChange('move up')
+  assert.deepEqual(edits, [{ text: 'move up', references: [reference] }])
+  field.onSend()
+  assert.deepEqual(messages, [{ text: 'move', references: [reference], model: 'a', uploads: [] }])
+})
+
 test('SplitSlider clamps each reading and keeps disabled native inputs with distinct names', () => {
   const markup = html('SplitSlider', {
     height: 12,

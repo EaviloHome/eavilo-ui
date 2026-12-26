@@ -14,7 +14,10 @@ const alternatives: Record<string, Alternative[]> = {
   ],
   SplitSlider: [{ file: 'SplitSliderOutward', title: ['窗帘开度', 'Curtain opening'], wide: true }],
   Logo: [{ file: 'LogoMark', title: ['图形标记', 'Symbol'] }],
-  ChatComposer: [{ file: 'ChatComposerUpload', title: ['引用与上传重试', 'Quote and retry upload'] }],
+  ChatComposer: [
+    { file: 'ChatComposerUpload', title: ['引用与上传重试', 'Quote and retry upload'] },
+    { file: 'ChatComposerCustom', title: ['自定义单行输入', 'Custom single-line input'] },
+  ],
   Input: [{ file: 'InputPassword', title: ['密码可见性', 'Reveal password'] }],
   CodeInput: [{ file: 'CodeInputNumeric', title: ['四位数字', 'Four digits'] }],
   Language: [{ file: 'LanguageCompact', title: ['图标入口', 'Compact trigger'] }],

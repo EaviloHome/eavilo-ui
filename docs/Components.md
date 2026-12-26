@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 57 components and 27 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 57 components and 28 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.15`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.16`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -676,6 +676,7 @@ Type @ to find references, use the arrow keys to choose and press Enter to confi
 | `value` | `ChatDraft` | Required | Controlled draft with required text and optional model, references and files. Use a distinct React key per conversation to isolate temporary state. |
 | `onChange` | `(draft: ChatDraft) => void` | Required | Store the updated draft synchronously and preserve File identities. |
 | `onSend` | `(message: ChatMessage) => void` | Required | Receive the draft, resolved model and uploads with file and id pairs. The caller decides when to clear the draft. |
+| `renderInput` | `(props) => ReactNode` | — | Render a custom field with text, label, placeholder, maxLength, disabled, readOnly, onChange(text) and onSend(). Manage focus, selection, composition, shortcuts and references in the field. This turns off built-in references and dictation. Attachments and the toolbar stay available. onSend() applies the same checks as Send. |
 | `models` | `readonly SelectOption[]` | — | Supply value, label and optional disabled. The first enabled model is the default if the draft omits one. |
 | `references` | `readonly ChatReference[]` | — | Choices with unique id, label and optional text. Set value.references directly to quote an external selection or message. |
 | `onOpenReference` | `(item: ChatReference) => void` | — | Open the source when clicked. By default the quote expands in place. |
@@ -689,7 +690,7 @@ Type @ to find references, use the arrow keys to choose and press Enter to confi
 | `label` | `string` | `消息 / Message` | Accessible name of the message field. |
 | `placeholder` | `string` | — | The default hint mentions @ when references are available. |
 | `maxLength` | `number` | — | Limit the message length in UTF-16 code units. |
-| `ref` | `Ref<HTMLTextAreaElement>` | — | Focus the text field or read the selection. |
+| `ref` | `Ref<HTMLTextAreaElement>` | — | Focus the default textarea or read the selection. With renderInput, attach a ref to your own field. |
 | `disabled` | `boolean` | `false` | Disable interaction. |
 | `className` | `string` | — | Extra class on the root element. |
 
@@ -855,6 +856,59 @@ export default function Example() {
               '选择图片或 TXT 文件试用。点击缩略图可预览图片。首次上传会模拟失败，点击重试即可完成。文件仅保留在本地。',
               'Choose an image or TXT file. Select the thumbnail to preview an image. The first upload simulates a failure. Retry to finish. Files stay on this device.',
             )}
+      </Hint>
+    </Stack>
+  )
+}
+```
+
+#### Custom single-line input
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/chat-composer/custom)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/chat-composer.css` · `@eavilo/ui/styles/feedback.css`
+
+```tsx
+import { useRef, useState } from 'react'
+import { ChatComposer, Hint, Input, Stack, useLocale, type ChatDraft } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const field = useRef<HTMLInputElement>(null)
+  const [draft, setDraft] = useState<ChatDraft>({ text: '' })
+  const [preview, setPreview] = useState('')
+  return (
+    <Stack>
+      <ChatComposer
+        value={draft}
+        onChange={setDraft}
+        maxLength={80}
+        label={t('一句话描述需求', 'Short request')}
+        placeholder={t('输入一句话，按回车发送…', 'Type a short request and press Enter…')}
+        renderInput={({ text, label, onChange, onSend, ...props }) => (
+          <Input
+            {...props}
+            ref={field}
+            aria-label={label}
+            value={text}
+            onChange={(event) => onChange(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' || event.nativeEvent.isComposing || event.keyCode === 229) return
+              event.preventDefault()
+              if (!event.repeat) onSend()
+            }}
+          />
+        )}
+        onSend={({ text, files }) => {
+          setPreview([text, ...(files ?? []).map((file) => file.name)].filter(Boolean).join(' · '))
+          setDraft({ text: '' })
+          field.current?.focus({ preventScroll: true })
+        }}
+      />
+      <Hint role="status">
+        {preview
+          ? t('本地预览 · ', 'Local preview · ') + preview
+          : t('文字和附件只在本机预览。', 'Text and attachments stay on this device.')}
       </Hint>
     </Stack>
   )

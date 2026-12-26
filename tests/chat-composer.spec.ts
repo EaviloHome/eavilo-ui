@@ -37,6 +37,64 @@ test('Composer handles multiline drafts, composition and model changes without l
   await expect.poll(() => field.evaluate((el) => el.clientHeight)).toBe(height)
 })
 
+test('Custom input keeps attachments and sends from the keyboard or toolbar', async ({ page }) => {
+  const { root, field, send } = await open(page, '/custom')
+  await expect(root.locator('textarea')).toHaveCount(0)
+  await expect(field).toHaveAccessibleName('Short request')
+  await expect(field).toHaveAttribute('maxlength', '80')
+  await expect(field).toHaveAttribute('placeholder', 'Type a short request and press Enter…')
+  await field.fill('   ')
+  await field.press('Enter')
+  await expect(field).toHaveValue('   ')
+  await expect(send).toBeDisabled()
+  await field.fill('保留书架')
+  await field.dispatchEvent('keydown', { key: 'Enter', isComposing: true })
+  await expect(field).toHaveValue('保留书架')
+  await field.evaluate((el) => {
+    const data = new DataTransfer()
+    data.items.add(new File(['test'], 'note.txt', { type: 'text/plain' }))
+    el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, clipboardData: data }))
+  })
+  await expect(root.locator('.chat-file')).toContainText('note.txt')
+  await field.press('Enter')
+  await expect(page.locator('.doc-preview .hint')).toContainText('保留书架 · note.txt')
+  await expect(root.locator('.chat-file')).toHaveCount(0)
+  await expect(field).toHaveValue('')
+  await field.fill('Leave the window clear')
+  await send.click()
+  await expect(page.locator('.doc-preview .hint')).toContainText('Leave the window clear')
+  await expect(field).toBeFocused()
+})
+
+test('Custom input in Chinese fits a narrow touch screen with reduced motion', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 320, height: 680 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce',
+  })
+  try {
+    const page = await context.newPage()
+    await page.goto('/?lang=zh#/components/chat-composer/custom')
+    const root = page.locator('.chat-composer')
+    const field = root.getByRole('textbox', { name: '一句话描述需求' })
+    await field.tap()
+    await field.fill('将沙发宽度改为 180 cm')
+    await root.getByRole('button', { name: '发送', exact: true }).tap()
+    await expect(page.locator('.doc-preview .hint')).toContainText('本地预览 · 将沙发宽度改为 180 cm')
+    await expect(field).toBeFocused()
+    expect(await root.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+    const checks = await new AxeBuilder({ page }).include('.chat-composer').analyze()
+    expect(checks.violations.map((v) => [v.id, v.nodes[0].target])).toEqual([])
+  } finally {
+    await context.close()
+  }
+})
+
 test('References use the caret, keep surrounding text and never turn a choice into a send', async ({
   page,
 }) => {
