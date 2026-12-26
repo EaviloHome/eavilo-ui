@@ -164,3 +164,74 @@ test.describe('Touch with reduced motion', () => {
     }
   })
 })
+
+test('A drag keeps its lens without reading back or rewriting the same SVG', async ({ page }) => {
+  const { group, boxes, move, selected } = await example(page, 'en')
+  const counts = await group.evaluateHandle((el) => {
+    const { style } = el
+    const get = style.getPropertyValue.bind(style)
+    const set = style.setProperty.bind(style)
+    const calls = { reads: 0, writes: 0, duplicate: 0 }
+    let previous: string | null = null
+    style.getPropertyValue = (name) => {
+      if (name === '--segment-lens') calls.reads++
+      return get(name)
+    }
+    style.setProperty = (name, value, priority) => {
+      if (name === '--segment-lens') {
+        calls.writes++
+        if (previous === value) calls.duplicate++
+        previous = value
+      }
+      set(name, value, priority)
+    }
+    let id = 0
+    el.addEventListener('pointerdown', (e) => (id = (e as PointerEvent).pointerId), { once: true })
+    return () => {
+      Reflect.deleteProperty(style, 'getPropertyValue')
+      Reflect.deleteProperty(style, 'setProperty')
+      return { calls, id }
+    }
+  })
+  await move(0)
+  await page.mouse.down()
+  for (const i of [2, 0]) await page.mouse.move(boxes[i].x, boxes[i].y, { steps: 36 })
+  const { calls, id } = await counts.evaluate((read) => read())
+  if (process.env.EAVILO_SEGMENT_BENCH) {
+    // Reuse synthetic events to time synchronous handling without the CSS probes or painting.
+    const times = await group.evaluate(
+      (el, { id, boxes }) => {
+        const moves = Array.from({ length: 1200 }, (_, i) => {
+          const t = Math.abs((i % 80) - 40) / 40
+          return new PointerEvent('pointermove', {
+            buttons: 1,
+            bubbles: true,
+            pointerId: id,
+            clientX: boxes[0].x + (boxes[2].x - boxes[0].x) * t,
+            clientY: boxes[0].y,
+            isPrimary: true,
+            pointerType: 'mouse',
+          })
+        })
+        function sample() {
+          const start = performance.now()
+          for (const e of moves) el.dispatchEvent(e)
+          return performance.now() - start
+        }
+        for (let i = 0; i < 5; i++) sample()
+        const times = Array.from({ length: 21 }, sample).sort((a, b) => a - b)
+        return [times[10], times[19]]
+      },
+      { id, boxes },
+    )
+    console.log('Segment lens', JSON.stringify({ ...calls, times }))
+  }
+  await selected(1)
+  await page.mouse.up()
+  await selected(0)
+  expect(calls.reads).toBe(0)
+  expect(calls.duplicate).toBe(0)
+  expect(calls.writes).toBeGreaterThanOrEqual(3)
+  await expect(group).not.toHaveAttribute('data-pressing', '')
+  expect(await group.evaluate((el) => el.style.getPropertyValue('--segment-lens'))).toBe('')
+})

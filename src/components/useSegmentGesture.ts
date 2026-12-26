@@ -66,16 +66,19 @@ export function useSegmentGesture() {
     let timer: number | undefined
     let sliding = false
     let current = start
+    let lens: string | undefined
 
     function show(item: Item, { x, w }: Pick<Item, 'x' | 'w'>) {
-      if (item !== current || !style.getPropertyValue('--segment-lens')) {
+      // Keep the active lens here instead of reading back its SVG on every move.
+      if (item !== current || !lens) {
         current = item
         style.setProperty('--segment-h', item.h + 'px')
         style.setProperty('--segment-y', item.y + 'px')
-        style.setProperty(
-          '--segment-lens',
-          glassLens(group.ownerDocument, item.w + 12, item.h + 12, true),
-        )
+        const next = glassLens(group.ownerDocument, item.w + 12, item.h + 12, true)
+        if (next !== lens) {
+          lens = next
+          style.setProperty('--segment-lens', lens)
+        }
       }
       style.setProperty('--segment-x', x + 'px')
       style.setProperty('--segment-w', w + 'px')
