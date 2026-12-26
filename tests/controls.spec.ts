@@ -212,6 +212,30 @@ test('The filled slider maps the whole bar to brightness, including its icon and
   await expect(original.getByRole('slider')).toBeVisible()
 })
 
+test('Right-to-left sliders fill from the right and move with the arrow keys', async ({ page }) => {
+  const stage = await example(page, 'slider/direction')
+  const glass = stage.locator('input.slider').first()
+  const filled = stage.locator('.filled-slider')
+  await expect(glass).toHaveCSS('direction', 'rtl')
+  expect(
+    await glass.evaluate((el) => getComputedStyle(el).getPropertyValue('--slider-direction').trim()),
+  ).toBe('to left')
+  await expect(filled.locator('.level-fill')).toHaveCSS('clip-path', /inset\(0(px)? 0(px)? 0(px)? 70%/)
+  for (const input of [glass, filled.getByRole('slider')]) {
+    await input.press('Home')
+    await expect(input).toHaveValue('0')
+    await input.press('ArrowLeft')
+    await expect(input).toHaveValue('1')
+    await input.press('ArrowRight')
+    await expect(input).toHaveValue('0')
+    const box = (await input.boundingBox())!
+    await input.click({ position: { x: 1, y: box.height / 2 } })
+    await expect(input).toHaveValue('100')
+    await input.click({ position: { x: box.width - 1, y: box.height / 2 } })
+    await expect(input).toHaveValue('0')
+  }
+})
+
 test('Touch brightness stays readable and tappable in a narrow panel', async ({ browser, baseURL }) => {
   const page = await browser.newPage({
     baseURL,

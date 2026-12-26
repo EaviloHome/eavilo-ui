@@ -11,6 +11,7 @@ const alternatives: Record<string, Alternative[]> = {
   Slider: [
     { file: 'SliderGlass', title: ['透明滑块', 'Glass thumb'] },
     { file: 'SliderBackground', title: ['背景与高度', 'Background and height'] },
+    { file: 'SliderDirection', title: ['从右向左', 'Right to left'] },
   ],
   SplitSlider: [{ file: 'SplitSliderOutward', title: ['窗帘开度', 'Curtain opening'], wide: true }],
   Logo: [{ file: 'LogoMark', title: ['图形标记', 'Symbol'] }],

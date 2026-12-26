@@ -17,6 +17,7 @@
     background-color 160ms ease-out,
     box-shadow 210ms var(--ease);
 }
+.filled-slider[dir='rtl'],
 .filled-slider:dir(rtl) {
   --fill-clip: inset(0 0 0 var(--empty) round var(--r4));
 }

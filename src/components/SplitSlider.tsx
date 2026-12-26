@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, CSSProperties, KeyboardEvent } from 'react'
+import type { ComponentPropsWithRef, CSSProperties } from 'react'
 import { useLocale } from '../locale.js'
 import { Slider, type SliderProps } from './Slider.js'
 
@@ -31,21 +31,6 @@ function side(field: SplitSliderSideProps, label: string, dir: 'ltr' | 'rtl') {
         ? 'any'
         : 1
   return { field, label, dir, value, step }
-}
-
-// WebKit and Chromium disagree on horizontal arrows for RTL range inputs.
-// Use native stepping so each key moves the mirrored thumb in the key's direction.
-function moveRtlThumb(event: KeyboardEvent<HTMLInputElement>) {
-  if (event.defaultPrevented || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
-  event.preventDefault()
-  const input = event.currentTarget
-  const previous = input.value
-  const delta = event.key === 'ArrowLeft' ? 1 : -1
-  if (input.step === 'any') input.valueAsNumber += delta
-  else input.stepUp(delta)
-  if (input.value === previous) return
-  input.dispatchEvent(new Event('input', { bubbles: true }))
-  input.dispatchEvent(new Event('change', { bubbles: true }))
 }
 
 export function SplitSlider({
@@ -94,10 +79,6 @@ export function SplitSlider({
             min={0}
             max={100}
             disabled={disabled || field.disabled}
-            onKeyDown={(event) => {
-              field.onKeyDown?.(event)
-              if (dir === 'rtl') moveRtlThumb(event)
-            }}
           />
         ))}
       </span>

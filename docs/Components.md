@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 57 components and 28 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 57 components and 29 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -1175,6 +1175,7 @@ Accepts common `input` attributes and events.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `variant` | `'glass' \| 'filled'` | `glass` | Glass thumb or filled bar. |
+| `dir` | `'ltr' \| 'rtl'` | — | With rtl, the minimum is on the right. Drag left or press the left arrow to increase the value. |
 | `height` | `number \| string` | `8px / 52px` | Height of the glass track or the entire filled bar, in pixels or a CSS length. Glass keeps a minimum hit area. |
 | `background` | `string` | — | CSS background for the whole track. With a custom background, glass shows the value by thumb position alone. |
 | `fillBackground` | `string` | — | CSS background for the selected portion of a filled bar, such as a color or gradient. |
@@ -1299,6 +1300,36 @@ export default function Example() {
         value={value}
         onChange={(e) => setValue(e.currentTarget.valueAsNumber)}
       />
+    </Stack>
+  )
+}
+```
+
+#### Right to left
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/slider/direction)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/devices.css`
+
+```tsx
+import { useState } from 'react'
+import { RangeField, Slider, Stack, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [value, set] = useState(30)
+  const label = t('从右侧收起的宽度', 'Width from the right')
+  const props = {
+    dir: 'rtl',
+    value,
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => set(e.currentTarget.valueAsNumber),
+  }
+  return (
+    <Stack>
+      <RangeField label={label} value={value + '%'}>
+        <Slider {...props} aria-label={label} aria-valuetext={value + '%'} />
+      </RangeField>
+      <Slider {...props} variant="filled" aria-label={t('填充宽度', 'Fill width')} />
     </Stack>
   )
 }

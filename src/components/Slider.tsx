@@ -5,6 +5,7 @@ import {
   useState,
   type ComponentPropsWithRef,
   type CSSProperties,
+  type KeyboardEvent,
 } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { glassLens } from './sliderLens.js'
@@ -17,6 +18,21 @@ export type SliderProps = Omit<ComponentPropsWithRef<'input'>, 'type' | 'height'
   animated?: boolean
   icon?: LucideIcon
   formatValue?: (value: number) => string
+}
+
+// WebKit and Chromium disagree on horizontal arrows for RTL range inputs.
+// Use native stepping so each key moves the mirrored thumb in the key's direction.
+function moveRtlThumb(event: KeyboardEvent<HTMLInputElement>) {
+  if (event.defaultPrevented || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
+  event.preventDefault()
+  const input = event.currentTarget
+  const previous = input.value
+  const delta = event.key === 'ArrowLeft' ? 1 : -1
+  if (input.step === 'any') input.valueAsNumber += delta
+  else input.stepUp(delta)
+  if (input.value === previous) return
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  input.dispatchEvent(new Event('change', { bubbles: true }))
 }
 
 export function Slider({
@@ -121,6 +137,10 @@ export function Slider({
     <input
       aria-valuetext={text}
       {...props}
+      onKeyDown={(event) => {
+        props.onKeyDown?.(event)
+        if (event.currentTarget.dir === 'rtl') moveRtlThumb(event)
+      }}
       style={filled ? props.style : { ...surfaceStyle, ...props.style }}
       data-animated={(!filled && animated && !!background) || undefined}
       ref={input}
@@ -130,7 +150,12 @@ export function Slider({
   )
   if (!filled) return control
   return (
-    <span className="filled-slider mist" style={surfaceStyle} data-animated={animated || undefined}>
+    <span
+      className="filled-slider mist"
+      dir={props.dir}
+      style={surfaceStyle}
+      data-animated={animated || undefined}
+    >
       {control}
       <span className="level-reading" aria-hidden="true">
         {Glyph && <Glyph size={18} />}

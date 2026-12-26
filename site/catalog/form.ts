@@ -314,6 +314,13 @@ export const form: Entry[] = [
     props: [
       ['variant', "'glass' | 'filled'", 'glass', '透明滑块或填充条。', 'Glass thumb or filled bar.'],
       [
+        'dir',
+        "'ltr' | 'rtl'",
+        '—',
+        '设为 rtl 时，最小值在右端，向左拖动或按左方向键增大数值。',
+        'With rtl, the minimum is on the right. Drag left or press the left arrow to increase the value.',
+      ],
+      [
         'height',
         'number | string',
         '8px / 52px',

@@ -37,6 +37,8 @@
       touch-action: pan-y;
       -webkit-tap-highlight-color: transparent;
     }
+    /* Keep explicit direction when a CSS build rewrites :dir() as :lang(). */
+    input.slider[dir='rtl'],
     input.slider:dir(rtl) {
       --slider-direction: to left;
     }
@@ -62,6 +64,7 @@
       --thumb-wash: var(--lens-wash);
       --thumb-shadow: var(--lens-shadow);
     }
+    input.slider[dir='rtl']:enabled:is(:active, [data-pressing]),
     input.slider:dir(rtl):enabled:is(:active, [data-pressing]) {
       --glint: calc(32% + var(--slider-fraction, 0.5) * 14%);
     }
