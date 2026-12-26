@@ -12,6 +12,7 @@ const alternatives: Record<string, Alternative[]> = {
     { file: 'SliderGlass', title: ['透明滑块', 'Glass thumb'] },
     { file: 'SliderBackground', title: ['背景与高度', 'Background and height'] },
   ],
+  SplitSlider: [{ file: 'SplitSliderOutward', title: ['窗帘开度', 'Curtain opening'], wide: true }],
   Logo: [{ file: 'LogoMark', title: ['图形标记', 'Symbol'] }],
   ChatComposer: [{ file: 'ChatComposerUpload', title: ['引用与上传重试', 'Quote and retry upload'] }],
   Input: [{ file: 'InputPassword', title: ['密码可见性', 'Reveal password'] }],

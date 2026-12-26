@@ -371,27 +371,41 @@ export const form: Entry[] = [
     wide: true,
     title: ['双句柄滑块', 'Split slider'],
     summary: [
-      '在一条轨道上独立调节左右两幅窗帘。两端为 0%（全开），中线为 100%（全合）。',
-      'Adjust two curtain panels independently on one track. Each outer edge marks 0% (fully open) and the center line marks 100% (fully closed).',
+      '在一条轨道上分别调节左右两侧的百分比，可以设置分界线和拖动方向。',
+      'Adjust two percentages independently on a single track. Choose where the two sides meet and which way the values increase.',
     ],
     usage: [
-      '点按轨道只会调节对应一侧。按住时，只有这一侧的句柄变成玻璃透镜。向中线拖动句柄会增大闭合度，向外拖动则减小。按 Tab 在两个句柄间切换，用方向键微调。分别为 left 和 right 传入 value 和 onChange，也可以单独设置 step 和 aria-label。',
-      'Tap either half to adjust that side. Only the thumb you hold turns into a glass lens. Drag a thumb inward to close the panel or outward to open it. Press Tab to move between thumbs and use the arrow keys for fine adjustments. Give left and right their own value and onChange. Each side also accepts step and aria-label.',
+      '默认向分界线拖动时数值增大。调节窗帘开度时，启用 outward，分界线处为 0%（全合），外端为 100%（全开）。点按轨道只会调节对应一侧。按 Tab 切换句柄，用方向键微调。两侧可分别设置 step 和 aria-label。',
+      'Values increase toward the divider by default. For curtains, enable outward to go from 0% open at the divider to 100% open at each outer edge. Tap a side to adjust it, press Tab to switch thumbs and use the arrow keys for fine adjustments. Each side accepts its own step and aria-label.',
     ],
     props: [
       [
         'left',
         'SplitSliderSideProps',
         null,
-        '左帘闭合度和事件处理函数。向右拖动时数值增大。',
-        'Closure percentage and event handlers for the left panel. Drag right to increase the value.',
+        '左侧的百分比 value 和事件处理函数 onChange。',
+        'Percentage value and onChange handler for the left side.',
       ],
       [
         'right',
         'SplitSliderSideProps',
         null,
-        '右帘闭合度和事件处理函数。向左拖动时数值增大。',
-        'Closure percentage and event handlers for the right panel. Drag left to increase the value.',
+        '右侧的百分比 value 和事件处理函数 onChange。',
+        'Percentage value and onChange handler for the right side.',
+      ],
+      [
+        'center',
+        'number',
+        '50',
+        '从轨道左端算起的分界位置（百分比）。空间允许时，每侧至少留出 56 px 供拖动。',
+        'Divider position as a percentage from the left. Each side keeps at least 56 px of drag space when available.',
+      ],
+      [
+        'outward',
+        'boolean',
+        'false',
+        '向外拖动时数值增大，填充条从分界线向两端延伸。',
+        'Increase values and extend the fill from the divider toward the outer edges.',
       ],
       [
         'height',
@@ -410,7 +424,8 @@ export const form: Entry[] = [
       p.disabled,
       p.className,
     ],
-    keywords: '窗帘 左右独立 开合度 闭合度 进度条 百分比 双滑块 curtain closure thumb dual range',
+    keywords:
+      '窗帘 左右独立 开合度 开度 中心点 进度条 百分比 双滑块 curtain position center outward thumb dual range',
     native: 'span',
   },
   {

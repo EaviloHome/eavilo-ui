@@ -19,7 +19,7 @@ Eavilo UI 是一套面向智能家居、户型平面图和空间编辑器的深�
 - [彩光选择器](https://ui.eavilo.com/?lang=zh#/components/color-picker)提供颜色和鲜艳度滑块，选择色块可打开系统取色器。展开「精细调色」可查看色相角度或输入颜色代码。
 - [只读设备行](https://ui.eavilo.com/?lang=zh#/components/device-row/inspect)省略 `onChange` 即可隐藏开关，点击整行查看详情。`checked` 仍控制图标高亮。
 - [滑块背景](https://ui.eavilo.com/?lang=zh#/components/slider/background)可切换纯色、渐变和流动渐变。用 `height` 设置玻璃滑块的轨道高度或填充条的整体高度。
-- [双句柄滑块](https://ui.eavilo.com/?lang=zh#/components/split-slider)在一条轨道上独立调节左右两幅窗帘。从外侧向中线拖动任一句柄，对应窗帘的闭合度从 0%（全开）增至 100%（全合）。
+- [双句柄滑块](https://ui.eavilo.com/?lang=zh#/components/split-slider/outward)在一条轨道上独立调节左右两幅窗帘。用 `center` 设置从左端算起的中心点。启用 `outward` 后，从分界线向外拖动，开度从 0%（全合）增至 100%（全开）。
 - [品牌加载动画](https://ui.eavilo.com/?lang=zh#/components/loader)通过 `progress` 接收 0–100 的百分比。省略时循环播放。它和[等待状态](https://ui.eavilo.com/?lang=zh#/components/waiting)都能通过 `fullLogo` 显示静止的 Eavilo 字标。
 - [灯光控制](https://ui.eavilo.com/?lang=zh#/components/device-group)使用 `Slider variant="filled"`，在亮度条上点按或拖动，图标和读数随背景颜色调整。灯光色调和材质色板通过外圈标出选择。
 - [滚动数字](https://ui.eavilo.com/?lang=zh#/components/rolling-number)用于温度和浮层缩放百分比。单位留在原处，变化的数字滚入后回弹。

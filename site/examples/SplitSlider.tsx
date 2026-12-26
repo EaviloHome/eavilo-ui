@@ -7,7 +7,7 @@ export default function Example() {
   const [right, setRight] = useState(35)
   return (
     <SplitSlider
-      aria-label={t('窗帘闭合度', 'Curtain closure')}
+      aria-label={t('左右进度', 'Left and right progress')}
       left={{ value: left, onChange: (e) => setLeft(e.currentTarget.valueAsNumber) }}
       right={{ value: right, onChange: (e) => setRight(e.currentTarget.valueAsNumber) }}
     />

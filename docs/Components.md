@@ -6,7 +6,7 @@ Generated from the live TSX examples and catalog. Run `npm run docs` after chang
 
 ## Get started
 
-Browse 57 components and 26 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
+Browse 57 components and 27 additional examples. Open a name for props or choose View code for the current source. Press ⌘ K or Ctrl K to search and Escape to exit search.
 
 Examples use temporary state. Import the full stylesheet and mount Tips once in your application shell. For selective imports use the stylesheet lists shown with the examples.
 
@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.13`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.15`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -1254,16 +1254,18 @@ export default function Example() {
 
 ### Split slider `SplitSlider`
 
-Adjust two curtain panels independently on one track. Each outer edge marks 0% (fully open) and the center line marks 100% (fully closed).
+Adjust two percentages independently on a single track. Choose where the two sides meet and which way the values increase.
 
-Tap either half to adjust that side. Only the thumb you hold turns into a glass lens. Drag a thumb inward to close the panel or outward to open it. Press Tab to move between thumbs and use the arrow keys for fine adjustments. Give left and right their own value and onChange. Each side also accepts step and aria-label.
+Values increase toward the divider by default. For curtains, enable outward to go from 0% open at the divider to 100% open at each outer edge. Tap a side to adjust it, press Tab to switch thumbs and use the arrow keys for fine adjustments. Each side accepts its own step and aria-label.
 
 Accepts common `span` attributes and events.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `left` | `SplitSliderSideProps` | Required | Closure percentage and event handlers for the left panel. Drag right to increase the value. |
-| `right` | `SplitSliderSideProps` | Required | Closure percentage and event handlers for the right panel. Drag left to increase the value. |
+| `left` | `SplitSliderSideProps` | Required | Percentage value and onChange handler for the left side. |
+| `right` | `SplitSliderSideProps` | Required | Percentage value and onChange handler for the right side. |
+| `center` | `number` | `50` | Divider position as a percentage from the left. Each side keeps at least 56 px of drag space when available. |
+| `outward` | `boolean` | `false` | Increase values and extend the fill from the divider toward the outer edges. |
 | `height` | `number \| string` | `8px` | Track height in pixels or a CSS length. |
 | `aria-label` | `string` | — | Accessible name for the group of two thumbs. |
 | `disabled` | `boolean` | `false` | Disable interaction. |
@@ -1285,10 +1287,50 @@ export default function Example() {
   const [right, setRight] = useState(35)
   return (
     <SplitSlider
-      aria-label={t('窗帘闭合度', 'Curtain closure')}
+      aria-label={t('左右进度', 'Left and right progress')}
       left={{ value: left, onChange: (e) => setLeft(e.currentTarget.valueAsNumber) }}
       right={{ value: right, onChange: (e) => setRight(e.currentTarget.valueAsNumber) }}
     />
+  )
+}
+```
+
+#### Curtain opening
+
+[Live example](https://ui.eavilo.com/?lang=en#/components/split-slider/outward)
+
+For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/devices.css`
+
+```tsx
+import { useState } from 'react'
+import { RangeField, Slider, SplitSlider, Stack, useLocale } from '@eavilo/ui'
+
+export default function Example() {
+  const { t } = useLocale()
+  const [center, setCenter] = useState(35)
+  const [left, setLeft] = useState(80)
+  const [right, setRight] = useState(35)
+  const label = t('中心点', 'Meeting point')
+  return (
+    <Stack>
+      <RangeField label={label} value={center + '%'}>
+        <Slider
+          aria-label={label}
+          aria-valuetext={center + '%'}
+          min={1}
+          max={99}
+          value={center}
+          onChange={(e) => setCenter(e.currentTarget.valueAsNumber)}
+        />
+      </RangeField>
+      <SplitSlider
+        aria-label={t('窗帘开度', 'Curtain opening')}
+        center={center}
+        outward
+        left={{ value: left, onChange: (e) => setLeft(e.currentTarget.valueAsNumber) }}
+        right={{ value: right, onChange: (e) => setRight(e.currentTarget.valueAsNumber) }}
+      />
+    </Stack>
   )
 }
 ```

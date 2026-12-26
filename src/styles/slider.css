@@ -155,8 +155,7 @@
   }
 }
 
-/* Two native thumbs share one rail. The right range runs right to left so
-   pressing a horizontal arrow moves either thumb in that direction. */
+/* Two native thumbs share one rail and mirror each other's direction. */
 .split-slider {
   display: grid;
   width: 100%;
@@ -176,8 +175,11 @@
   font-weight: 550;
 }
 .split-rail {
+  /* Keep room to drag each 28px thumb, including at extreme split points. */
+  --min-side: min(56px, 50%);
+  --divider: clamp(var(--min-side), var(--split-center), 100% - var(--min-side));
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: var(--divider) minmax(0, 1fr);
   position: relative;
   align-items: center;
   isolation: isolate;
@@ -185,7 +187,7 @@
 .split-rail::after {
   content: '';
   position: absolute;
-  left: 50%;
+  left: var(--divider);
   transform: translateX(-50%);
   width: 2px;
   height: calc(var(--slider-height, 8px) + 8px);
@@ -197,8 +199,10 @@
 @media not (forced-colors: active) {
   @supports selector(input::-webkit-slider-thumb) or selector(input::-moz-range-thumb) {
     .split-rail::before {
-      --start: calc(50% * var(--split-left));
-      --end: calc(100% - 50% * var(--split-right));
+      --outer: var(--amber);
+      --inner: #ffffff38;
+      --start: calc(var(--divider) * var(--split-left));
+      --end: calc(100% - (100% - var(--divider)) * var(--split-right));
       content: '';
       position: absolute;
       z-index: -1;
@@ -208,14 +212,21 @@
       box-shadow: inset 0 1px 1px #0002;
       background: linear-gradient(
         to right,
-        var(--amber) var(--start),
-        #ffffff38 var(--start) var(--end),
-        var(--amber) var(--end)
+        var(--outer) var(--start),
+        var(--inner) var(--start) var(--end),
+        var(--outer) var(--end)
       );
     }
-    .split-rail input.slider {
-      /* Leave the center mark visible between two fully closed thumbs. */
-      padding-inline-end: 4px;
+    .split-rail[data-outward]::before {
+      --outer: #ffffff38;
+      --inner: var(--amber);
+    }
+    /* Leave the divider visible when the two thumbs meet. */
+    .split-rail input.slider:first-child {
+      padding-right: 4px;
+    }
+    .split-rail input.slider:last-child {
+      padding-left: 4px;
     }
     .split-rail input.slider:focus-visible {
       outline: none;
