@@ -355,6 +355,27 @@ test('Escape, focus loss and vertical movement cancel without selecting the pres
   await selected(2)
 })
 
+test('A repeat drag after Escape keeps the keyboard ring out of the refraction', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { group, buttons, move } = await example(page, 'zh')
+  const first = buttons.first()
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await move(0)
+    await page.mouse.down()
+    await move(2)
+    await expect(group).toHaveAttribute('data-ink', '')
+    await expect(first).toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)')
+    await page.keyboard.press('Escape')
+    await page.mouse.up()
+    await expect(group).not.toHaveAttribute('data-ink', '')
+    await buttons.nth(1).focus()
+    await page.keyboard.press('Home')
+    await expect(first).toBeFocused()
+    await expect(first).toHaveCSS('outline-style', 'solid')
+    await expect(first).not.toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)')
+  }
+})
+
 test('A disabled segment cannot start a gesture and can be crossed by drag and keyboard', async ({
   page,
 }) => {

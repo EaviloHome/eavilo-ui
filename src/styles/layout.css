@@ -163,6 +163,8 @@
   }
   .segments[data-ink]:not(:has(> [data-liquid-anchor])) > button {
     transition-property: scale;
+    /* A pointer press after Escape can keep the keyboard ring in the filter input. */
+    outline-color: transparent;
     filter: var(--segment-ink);
     -webkit-text-fill-color: #0f0;
   }
