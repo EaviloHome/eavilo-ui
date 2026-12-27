@@ -1,9 +1,30 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { liquidFrame, mergeDuration, splitDuration } from '../dist/components/liquid.js'
+import { segmentRail } from '../dist/components/segmentRail.js'
 
 const pose = (opening, ms) => liquidFrame(opening, ms, 22, 72, 22)
 const near = (value, expected) => assert.ok(Math.abs(value - expected) < 1e-8, `${value} ≠ ${expected}`)
+
+test('Rail smoothing grows from the two ends of the bend toward the center', () => {
+  const preview = 42 + 78 * 1.783
+  for (const center of [42, 159, preview, 276]) {
+    const rail = (area) => segmentRail(318, 42, center, 89, 47, area)
+    const start = rail(0)
+    assert.equal(start.band, 0)
+    let gap = start.rightX - start.leftX
+    for (const area of [0.15, 0.55, 0.8, 1]) {
+      const { d, leftX, rightX, band } = rail(area)
+      assert.equal(d, start.d)
+      near(leftX, start.leftX)
+      near(rightX + band, start.rightX)
+      near(center - (leftX + band), rightX - center)
+      assert.ok(rightX - (leftX + band) < gap)
+      gap = rightX - (leftX + band)
+    }
+    near(gap, 0)
+  }
+})
 
 test('Liquid split and merge meet exactly at both resting poses without a timed hold', () => {
   assert.equal(splitDuration, 520)

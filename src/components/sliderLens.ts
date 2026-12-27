@@ -1,11 +1,80 @@
 const lenses = new Map<string, string>()
 
+// Use the same edge settings for refracted glyphs and the bent track.
+export const segmentSmoothing = { blur: 0.63, area: 0.55 }
+
+// The radial-v1 map stores horizontal and vertical displacement around 0.5.
+// Fade in smoothing only where strokes stretch near the rim.
+const smoothStart = 0.42 * (1 - segmentSmoothing.area) ** 2
+const edgeWeights = Array.from({ length: 33 }, (_, i) => {
+  const displacement = Math.abs(i - 16) / 32
+  return Math.min(1, Math.max(0, (displacement - smoothStart) / 0.105)).toFixed(3)
+}).join(' ')
+
+// Color only the glyphs. Their coverage is carried by green, while the moving
+// displacement map is painted in red and blue with screen blending. Outside
+// the map the glyph alpha is A, inside it is G. G + A - 1 recovers both,
+// including antialiased edges. Red is zero only outside the lens.
+export function segmentInk(group: HTMLElement, height: number) {
+  const style = group.ownerDocument.defaultView!.getComputedStyle(group)
+  const neutral = style.getPropertyValue('--text2')
+  const selected = style.getPropertyValue('--selection-content')
+  const key = ['ink', neutral, selected, height].join(':')
+  const cached = lenses.get(key)
+  if (cached) return cached
+
+  // Resolve the theme once, never sample the page or the pointer path.
+  const canvas = group.ownerDocument.createElement('canvas')
+  canvas.width = 2
+  canvas.height = 1
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  ctx.fillStyle = neutral
+  ctx.fillRect(0, 0, 1, 1)
+  ctx.fillStyle = selected
+  ctx.fillRect(1, 0, 1, 1)
+  const rgba = ctx.getImageData(0, 0, 2, 1).data
+  const rows = (offset: number) => [0, 1, 2].map((i) => '0 0 0 0 ' + rgba[offset + i] / 255).join(' ')
+
+  // Average two samples 14% apart. Blend the softened edge into the sharp
+  // center before applying a single ink color, so no color channels split.
+  const scale = height * 0.99
+  const halfSpread = 0.14 / 2
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg">
+    <filter id="ink" x="-40%" y="-55%" width="180%" height="210%" color-interpolation-filters="sRGB">
+      <feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  12 0 0 0 0" result="mask"/>
+      <feColorMatrix in="SourceGraphic" values="1 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 0 1" result="map"/>
+      <feColorMatrix in="SourceGraphic" values="${rows(0)} 0 1 0 1 -1" result="ink"/>
+      <feComposite in="ink" in2="mask" operator="out" result="outside"/>
+      <feDisplacementMap in="ink" in2="map" scale="${scale * (1 - halfSpread)}" xChannelSelector="R" yChannelSelector="B" result="near"/>
+      <feDisplacementMap in="ink" in2="map" scale="${scale * (1 + halfSpread)}" xChannelSelector="R" yChannelSelector="B" result="far"/>
+      <feComposite in="near" in2="far" operator="arithmetic" k2=".5" k3=".5"/>
+      <feComposite in2="mask" operator="in" result="refracted"/>
+      <feGaussianBlur stdDeviation="${segmentSmoothing.blur}" result="smoothed"/>
+      <feComponentTransfer in="map">
+        <feFuncR type="table" tableValues="${edgeWeights}"/>
+        <feFuncB type="table" tableValues="${edgeWeights}"/>
+      </feComponentTransfer>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 1 0 0" result="edge"/>
+      <feComposite in="smoothed" in2="edge" operator="in" result="soft"/>
+      <feComposite in="refracted" in2="edge" operator="out"/>
+      <feComposite in2="soft" operator="arithmetic" k2="1" k3="1"/>
+      <feColorMatrix values="${rows(4)} 0 0 0 1 0"/>
+      <feComposite in2="mask" operator="in"/>
+      <feComposite in2="outside" operator="over"/>
+    </filter>
+  </svg>`
+  const filter = `url("data:image/svg+xml,${encodeURIComponent(svg)}#ink")`
+  lenses.set(key, filter)
+  return filter
+}
+
 // Cache by aspect ratio so different-sized segments and round switches share
 // the same optical field. Never capture the page or redraw it during a drag.
-export function glassLens(doc: Document, w: number, h: number, disperse = false) {
-  const height = 72
-  const width = Math.max(height, Math.min(432, Math.round((height * w) / h / 8) * 8))
-  const key = width + (disperse ? '-rgb' : '')
+export function glassLens(doc: Document, w: number, h: number, segment = false) {
+  const height = segment ? 128 : 72
+  const width = Math.max(height, Math.min(6 * height, Math.round((height * w) / h / 8) * 8))
+  const key = width + (segment ? '-segment' : '')
   const cached = lenses.get(key)
   if (cached) return cached
   const canvas = doc.createElement('canvas')
@@ -22,34 +91,37 @@ export function glassLens(doc: Document, w: number, h: number, disperse = false)
     for (let col = 0; col < width; col++) {
       const dx = col + 0.5 - width / 2
       const x = (Math.sign(dx) * Math.max(0, Math.abs(dx) - flat)) / radius
-      // Pull the sample toward the spine only near the rim. Leave the
-      // center undistorted so the chosen hue and fill boundary stay legible.
-      const bend = Math.min(1, x * x + y * y) ** 4
+      const distance = Math.min(1, x * x + y * y)
       const offset = 4 * (row * width + col)
-      field.data[offset] = 127.5 - horizontal * x * bend
-      field.data[offset + 1] = 127.5 - 112 * y * bend
+      if (segment) {
+        // The direction vector contributes one power of r, so multiplying
+        // by r² gives cubic displacement. Ease the return over the last 1%.
+        const rim = Math.max(0, (Math.sqrt(distance) - 0.99) / 0.01)
+        const eased = rim ** 2 * (1 + 2 * (1 - rim) * 0.3)
+        const bend = 104 * distance * (1 - 0.16 * eased)
+        field.data[offset] = 127.5 - x * bend
+        field.data[offset + 2] = 127.5 - y * bend * 1.11
+      } else {
+        const bend = distance ** 4
+        field.data[offset] = 127.5 - horizontal * x * bend
+        field.data[offset + 1] = 127.5 - 112 * y * bend
+      }
       field.data[offset + 3] = 255
     }
   }
   context.putImageData(field, 0, 0)
-  // For labels beneath glass, split only the refracted rim into a subtle
-  // spectrum. Flat regions sample the same point in all three channels.
-  const sample = (scale: number) =>
-    `<feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" scale="${scale}"/>`
-  const filter = disperse
-    ? `
-    ${sample(0.39)}<feColorMatrix values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
-    ${sample(0.43)}<feColorMatrix values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
-    ${sample(0.47)}<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
-    <feBlend in="r" in2="g" mode="screen"/>
-    <feBlend in2="b" mode="screen"/>`
-    : sample(0.43)
+  const image = canvas.toDataURL()
+  if (segment) {
+    const map = `url("${image}")`
+    lenses.set(key, map)
+    return map
+  }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg">
     <filter id="lens" color-interpolation-filters="sRGB" primitiveUnits="objectBoundingBox"
       x="0" y="0" width="100%" height="100%">
-      <feImage href="${canvas.toDataURL()}" width="1" height="1" x="0" y="0"
+      <feImage href="${image}" width="1" height="1" x="0" y="0"
         preserveAspectRatio="none" result="map"/>
-      ${filter}
+      <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" scale="0.43"/>
     </filter>
   </svg>`
   const lens = `url("data:image/svg+xml,${encodeURIComponent(svg)}#lens")`

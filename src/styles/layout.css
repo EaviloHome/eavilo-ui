@@ -14,22 +14,52 @@
   min-width: 0;
 }
 .segments {
+  --segment-line: rgb(255 255 255 / 0.13);
+  --selection-content: var(--lime3);
+  --selection-fill: rgb(255 255 255 / 0.16);
   position: relative;
   isolation: isolate;
   display: inline-flex;
   align-items: stretch;
   background: rgb(5 6 11/0.4);
-  border: 1px solid rgb(255 255 255/0.13);
+  border: 1px solid var(--segment-line);
   gap: 2px;
   padding: 3px;
   border-radius: var(--pill);
+}
+.segments > .ev-segment-rail {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  fill: none;
+  stroke: var(--segment-line);
+  pointer-events: none;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .segments:has(> .ev-segment-rail > path[d]):not(:has(> [data-liquid-anchor])) {
+    border-color: transparent;
+  }
+  .segments:not(:has(> [data-liquid-anchor])) > .ev-segment-rail:has(> path[d]) {
+    display: block;
+    visibility: visible;
+  }
+  .segments:not([data-sliding]) > .ev-segment-rail path {
+    transition: d 95ms ease-out;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .segments {
+    --selection-fill: var(--selected);
+  }
 }
 .segments button {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 6px;
-  color: var(--muted);
+  color: var(--text2);
   border-radius: var(--pill);
   min-height: 30px;
   padding-inline: 12px;
@@ -37,8 +67,8 @@
   font-weight: 550;
 }
 .segments button[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--selection-fill);
+  color: var(--selection-content);
 }
 @media (hover: hover) {
   .segments button:enabled:not([aria-pressed='true']):hover {
@@ -46,7 +76,7 @@
     background-color: var(--glass-hover);
   }
 }
-/* One continuous selection plate, shared with tool rails. */
+/* Segments and tool rails share the moving plate's geometry. */
 :is(.segments, .selection-track)[data-indicator]::before {
   content: '';
   position: absolute;
@@ -56,8 +86,13 @@
   width: var(--indicator-w);
   height: var(--indicator-h);
   transform: translate3d(var(--indicator-x), var(--indicator-y), 0);
-  background: var(--accent);
   border-radius: var(--indicator-radius, var(--pill));
+}
+.segments[data-indicator]::before {
+  background: var(--selection-fill);
+}
+.selection-track[data-indicator]::before {
+  background: var(--accent);
   box-shadow:
     0 1px 5px #0003,
     inset 0 1px 1px #fff;
@@ -71,12 +106,14 @@
   }
 }
 @media not (forced-colors: active) {
-  :is(.segments, .selection-track)[data-indicator] > button[aria-pressed] {
+  .selection-track[data-indicator] > button[aria-pressed] {
     color: #eee;
     mix-blend-mode: difference;
   }
-  :is(.segments, .selection-track)[data-indicator] > button[aria-pressed='true'] {
+  .selection-track[data-indicator] > button[aria-pressed='true'] {
     color: #e7e7e7;
+  }
+  :is(.segments, .selection-track)[data-indicator] > button[aria-pressed='true'] {
     background: transparent;
     box-shadow: none;
   }
@@ -88,9 +125,13 @@
   }
 }
 
-/* The button labels are the backdrop. Only the optical layer sits above them.
-   The original plate still supplies the resting fill and LiquidSplit geometry. */
+/* Confine the optical maps to the track padding so a translated map never
+   widens the surrounding layout. The clear glass can still extend past it. */
 .segments > button {
+  position: relative;
+  z-index: 1;
+  overflow: clip;
+  overflow-clip-margin: 3px;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
@@ -102,14 +143,37 @@
   opacity: 0;
 }
 .segments[data-pressing]::before,
-.segments::after {
+.segments::after,
+.segments > button::after {
   width: var(--segment-w, var(--indicator-w));
   height: var(--segment-h, var(--indicator-h));
   transform: translate3d(var(--segment-x, var(--indicator-x)), var(--segment-y, var(--indicator-y)), 0);
 }
+/* The mask lives in each button's coordinate space, below the glass. The
+   filter combines glyph coverage and the moving mask, leaving gaps clear. */
 @media not (forced-colors: active) {
+  .segments > button::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    top: 0;
+    left: 0;
+    border-radius: var(--pill);
+    translate: calc(0px - var(--button-x, 0px)) calc(0px - var(--button-y, 0px));
+  }
+  .segments[data-ink]:not(:has(> [data-liquid-anchor])) > button {
+    transition-property: scale;
+    filter: var(--segment-ink);
+    -webkit-text-fill-color: #0f0;
+  }
+  .segments[data-ink]:not(:has(> [data-liquid-anchor])) > button svg {
+    color: #0f0;
+  }
+  .segments[data-ink]:not(:has(> [data-liquid-anchor])) > button::after {
+    background: var(--segment-lens) center / 100% 100% no-repeat;
+    mix-blend-mode: screen;
+  }
   .segments:is([data-indicator], [data-pressing])::after {
-    --glint: var(--segment-glint, 38%);
     content: '';
     pointer-events: none;
     position: absolute;
@@ -118,12 +182,10 @@
     top: 0;
     opacity: 0;
     border-radius: var(--indicator-radius, var(--pill));
-    background: var(--lens-wash) #ffffff13;
     box-shadow: var(--lens-shadow);
   }
   .segments[data-pressing]:not(:has(> [data-liquid-anchor]))::after {
     opacity: 1;
-    backdrop-filter: var(--segment-lens, none);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -137,13 +199,15 @@
   .segments[data-sliding]:not([data-snap])::before {
     transition: none;
   }
-  .segments[data-pressing]::after {
-    width: calc(var(--segment-w, var(--indicator-w)) + 12px);
-    height: calc(var(--segment-h, var(--indicator-h)) + 12px);
-    top: -6px;
-    left: -6px;
+  .segments[data-pressing]::after,
+  .segments[data-pressing] > button::after {
+    width: calc(var(--segment-w, var(--indicator-w)) + var(--segment-growth));
+    height: calc(var(--segment-h, var(--indicator-h)) + var(--segment-growth));
+    top: calc(var(--segment-growth) / -2);
+    left: calc(var(--segment-growth) / -2);
   }
-  .segments:not([data-snap])::after {
+  .segments:not([data-snap])::after,
+  .segments:not([data-snap]) > button::after {
     transition:
       transform 270ms var(--ease),
       width 250ms var(--ease),
@@ -152,7 +216,8 @@
       left 250ms var(--ease),
       opacity 120ms ease-out;
   }
-  .segments[data-sliding]::after {
+  .segments[data-sliding]::after,
+  .segments[data-sliding] > button::after {
     transition: opacity 100ms ease-out;
   }
 }

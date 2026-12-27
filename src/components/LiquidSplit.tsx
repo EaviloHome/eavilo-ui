@@ -36,6 +36,7 @@ export function LiquidSplit({ anchor, visible, children, className = '' }: Liqui
       window.removeEventListener('resize', finish)
       delete host.dataset.motion
       delete source?.dataset.liquidAnchor
+      host.style.removeProperty('--liquid-source')
       host.style.removeProperty('--liquid-x')
       host.style.removeProperty('--liquid-alpha')
     }
@@ -68,6 +69,7 @@ export function LiquidSplit({ anchor, visible, children, className = '' }: Liqui
     let previous = performance.now()
     const group = source.closest('.segments[data-indicator]')
     const plate = group && getComputedStyle(group, '::before')
+    if (plate) host.style.setProperty('--liquid-source', plate.backgroundColor)
     const edge = source.offsetLeft + source.offsetWidth
     const diameter = Math.min(to.width, to.height)
     // Keep the selected fill on the anchor. The emerging action reaches its
@@ -130,12 +132,12 @@ export function LiquidSplit({ anchor, visible, children, className = '' }: Liqui
       <svg aria-hidden="true" className="ev-liquid-surface" focusable="false">
         <defs>
           <linearGradient id={paintId} ref={blend} gradientUnits="userSpaceOnUse">
-            <stop stopColor="var(--accent)" />
+            <stop stopColor="var(--liquid-source, var(--accent))" />
             <stop offset="1" stopColor="var(--liquid-action)" />
           </linearGradient>
         </defs>
         <g ref={body} fill={`url(#${paintId})`}>
-          <path ref={cap} fill="var(--accent)" />
+          <path ref={cap} fill="var(--liquid-source, var(--accent))" />
           <path ref={neck} />
           <ellipse ref={drop} cy="0" />
         </g>

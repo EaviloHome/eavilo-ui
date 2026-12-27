@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.16`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.17`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -1983,7 +1983,7 @@ export default function Example() {
 
 Group mutually exclusive views such as plan, model and split view.
 
-Give each option a unique value, a label with text or icons and an optional disabled flag. Name icon-only options with aria-label. Press to reveal the glass, then drag and release to select. Escape cancels the drag. You can also use the arrow keys, Home and End.
+Give each option a unique value, a label with text or icons and an optional disabled flag. Name icon-only options with aria-label. The selected option shows lime green text and icons on a translucent white background. The glass expands slightly when you tap the selected option, more when you tap another option and most when you press and hold or drag. As you drag, only the parts of the text and icons under the glass turn lime green. Strokes bend outward near the rim. The top and bottom edges of the track curve inward under the glass. Each curve softens at both ends and stays sharp in the middle. Release to select or press Escape to cancel. You can also use the arrow keys, Home and End.
 
 Accepts common `div` attributes and events.
 

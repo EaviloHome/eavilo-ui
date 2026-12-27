@@ -1,4 +1,5 @@
-import { useImperativeHandle, useRef, type ComponentPropsWithRef, type ReactNode } from 'react'
+import { useId, useImperativeHandle, useRef, type ComponentPropsWithRef, type ReactNode } from 'react'
+import { segmentSmoothing } from './sliderLens.js'
 import { useSegmentGesture } from './useSegmentGesture.js'
 import { useIndicator } from './motion.js'
 
@@ -65,6 +66,8 @@ export function Segments<V extends string = string>({
   const group = useRef<HTMLDivElement>(null)
   useImperativeHandle(ref, () => group.current!, [])
   const gesture = useSegmentGesture()
+  const railFilter = useId()
+  const railOpacity = Math.min(1, segmentSmoothing.blur)
   useIndicator(group, ':scope > [aria-pressed="true"]')
   return (
     <div
@@ -117,6 +120,20 @@ export function Segments<V extends string = string>({
           {label}
         </button>
       ))}
+      <svg className="ev-segment-rail" aria-hidden="true" focusable="false">
+        <filter id={railFilter} colorInterpolationFilters="sRGB">
+          <feGaussianBlur stdDeviation={segmentSmoothing.blur} result="blurred" />
+          {/* Blend subpixel blurs with the original 1px stroke to avoid jumps on low-DPI screens. */}
+          <feFlood ref={gesture.softLeft} floodOpacity={railOpacity} result="left" />
+          <feFlood ref={gesture.softRight} floodOpacity={railOpacity} result="right" />
+          <feComposite in="left" in2="right" operator="over" />
+          <feGaussianBlur x="0" width="100%" stdDeviation="2 0" result="region" />
+          <feComposite in="blurred" in2="region" operator="in" result="soft" />
+          <feComposite in="SourceGraphic" in2="region" operator="out" />
+          <feComposite in2="soft" operator="arithmetic" k2="1" k3="1" />
+        </filter>
+        <path ref={gesture.rail} filter={`url(#${railFilter})`} />
+      </svg>
     </div>
   )
 }

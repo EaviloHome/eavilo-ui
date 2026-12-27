@@ -1,14 +1,28 @@
-/* Resolve the glint on the moving surface, where its position is defined. */
-:where(input.slider, .switch > span),
-.segments::after {
+/* Scale the original 8-bit shadow alphas independently of the glint. */
+:where(input.slider, .switch > span) {
+  --lens-rim-alpha: calc(1 / 255);
+  --lens-drop-alpha: calc(1 / 255);
   --lens-wash:
     radial-gradient(ellipse 8% 11% at var(--glint) var(--glint-y, 12%), #fff6, transparent),
     radial-gradient(ellipse 14% 9% at calc(var(--glint) - 10%) 13%, #fff3, transparent),
     linear-gradient(172deg, #ffffff1a, transparent 34% 65%, #ffffff1a);
+}
+.segments::after {
+  --lens-rim-alpha: calc(0.1 / 255);
+  --lens-drop-alpha: calc(0.05 / 255);
+}
+:where(input.slider, .switch > span),
+.segments::after {
   --lens-shadow:
-    inset 0 0 0 0.45px #080a0e8c, inset 0 1px 0.5px #ffffff96, inset 0 -1px 0.45px #ffffff70,
-    inset 0.8px 0 1px #ffffff52, inset -0.8px 0 1px #ffffff47, inset 0 -3px 6px -3px #f7fbff45,
-    inset 0 3px 5px -3px #fff3, 0 4px 7px -1px #03040866, 0 1px 2px #03040821;
+    inset 0 0 0 0.45px rgb(8 10 14 / calc(140 * var(--lens-rim-alpha))),
+    inset 0 1px 0.5px rgb(255 255 255 / calc(150 * var(--lens-rim-alpha))),
+    inset 0 -1px 0.45px rgb(255 255 255 / calc(112 * var(--lens-rim-alpha))),
+    inset 0.8px 0 1px rgb(255 255 255 / calc(82 * var(--lens-rim-alpha))),
+    inset -0.8px 0 1px rgb(255 255 255 / calc(71 * var(--lens-rim-alpha))),
+    inset 0 -3px 6px -3px rgb(247 251 255 / calc(69 * var(--lens-rim-alpha))),
+    inset 0 3px 5px -3px rgb(255 255 255 / calc(51 * var(--lens-rim-alpha))),
+    0 4px 7px -1px rgb(3 4 8 / calc(102 * var(--lens-drop-alpha))),
+    0 1px 2px rgb(3 4 8 / calc(33 * var(--lens-drop-alpha)));
 }
 :where(.switch > span) {
   /* The rail fills the whole circle. Keep its edge visible even over a solid color. */

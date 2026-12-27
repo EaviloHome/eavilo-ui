@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 async function example(page: Page, lang: 'en' | 'zh') {
   await page.goto('/?lang=' + lang + '#/components/segments')
@@ -20,6 +20,276 @@ async function example(page: Page, lang: 'en' | 'zh') {
   const selected = (index: number) => expect(buttons.nth(index)).toHaveAttribute('aria-pressed', 'true')
   return { group, buttons, boxes, layout, move, selected }
 }
+
+test('The selection uses lime text and icons on translucent white with no border', async ({ page }) => {
+  const { group, buttons } = await example(page, 'zh')
+  const lime = 'rgb(212, 250, 134)'
+  const checkSelection = async (name: string) => {
+    const active = group.getByRole('button', { name, pressed: true })
+    await expect(active).toBeVisible()
+    await expect(group).not.toHaveAttribute('data-pressing', '')
+    await expect(active).toHaveCSS('color', lime)
+    await expect(active.locator('svg')).toHaveCSS('stroke', lime)
+    await expect(active).toHaveCSS('mix-blend-mode', 'normal')
+    const others = group.getByRole('button', { pressed: false })
+    await expect(others).toHaveCount(2)
+    for (const button of await others.all()) {
+      await expect(button).not.toHaveCSS('color', lime)
+      await expect(button.locator('svg')).not.toHaveCSS('stroke', lime)
+    }
+
+    // Sample the color channels directly across browser serialization formats.
+    const plate = await group.evaluate((el) => {
+      const style = getComputedStyle(el, '::before')
+      const ctx = document.createElement('canvas').getContext('2d')!
+      ctx.fillStyle = style.backgroundColor
+      ctx.fillRect(0, 0, 1, 1)
+      return {
+        rgba: Array.from(ctx.getImageData(0, 0, 1, 1).data),
+        border: style.borderWidth,
+        shadow: style.boxShadow,
+      }
+    })
+    expect(plate.rgba.slice(0, 3)).toEqual([255, 255, 255])
+    expect(plate.rgba[3]).toBeGreaterThan(0)
+    expect(plate.rgba[3]).toBeLessThan(255)
+    expect(plate.border).toBe('0px')
+    expect(plate.shadow).toBe('none')
+  }
+  await checkSelection('3D')
+  await buttons.last().click()
+  await checkSelection('分屏')
+})
+
+test('Glass grows less for a tap than for a hold or drag', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const start = Date.now()
+  await page.clock.install({ time: start })
+  const { group, boxes, move, selected } = await example(page, 'zh')
+  await page.clock.pauseAt(start + 60_000)
+  // The clock controls the gesture timers. Read CSS targets without waiting for interpolation.
+  await page.addStyleTag({ content: '.segments::after { transition: none !important }' })
+  const expectGlass = async (index: number, extra: number) => {
+    const glass = await group.evaluate((el, i) => {
+      const button = el.children[i] as HTMLElement
+      const { width, height, opacity } = getComputedStyle(el, '::after')
+      return {
+        width: parseFloat(width) - button.offsetWidth,
+        height: parseFloat(height) - button.offsetHeight,
+        opacity,
+      }
+    }, index)
+    expect(glass).toEqual({ width: extra, height: extra, opacity: extra ? '1' : '0' })
+  }
+
+  await move(2)
+  await page.mouse.down()
+  await expectGlass(2, 6)
+  await selected(1)
+  await page.mouse.up()
+  await selected(2)
+  // Changing the selection on release must not turn this into a tap on the current item.
+  await expectGlass(2, 6)
+  await page.clock.runFor(250)
+  await expectGlass(2, 0)
+
+  // Releasing just before the threshold must cancel the pending hold during the feedback.
+  await page.mouse.down()
+  await page.clock.runFor(300)
+  await page.mouse.up()
+  await page.clock.runFor(60)
+  await expectGlass(2, 3)
+  await page.clock.runFor(250)
+  await expectGlass(2, 0)
+
+  await page.mouse.down()
+  await expectGlass(2, 3)
+  await page.clock.runFor(349)
+  await expectGlass(2, 3)
+  const rail = group.locator('.ev-segment-rail')
+  await expect(rail).toBeHidden()
+  await page.clock.runFor(1)
+  await expectGlass(2, 13)
+  await expect(rail).toBeVisible()
+  await page.mouse.up()
+  await page.clock.runFor(250)
+  await expectGlass(2, 0)
+  await expect(rail).toBeHidden()
+
+  await move(1)
+  await page.mouse.down()
+  // Drag past the first button's center so fractional layout cannot interpolate its width.
+  await page.mouse.move(boxes[0].x - 4, boxes[0].y)
+  await expectGlass(0, 13)
+  await selected(2)
+  await page.mouse.up()
+  await selected(0)
+  await page.clock.runFor(400)
+  await expectGlass(0, 0)
+})
+
+async function dragRail(page: Page) {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { group, boxes, move } = await example(page, 'zh')
+  const middle = (boxes[0].x + boxes[1].x) / 2
+  await move(1)
+  await page.mouse.down()
+  await page.mouse.move(middle, boxes[1].y)
+  const bounds = (await group.boundingBox())!
+  return { group, bounds, centers: [middle - bounds.x, boxes[2].x - bounds.x] }
+}
+
+async function railBands(group: Locator, centers: number[], scale: 'css' | 'device' = 'css') {
+  const png = await group.screenshot({ animations: 'disabled', scale })
+  return group.evaluate(
+    async (_, { src, centers, scale }) => {
+      const image = new Image()
+      image.src = 'data:image/png;base64,' + src
+      await image.decode()
+      const ctx = document.createElement('canvas').getContext('2d')!
+      ctx.canvas.width = image.width
+      ctx.canvas.height = image.height
+      ctx.drawImage(image, 0, 0)
+      // Sample 9 CSS pixels to average out individual dots in the background.
+      const ratio = scale === 'device' ? devicePixelRatio : 1
+      const width = 9 * ratio
+      return centers.map((x) => {
+        const { data } = ctx.getImageData((Math.round(x) - 4) * ratio, 0, width, image.height)
+        return [false, true].map((bottom) => {
+          return Array.from({ length: 7 * ratio }, (_, i) => {
+            const y = bottom ? image.height - 1 - i : i
+            let sum = 0
+            for (let j = 0; j < width; j++) sum += data[4 * (width * y + j) + 1]
+            return sum / width
+          })
+        })
+      })
+    },
+    { src: png.toString('base64'), centers, scale },
+  )
+}
+
+test('Both edges of the track bend inward only beneath the moving glass', async ({ page }) => {
+  const { group, bounds, centers } = await dragRail(page)
+  const bands = await railBands(group, centers)
+  for (const side of [0, 1]) {
+    const inside = bands[0][side]
+    const outside = bands[1][side]
+    // A fractional crop may include an extra background row. Locate the
+    // actual rail outside the lens, then check the same row under the lens.
+    const edge = outside[0] > outside[1] ? 0 : 1
+    expect(outside[edge]).toBeGreaterThan(Math.max(...outside.slice(edge + 2)) + 5)
+    expect(Math.max(...inside.slice(edge + 2))).toBeGreaterThan(inside[edge] + 5)
+  }
+  await page.keyboard.press('Escape')
+  await page.mouse.up()
+  await expect(group.locator('.ev-segment-rail')).toBeHidden()
+  expect(await group.boundingBox()).toEqual(bounds)
+})
+
+test.describe('Rail smoothing', () => {
+  test.use({ deviceScaleFactor: 2 })
+
+  test('Both bends soften while the middle and exposed track stay sharp', async ({ page }) => {
+    const { group, bounds, centers } = await dragRail(page)
+    const path = group.locator('.ev-segment-rail path')
+    // At 55% coverage the two bends flank a sharp horizontal section.
+    const offset = bounds.height / 3
+    const samples = [centers[0] - offset, centers[0] + offset, ...centers]
+    const soft = await railBands(group, samples, 'device')
+    const saved = await path.evaluate((el: SVGPathElement) => {
+      const filter = el.style.filter
+      el.style.filter = 'none'
+      return filter
+    })
+    const sharp = await railBands(group, samples, 'device')
+    await path.evaluate((el: SVGPathElement, filter) => (el.style.filter = filter), saved)
+    await page.mouse.up()
+
+    for (const [position, bands] of soft.entries()) {
+      for (const [side, rows] of bands.entries()) {
+        const reference = sharp[position][side]
+        const gain = rows.map((value, i) => value - reference[i])
+        if (position < 2) {
+          // Skip the outer rim. Softening redistributes light to nearby rows.
+          const peak = reference.indexOf(Math.max(...reference.slice(3)), 3)
+          expect(reference[peak] - Math.max(...rows.slice(3))).toBeGreaterThan(2)
+          expect(Math.max(...gain.slice(peak - 2, peak + 3))).toBeGreaterThan(1.5)
+        } else {
+          expect(Math.max(...gain.map(Math.abs))).toBeLessThan(1)
+        }
+      }
+    }
+  })
+})
+
+test('Dragging between segments tints only the text and icons under the glass', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { group, buttons, boxes, move } = await example(page, 'zh')
+  await move(1)
+  await page.mouse.down()
+  await page.mouse.move((boxes[0].x + boxes[1].x) / 2, boxes[1].y)
+  await expect(group).toHaveAttribute('data-sliding', '')
+  await expect(group.getByRole('button', { pressed: true })).toHaveAccessibleName('3D')
+  // Only the rim and shadow sit above the refracted ink. No surface highlights or fill.
+  const surface = await group.evaluate((el) => {
+    const style = getComputedStyle(el, '::after')
+    return { fill: style.backgroundColor, light: style.backgroundImage, shadow: style.boxShadow }
+  })
+  expect(surface.fill).toBe('rgba(0, 0, 0, 0)')
+  expect(surface.light).toBe('none')
+  expect(surface.shadow).not.toBe('none')
+  for (const index of [0, 1]) {
+    const png = await buttons.nth(index).screenshot({ animations: 'disabled', scale: 'css' })
+    const pixels = await page.evaluate(
+      async ({ src, index }) => {
+        const image = new Image()
+        image.src = 'data:image/png;base64,' + src
+        await image.decode()
+        const { width, height } = image
+        const ctx = document.createElement('canvas').getContext('2d')!
+        ctx.drawImage(image, 0, 0)
+        const { data } = ctx.getImageData(0, height / 4, width, height / 2)
+        const counts = {
+          limeInside: 0,
+          darkInside: 0,
+          neutralOutside: 0,
+          limeOutside: 0,
+          rim: 0,
+          fringe: 0,
+        }
+        // Mirror the two buttons, checking the curved band separately.
+        for (let p = 0; p < data.length; p += 4) {
+          const x = ((p / 4) % width) / width
+          const distance = index ? x : 1 - x
+          const [r, g, b] = data.subarray(p, p + 3)
+          const lime = g > 130 && g - b > 45 && r - b > 25
+          // Lime has G >= R >= B. Allow small deviations on neutral and antialiased edges.
+          if (r - g > 16 || b - r > 16) counts.fringe++
+          // Refraction pulls the 2 into the otherwise empty gap after its icon.
+          if (!index && x >= 0.44 && x < 0.5 && lime) counts.rim++
+          if (distance < 0.43) {
+            if (lime) counts.limeInside++
+            if (g < 110 && Math.max(r, g, b) - Math.min(r, g, b) < 20) counts.darkInside++
+          }
+          if (distance > 0.67) {
+            if (lime) counts.limeOutside++
+            if (g > 130 && Math.abs(g - b) < 20) counts.neutralOutside++
+          }
+        }
+        return counts
+      },
+      { src: png.toString('base64'), index },
+    )
+    expect(pixels.limeInside).toBeGreaterThan(5)
+    expect(pixels.darkInside).toBeGreaterThan(pixels.limeInside)
+    expect(pixels.neutralOutside).toBeGreaterThan(5)
+    expect(pixels.limeOutside).toBe(0)
+    expect(pixels.fringe).toBe(0)
+    if (!index) expect(pixels.rim).toBeGreaterThan(3)
+  }
+  await page.mouse.up()
+})
 
 test('The glass follows a reversal across unequal buttons and commits only on release', async ({
   page,
@@ -165,7 +435,7 @@ test.describe('Touch with reduced motion', () => {
   })
 })
 
-test('A drag keeps its lens without reading back or rewriting the same SVG', async ({ page }) => {
+test('A drag keeps its lens without reading back or rewriting the same map', async ({ page }) => {
   const { group, boxes, move, selected } = await example(page, 'en')
   const counts = await group.evaluateHandle((el) => {
     const { style } = el
@@ -234,4 +504,6 @@ test('A drag keeps its lens without reading back or rewriting the same SVG', asy
   expect(calls.writes).toBeGreaterThanOrEqual(3)
   await expect(group).not.toHaveAttribute('data-pressing', '')
   expect(await group.evaluate((el) => el.style.getPropertyValue('--segment-lens'))).toBe('')
+  await expect(group).not.toHaveAttribute('data-ink', '')
+  await expect(group.locator('button[style*="--button-"]')).toHaveCount(0)
 })

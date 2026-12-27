@@ -1,5 +1,9 @@
 import { useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
-import { glassLens } from './sliderLens.js'
+import { glassLens, segmentInk, segmentSmoothing } from './sliderLens.js'
+import { segmentRail } from './segmentRail.js'
+
+const holdDelay = 350
+const fullGrowth = 13
 
 function measure(button: HTMLButtonElement) {
   const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = button
@@ -32,6 +36,9 @@ function frame(items: Item[], item: Item, x: number) {
 }
 
 export function useSegmentGesture() {
+  const rail = useRef<SVGPathElement>(null)
+  const softLeft = useRef<SVGFEFloodElement>(null)
+  const softRight = useRef<SVGFEFloodElement>(null)
   const cancel = useRef<(() => void) | undefined>(undefined)
   const consumed = useRef(false)
   useLayoutEffect(() => () => cancel.current?.(), [])
@@ -52,29 +59,41 @@ export function useSegmentGesture() {
     const first = start.button
     const singleRow = items.every((item) => item.y === start.y)
     const rect = group.getBoundingClientRect()
-    const width = group.offsetWidth
     const originX = group.clientLeft,
       originY = group.clientTop
+    const width = group.offsetWidth
+    const height = group.offsetHeight
     const sx = width / rect.width
-    const sy = group.offsetHeight / rect.height
+    const sy = height / rect.height
     const { pointerId, clientX, clientY } = event
     const grip = (clientX - rect.left) * sx - originX - start.x - start.w / 2
     const started = performance.now()
     const listeners = new AbortController()
     const opts = { signal: listeners.signal, capture: true }
     const style = group.style
+    const ink = view.matchMedia('(forced-colors: active), (prefers-reduced-transparency: reduce)')
+      .matches
+      ? undefined
+      : segmentInk(group, start.h)
+    const reduced = view.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const outline = ink && !reduced && singleRow && width > height ? rail.current : null
     let timer: number | undefined
     let sliding = false
     let current = start
     let lens: string | undefined
+    let growth: number | undefined
 
-    function show(item: Item, { x, w }: Pick<Item, 'x' | 'w'>) {
-      // Keep the active lens here instead of reading back its SVG on every move.
-      if (item !== current || !lens) {
+    function show(item: Item, { x, w }: Pick<Item, 'x' | 'w'>, extra: number) {
+      // Keep the active map here instead of reading back its pixels on every move.
+      if (item !== current || extra !== growth) {
         current = item
+        if (extra !== growth) {
+          growth = extra
+          style.setProperty('--segment-growth', extra + 'px')
+        }
         style.setProperty('--segment-h', item.h + 'px')
         style.setProperty('--segment-y', item.y + 'px')
-        const next = glassLens(group.ownerDocument, item.w + 12, item.h + 12, true)
+        const next = glassLens(group.ownerDocument, item.w + extra, item.h + extra, true)
         if (next !== lens) {
           lens = next
           style.setProperty('--segment-lens', lens)
@@ -82,7 +101,22 @@ export function useSegmentGesture() {
       }
       style.setProperty('--segment-x', x + 'px')
       style.setProperty('--segment-w', w + 'px')
-      style.setProperty('--segment-glint', 48 - (24 * (x + w / 2)) / width + '%')
+      if (outline && extra === fullGrowth) {
+        const center = originX + x + w / 2
+        const track = segmentRail(
+          width,
+          height,
+          center,
+          w + extra,
+          item.h + extra,
+          segmentSmoothing.area,
+        )
+        outline.setAttribute('d', track.d)
+        softLeft.current?.setAttribute('x', String(track.leftX))
+        softRight.current?.setAttribute('x', String(track.rightX))
+        softLeft.current?.setAttribute('width', String(track.band))
+        softRight.current?.setAttribute('width', String(track.band))
+      }
     }
 
     function reset() {
@@ -90,7 +124,16 @@ export function useSegmentGesture() {
       view.clearTimeout(timer)
       delete group.dataset.sliding
       delete group.dataset.pressing
-      for (const key of ['x', 'y', 'w', 'h', 'lens', 'glint']) style.removeProperty('--segment-' + key)
+      outline?.removeAttribute('d')
+      if (ink) {
+        delete group.dataset.ink
+        style.removeProperty('--segment-ink')
+        for (const { button } of items) {
+          button.style.removeProperty('--button-x')
+          button.style.removeProperty('--button-y')
+        }
+      }
+      for (const key of ['x', 'y', 'w', 'h', 'growth', 'lens']) style.removeProperty('--segment-' + key)
       cancel.current = undefined
     }
     function abort() {
@@ -107,6 +150,7 @@ export function useSegmentGesture() {
           abort()
           return
         }
+        view.clearTimeout(timer)
         sliding = true
         group.dataset.sliding = ''
         if (first.isConnected && e.isTrusted && e.buttons && !first.hasPointerCapture(pointerId))
@@ -117,7 +161,7 @@ export function useSegmentGesture() {
       const item = hit(items, x, y)
       // Ease out the initial grab offset before reaching the next button.
       const center = x - grip * Math.max(0, 1 - Math.abs(dx) / 24)
-      show(item, frame(items, item, center))
+      show(item, frame(items, item, center), fullGrowth)
     }
 
     function end(e: PointerEvent) {
@@ -141,7 +185,14 @@ export function useSegmentGesture() {
       // the capture owner, so activate the destination exactly once instead.
       consumed.current = sliding
       delete group.dataset.sliding
+      // Relax the rail as the glass settles onto the chosen button.
+      if (outline && growth === fullGrowth) {
+        const center = originX + current.x + current.w / 2
+        const track = segmentRail(width, height, center, current.w, current.h, segmentSmoothing.area)
+        outline.setAttribute('d', track.d)
+      }
       for (const key of ['x', 'y', 'w', 'h']) style.removeProperty('--segment-' + key)
+      view.clearTimeout(timer)
       timer = view.setTimeout(reset, Math.max(95, 225 - (performance.now() - started)))
       cancel.current = reset
       if (sliding && target.getAttribute('aria-pressed') !== 'true') {
@@ -151,8 +202,24 @@ export function useSegmentGesture() {
     }
 
     cancel.current = abort
+    if (ink) {
+      style.setProperty('--segment-ink', ink)
+      for (const { button, x, y } of items) {
+        button.style.setProperty('--button-x', x + 'px')
+        button.style.setProperty('--button-y', y + 'px')
+      }
+      group.dataset.ink = ''
+    }
     group.dataset.pressing = ''
-    show(start, start)
+    // Keep the original tap size through release, even when the click changes selection.
+    const tapGrowth = first.getAttribute('aria-pressed') === 'true' ? 3 : 6
+    if (reduced) {
+      // CSS keeps the glass at rest. Leave its refraction unchanged throughout the gesture.
+      show(start, start, fullGrowth)
+    } else {
+      show(start, start, tapGrowth)
+      timer = view.setTimeout(() => show(start, start, fullGrowth), holdDelay)
+    }
     view.addEventListener('pointermove', move, opts)
     view.addEventListener('pointerup', end, opts)
     const interrupted = (e: PointerEvent) => {
@@ -173,5 +240,5 @@ export function useSegmentGesture() {
       opts,
     )
   }
-  return { press, consumed }
+  return { press, consumed, rail, softLeft, softRight }
 }

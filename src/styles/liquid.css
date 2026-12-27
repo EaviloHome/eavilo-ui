@@ -63,10 +63,6 @@
 .segments:has(> [data-liquid-anchor]) {
   isolation: auto;
 }
-.segments:has(> [data-liquid-anchor]) > button {
-  position: relative;
-  z-index: 1;
-}
 /* The SVG takes over the moving plate until the droplet settles. Keep the
    arrows outside the other labels until they disappear into the capsule. */
 .segments[data-indicator]:has(> [data-liquid-anchor]):not([data-snap])::before {
