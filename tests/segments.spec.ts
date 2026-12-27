@@ -528,3 +528,73 @@ test('A drag keeps its lens without reading back or rewriting the same map', asy
   await expect(group).not.toHaveAttribute('data-ink', '')
   await expect(group.locator('button[style*="--button-"]')).toHaveCount(0)
 })
+
+test('Dragging past the rail end reuses the clamped frame and reverses immediately', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { group, boxes, move, selected } = await example(page, 'en')
+  await move(0)
+  const id = await group.evaluateHandle((el) => {
+    let pointerId = 0
+    el.addEventListener('pointerdown', (e) => (pointerId = (e as PointerEvent).pointerId), {
+      once: true,
+    })
+    return () => pointerId
+  })
+  await page.mouse.down()
+  const last = boxes[2]
+  await page.mouse.move(last.x + 8, last.y)
+  const rail = group.locator('.ev-segment-rail path')
+  const end = await rail.getAttribute('d')
+  expect(end).toBeTruthy()
+  const writes = await rail.evaluateHandle((path) => {
+    const observer = new MutationObserver((records) => (count += records.length))
+    let count = 0
+    observer.observe(path, { attributes: true, attributeFilter: ['d'] })
+    return () => {
+      count += observer.takeRecords().length
+      observer.disconnect()
+      return count
+    }
+  })
+  await page.mouse.move(last.x + 56, last.y, { steps: 24 })
+  const count = await writes.evaluate((stop) => stop())
+  expect(await rail.getAttribute('d')).toBe(end)
+  if (process.env.EAVILO_SEGMENT_BENCH) {
+    const timings = await group.evaluate(
+      (el, { pointerId, boxes }) =>
+        [0, 56].map((extra) => {
+          const moves = Array.from({ length: 1200 }, (_, i) => {
+            const t = Math.abs((i % 80) - 40) / 40
+            return new PointerEvent('pointermove', {
+              pointerId,
+              bubbles: true,
+              buttons: 1,
+              pointerType: 'mouse',
+              isPrimary: true,
+              clientX: boxes[0].x - extra + (boxes[2].x - boxes[0].x + 2 * extra) * t,
+              clientY: boxes[0].y,
+            })
+          })
+          function sample() {
+            const start = performance.now()
+            for (const e of moves) el.dispatchEvent(e)
+            return performance.now() - start
+          }
+          for (let i = 0; i < 5; i++) sample()
+          const times = Array.from({ length: 21 }, sample).sort((a, b) => a - b)
+          return { extra, p50: times[10], p95: times[19] }
+        }),
+      { pointerId: await id.evaluate((read) => read()), boxes },
+    )
+    console.log('Segment rail', JSON.stringify({ count, timings }))
+  }
+  await move(0)
+  expect(await rail.getAttribute('d')).not.toBe(end)
+  await selected(1)
+  await page.mouse.up()
+  await selected(0)
+  await expect(rail).not.toHaveAttribute('d', /.+/)
+  expect(count).toBe(0)
+})

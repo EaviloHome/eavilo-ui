@@ -14,19 +14,27 @@ type Item = ReturnType<typeof measure>
 // Use the actual buttons. A row can mix icons with text, and a second row
 // can have a different number of items.
 function hit(items: Item[], x: number, y: number) {
-  const distance = (item: Item) =>
-    Math.hypot(
+  let best = Infinity
+  let nearest = items[0]
+  for (const item of items) {
+    const distance = Math.hypot(
       Math.max(item.x - x, 0, x - item.x - item.w),
       Math.max(item.y - y, 0, y - item.y - item.h),
     )
-  return items.reduce((a, b) => (distance(a) <= distance(b) ? a : b))
+    // As before, the first button wins a tie.
+    if (distance === 0) return item
+    if (distance < best) {
+      best = distance
+      nearest = item
+    }
+  }
+  return nearest
 }
 
 // Interpolate across the two nearest centers so that dragging from a text
 // label to a narrower icon does not make the edge jump.
-function frame(items: Item[], item: Item, x: number) {
+function frame(row: Item[], x: number) {
   const center = (i: Item) => i.x + i.w / 2
-  const row = items.filter((i) => i.y === item.y)
   const b = row.findIndex((i) => center(i) >= x)
   if (b <= 0) return b === 0 ? row[0] : row[row.length - 1]
   const from = row[b - 1],
@@ -82,8 +90,14 @@ export function useSegmentGesture() {
     let current = start
     let lens: string | undefined
     let growth: number | undefined
+    let lastX: number | undefined
+    let lastWidth: number | undefined
 
     function show(item: Item, { x, w }: Pick<Item, 'x' | 'w'>, extra: number) {
+      // Pointer capture keeps delivering moves beyond the rail, where the frame is clamped.
+      if (item === current && extra === growth && x === lastX && w === lastWidth) return
+      lastX = x
+      lastWidth = w
       // Keep the active map here instead of reading back its pixels on every move.
       if (item !== current || extra !== growth) {
         current = item
@@ -161,7 +175,8 @@ export function useSegmentGesture() {
       const item = hit(items, x, y)
       // Ease out the initial grab offset before reaching the next button.
       const center = x - grip * Math.max(0, 1 - Math.abs(dx) / 24)
-      show(item, frame(items, item, center), fullGrowth)
+      const row = singleRow ? items : items.filter((i) => i.y === item.y)
+      show(item, frame(row, center), fullGrowth)
     }
 
     function end(e: PointerEvent) {
