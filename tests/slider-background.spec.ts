@@ -1,5 +1,18 @@
 import { expect, test, type Locator } from '@playwright/test'
 
+// Compare actual track pixels. Chromium can rasterize the same gradients with
+// different rounding when the pressed thumb introduces a backdrop filter.
+// Keep the compositor and filter enabled, but use one raster path for this file.
+test.use({
+  launchOptions: async ({ browserName, launchOptions }, use) => {
+    await use(
+      browserName === 'chromium'
+        ? { ...launchOptions, args: [...(launchOptions.args ?? []), '--disable-gpu-rasterization'] }
+        : launchOptions,
+    )
+  },
+})
+
 test.describe('Glass thumb', () => {
   test.use({ deviceScaleFactor: 3, reducedMotion: 'no-preference' })
 
