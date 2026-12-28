@@ -80,7 +80,8 @@ export function glassLens(doc: Document, w: number, h: number, segment = false) 
   const canvas = doc.createElement('canvas')
   canvas.width = width
   canvas.height = height
-  const context = canvas.getContext('2d')
+  // This canvas only stages CPU pixels for synchronous PNG readback.
+  const context = canvas.getContext('2d', { willReadFrequently: true })
   if (!context) return 'none'
   const field = context.createImageData(width, height)
   const radius = height / 2
