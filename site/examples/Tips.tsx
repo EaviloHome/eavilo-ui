@@ -28,6 +28,6 @@ export default function Example() {
   )
 }
 // Mount once in the application shell.
-export function TooltipRoot() {
-  return <Tips />
+export function TooltipRoot({ reflections = true }: { reflections?: boolean }) {
+  return <Tips reflections={reflections} />
 }

@@ -12,7 +12,11 @@ function Props({ item }: { item: Item }) {
   const attrs = item.name === 'Tips'
   return (
     <section className="doc-api">
-      <h2>{attrs ? t('触发元素属性', 'Trigger attributes') : t('参数与事件', 'Props and events')}</h2>
+      <h2>
+        {attrs
+          ? t('参数与触发元素属性', 'Props and trigger attributes')
+          : t('参数与事件', 'Props and events')}
+      </h2>
       {item.native && (
         <p>
           {t('同时支持原生元素 ', 'Supports native ')}

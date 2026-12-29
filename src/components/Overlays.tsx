@@ -41,8 +41,10 @@ function restoreControl(el: Element | null) {
     el.focus({ preventScroll: true })
 }
 /** Delegated tooltip controller keeps the label mounted when moving along a toolbar. */
-export function Tips() {
-  useEffect(trackReflections, [])
+export function Tips({ reflections = true }: { reflections?: boolean }) {
+  useEffect(() => {
+    if (reflections) return trackReflections()
+  }, [reflections])
   const [tip, show] = useState<{ el: HTMLElement; x: number; y: number; below: boolean } | null>(null)
   const key = useId()
   useEffect(() => {

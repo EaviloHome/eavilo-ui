@@ -160,8 +160,8 @@ async function generate(index) {
       if (item.name === 'Tips')
         add(
           t(
-            '下表中的属性加在触发元素或容器上。',
-            'The following attributes belong on the trigger or its container.',
+            'reflections 用于 Tips，data-* 属性用于触发元素或容器。',
+            'Pass reflections to Tips and add data-* attributes to the trigger or its container.',
           ),
           '',
         )

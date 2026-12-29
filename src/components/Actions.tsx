@@ -68,11 +68,13 @@ export function Toggle({
   checked,
   onChange,
   disabled = false,
+  'aria-describedby': describedBy,
 }: {
   label: string
   checked: boolean
   onChange: (v: boolean) => void
   disabled?: boolean
+  'aria-describedby'?: string
 }) {
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
@@ -98,6 +100,7 @@ export function Toggle({
       disabled={disabled}
       aria-checked={checked}
       aria-label={label}
+      aria-describedby={describedBy}
       className="switch"
       {...events}
       onContextMenu={(e) => {

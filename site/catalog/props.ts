@@ -1,5 +1,12 @@
 import type { Prop } from './schema.ts'
 export const props = {
+  describedBy: [
+    'aria-describedby',
+    'string',
+    '—',
+    '关联说明文字所在元素的 ID，方便读屏用户听到补充说明。',
+    'Reference the ID of the element containing instructions for screen reader users.',
+  ],
   disabled: ['disabled', 'boolean', 'false', '禁用操作。', 'Disable interaction.'],
   label: ['label', 'string', null, '显示给用户的名称。', 'Name shown to the user.'],
   accessible: [

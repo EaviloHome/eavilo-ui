@@ -8,6 +8,17 @@ async function example(page: Page, id: string) {
   return stage
 }
 
+test('A setting describes its keyboard switch even after toggling', async ({ page }) => {
+  const stage = await example(page, 'switch')
+  const toggle = stage.getByRole('switch')
+  const hint = await stage.locator('small').innerText()
+  await expect(toggle).toHaveAccessibleDescription(hint)
+  await toggle.press('Space')
+  await expect(toggle).not.toBeChecked()
+  await expect(toggle).toBeFocused()
+  await expect(toggle).toHaveAccessibleDescription(hint)
+})
+
 test('Power controls and device lists share a glass icon in both power states', async ({ page }) => {
   const icon = (stage: Locator) =>
     stage.locator('.live-ic').evaluate((el) => {

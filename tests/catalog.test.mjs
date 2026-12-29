@@ -152,14 +152,13 @@ test('Prop rows match compiled declarations and all mandatory component props ar
     const symbol = exports.find((s) => s.name === item.name)
     const signature = checker.getTypeOfSymbolAtLocation(symbol, source).getCallSignatures()[0]
     const [param] = signature.getParameters()
-    if (item.name === 'Tips') {
-      assert.equal(param, undefined)
-      continue
-    }
     const props = checker.getTypeOfSymbolAtLocation(param, source)
     const members = props.isUnion() ? props.types : [props]
     const names = members.flatMap((t) => t.getProperties().map((p) => p.name))
-    const documented = item.props.map((p) => p[0])
+    const documented = item.props
+      .map((p) => p[0])
+      .filter((key) => item.name !== 'Tips' || !key.startsWith('data-'))
+    if (item.name === 'Tips') assert.deepEqual(documented, ['reflections'])
     assert.equal(new Set(documented).size, documented.length, item.name)
     for (const key of documented)
       assert.ok(names.includes(key), item.name + '.' + key + ' does not exist')

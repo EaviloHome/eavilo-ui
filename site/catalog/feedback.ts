@@ -77,6 +77,13 @@ export const feedback: Entry[] = [
       'Mount Tips once near the root to show hints on the page and inside modal dialogs. The first hover takes 500 ms and switching within 400 ms is immediate in the same group. Keyboard focus shows hints immediately. Touch actions work without hovering.',
     ],
     props: [
+      [
+        'reflections',
+        'boolean',
+        'true',
+        '在 Tips 上关闭鼠标跟随高光时，悬停和键盘提示仍然可用。',
+        'Set to false on Tips to stop pointer highlights while keeping hover and keyboard hints.',
+      ],
       ['data-tip', 'string', null, '加在触发元素上的提示文字。', 'Hint text on the trigger.'],
       ['data-keyhint', 'string', '—', '加在触发元素上的按键提示。', 'Key hint on the trigger.'],
       ['data-tools', 'string', '—', '加在容器上的分组标记。', 'Grouping attribute on a container.'],

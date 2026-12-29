@@ -274,7 +274,7 @@ export const form: Entry[] = [
       '用 label 描述控制对象。点按或按空格切换，也可以左右拖动椭圆滑钮。拖过中点后松手，onChange 才会收到新状态。拖回原侧或按 Esc 取消。',
       'Name the controlled feature with label. Tap or press Space to toggle, or drag the oval glass thumb past the midpoint and release. A drag calls onChange only on release. Drag back or press Escape to cancel.',
     ],
-    props: [p.accessible, p.checked, p.changeBool, p.disabled],
+    props: [p.accessible, p.checked, p.changeBool, p.disabled, p.describedBy],
     keywords: '切换 状态 玻璃 拖动 kaiguan switch on off glass drag',
   },
   {
@@ -294,6 +294,7 @@ export const form: Entry[] = [
       p.label,
       p.on,
       ['change', '(next: boolean) => void', null, '接收切换后的状态。', 'Receive the next state.'],
+      p.describedBy,
     ],
     keywords: '设置 智能吸附 开关 玻璃 拖动 toggle settings glass drag',
     styles: ['fields'],

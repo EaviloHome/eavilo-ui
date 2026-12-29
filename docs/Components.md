@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.18`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.19`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -1106,6 +1106,7 @@ Name the controlled feature with label. Tap or press Space to toggle, or drag th
 | `checked` | `boolean` | Required | Current switch state. |
 | `onChange` | `(next: boolean) => void` | Required | Receive the next switch state. |
 | `disabled` | `boolean` | `false` | Disable interaction. |
+| `aria-describedby` | `string` | — | Reference the ID of the element containing instructions for screen reader users. |
 
 #### Basic usage
 
@@ -1144,6 +1145,7 @@ Tap the switch, or drag the oval glass thumb right to turn it on and left to tur
 | `label` | `string` | Required | Name shown to the user. |
 | `on` | `boolean` | Required | Whether the device is on. |
 | `change` | `(next: boolean) => void` | Required | Receive the next state. |
+| `aria-describedby` | `string` | — | Reference the ID of the element containing instructions for screen reader users. |
 
 #### Basic usage
 
@@ -1152,13 +1154,19 @@ Tap the switch, or drag the oval glass thumb right to turn it on and left to tur
 For selective styling, import `@eavilo/ui/styles/base.css` · `@eavilo/ui/styles/fields.css`
 
 ```tsx
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Switch, useLocale } from '@eavilo/ui'
 
 export default function Example() {
   const { t } = useLocale()
   const [on, change] = useState(true)
-  return <Switch label={t('智能吸附', 'Snapping')} on={on} change={change} />
+  const hint = useId()
+  return (
+    <div>
+      <Switch label={t('智能吸附', 'Snapping')} on={on} change={change} aria-describedby={hint} />
+      <small id={hint}>{t('拖动时自动对齐。', 'Align objects as you drag.')}</small>
+    </div>
+  )
 }
 ```
 
@@ -2643,10 +2651,11 @@ Provide hover and keyboard hints for a group of controls.
 
 Mount Tips once near the root to show hints on the page and inside modal dialogs. The first hover takes 500 ms and switching within 400 ms is immediate in the same group. Keyboard focus shows hints immediately. Touch actions work without hovering.
 
-The following attributes belong on the trigger or its container.
+Pass reflections to Tips and add data-* attributes to the trigger or its container.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `reflections` | `boolean` | `true` | Set to false on Tips to stop pointer highlights while keeping hover and keyboard hints. |
 | `data-tip` | `string` | Required | Hint text on the trigger. |
 | `data-keyhint` | `string` | — | Key hint on the trigger. |
 | `data-tools` | `string` | — | Grouping attribute on a container. |
@@ -2688,8 +2697,8 @@ export default function Example() {
   )
 }
 // Mount once in the application shell.
-export function TooltipRoot() {
-  return <Tips />
+export function TooltipRoot({ reflections = true }: { reflections?: boolean }) {
+  return <Tips reflections={reflections} />
 }
 ```
 

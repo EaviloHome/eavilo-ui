@@ -30,14 +30,16 @@ export function Switch({
   label,
   on,
   change,
+  'aria-describedby': describedBy,
 }: {
   label: string
   on: boolean
   change: (n: boolean) => void
+  'aria-describedby'?: string
 }) {
   return (
     <Row title={label}>
-      <Toggle label={label} checked={on} onChange={change} />
+      <Toggle label={label} checked={on} onChange={change} aria-describedby={describedBy} />
     </Row>
   )
 }
