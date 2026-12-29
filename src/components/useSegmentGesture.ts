@@ -107,10 +107,12 @@ export function useSegmentGesture() {
         }
         style.setProperty('--segment-h', item.h + 'px')
         style.setProperty('--segment-y', item.y + 'px')
-        const next = glassLens(group.ownerDocument, item.w + extra, item.h + extra, true)
-        if (next !== lens) {
-          lens = next
-          style.setProperty('--segment-lens', lens)
+        if (ink && extra === fullGrowth) {
+          const next = glassLens(group.ownerDocument, item.w + extra, item.h + extra, true)
+          if (next !== lens) {
+            lens = next
+            style.setProperty('--segment-lens', lens)
+          }
         }
       }
       style.setProperty('--segment-x', x + 'px')
@@ -228,13 +230,8 @@ export function useSegmentGesture() {
     group.dataset.pressing = ''
     // Keep the original tap size through release, even when the click changes selection.
     const tapGrowth = first.getAttribute('aria-pressed') === 'true' ? 3 : 6
-    if (reduced) {
-      // CSS keeps the glass at rest. Leave its refraction unchanged throughout the gesture.
-      show(start, start, fullGrowth)
-    } else {
-      show(start, start, tapGrowth)
-      timer = view.setTimeout(() => show(start, start, fullGrowth), holdDelay)
-    }
+    show(start, start, tapGrowth)
+    if (!reduced) timer = view.setTimeout(() => show(start, start, fullGrowth), holdDelay)
     view.addEventListener('pointermove', move, opts)
     view.addEventListener('pointerup', end, opts)
     const interrupted = (e: PointerEvent) => {

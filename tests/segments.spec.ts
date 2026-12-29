@@ -61,6 +61,61 @@ test('The selection uses lime text and icons on translucent white with no border
   await checkSelection('分屏')
 })
 
+test('Pressing 3D keeps the icon and label out of the top and bottom edges', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const start = Date.now()
+  await page.clock.install({ time: start })
+  const { group, buttons, move } = await example(page, 'zh')
+  await page.clock.pauseAt(start + 60_000)
+  const clip = (await buttons.nth(1).boundingBox())!
+  const checkInk = async (firstFrame: boolean) => {
+    // The clock controls the hold timer, but CSS transitions run on the document timeline.
+    await group.evaluate((el, first) => {
+      for (const animation of el.getAnimations({ subtree: true })) {
+        if (first) {
+          animation.pause()
+          animation.currentTime = 0
+        } else animation.finish()
+      }
+    }, firstFrame)
+    const png = await page.screenshot({ clip, scale: 'css' })
+    const ink = await page.evaluate(async (src) => {
+      const image = new Image()
+      image.src = 'data:image/png;base64,' + src
+      await image.decode()
+      const { width, height } = image
+      const ctx = document.createElement('canvas').getContext('2d')!
+      ctx.drawImage(image, 0, 0)
+      const { data } = ctx.getImageData(0, 0, width, height)
+      const counts = { icon: 0, text: 0, edges: 0 }
+      for (let p = 0; p < data.length; p += 4) {
+        if (data[p + 1] - data[p + 2] < 45) continue
+        const y = Math.floor(p / 4 / width)
+        if (y < 5 || y >= height - 5) counts.edges++
+        else if ((p / 4) % width < width / 2) counts.icon++
+        else counts.text++
+      }
+      return counts
+    }, png.toString('base64'))
+    expect(ink.icon).toBeGreaterThan(20)
+    expect(ink.text).toBeGreaterThan(20)
+    expect(ink.edges).toBe(0)
+  }
+  await move(1)
+  await page.mouse.down()
+  await checkInk(true)
+  await checkInk(false)
+  await page.clock.runFor(350)
+  await checkInk(true)
+  await checkInk(false)
+  await page.mouse.up()
+  await page.clock.runFor(250)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.mouse.down()
+  await checkInk(true)
+  await page.mouse.up()
+})
+
 test('Glass grows less for a tap than for a hold or drag', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const start = Date.now()
