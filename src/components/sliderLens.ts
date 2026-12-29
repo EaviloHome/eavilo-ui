@@ -11,10 +11,10 @@ const edgeWeights = Array.from({ length: 33 }, (_, i) => {
   return Math.min(1, Math.max(0, (displacement - smoothStart) / 0.105)).toFixed(3)
 }).join(' ')
 
-// Color only the glyphs. Their coverage is carried by green, while the moving
-// displacement map is painted in red and blue with screen blending. Outside
-// the map the glyph alpha is A, inside it is G. G + A - 1 recovers both,
-// including antialiased edges. Red is zero only outside the lens.
+// Wide-gamut compositing can mix RGB channels. Keep glyph coverage in alpha:
+// a half-opaque map over black glyphs leaves A outside and (1 + A) / 2 inside.
+// The arithmetic composite recovers A as alpha + mask * (alpha - 1).
+// Flattening a separate copy over black recovers the map alone at half strength.
 export function segmentInk(group: HTMLElement, height: number) {
   const style = group.ownerDocument.defaultView!.getComputedStyle(group)
   const neutral = style.getPropertyValue('--text2')
@@ -42,9 +42,12 @@ export function segmentInk(group: HTMLElement, height: number) {
   const halfSpread = 0.14 / 2
   const svg = `<svg xmlns="http://www.w3.org/2000/svg">
     <filter id="ink" x="-40%" y="-55%" width="180%" height="210%" color-interpolation-filters="sRGB">
-      <feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  12 0 0 0 0" result="mask"/>
-      <feColorMatrix in="SourceGraphic" values="1 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 0 1" result="map"/>
-      <feColorMatrix in="SourceGraphic" values="${rows(0)} 0 1 0 1 -1" result="ink"/>
+      <feFlood flood-color="black" result="black"/>
+      <feComposite in="SourceGraphic" in2="black" operator="over" result="flattened"/>
+      <feColorMatrix in="flattened" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 5 0 0 0" result="mask"/>
+      <feColorMatrix in="flattened" values="2 0 0 0 0  0 0 0 0 0  0 0 2 0 0  0 0 0 0 1" result="map"/>
+      <feComposite in="SourceAlpha" in2="mask" operator="arithmetic" k1="1" k2="1" k3="-1" result="coverage"/>
+      <feColorMatrix in="coverage" values="${rows(0)} 0 0 0 1 0" result="ink"/>
       <feComposite in="ink" in2="mask" operator="out" result="outside"/>
       <feDisplacementMap in="ink" in2="map" scale="${scale * (1 - halfSpread)}" xChannelSelector="R" yChannelSelector="B" result="near"/>
       <feDisplacementMap in="ink" in2="map" scale="${scale * (1 + halfSpread)}" xChannelSelector="R" yChannelSelector="B" result="far"/>
@@ -101,6 +104,8 @@ export function glassLens(doc: Document, w: number, h: number, segment = false) 
         const eased = rim ** 2 * (1 + 2 * (1 - rim) * 0.3)
         const bend = 104 * distance * (1 - 0.16 * eased)
         field.data[offset] = 127.5 - x * bend
+        // Neutral gray at the center also matches the undistorted tap map.
+        field.data[offset + 1] = 128
         field.data[offset + 2] = 127.5 - y * bend * 1.11
       } else {
         const bend = distance ** 4

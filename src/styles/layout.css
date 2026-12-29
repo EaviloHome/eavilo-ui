@@ -156,6 +156,8 @@
     content: '';
     position: absolute;
     pointer-events: none;
+    /* Keep the map at half opacity even on the first frame. See segmentInk. */
+    opacity: 0.5;
     top: 0;
     left: 0;
     border-radius: var(--pill);
@@ -166,17 +168,16 @@
     /* A pointer press after Escape can keep the keyboard ring in the filter input. */
     outline-color: transparent;
     filter: var(--segment-ink);
-    -webkit-text-fill-color: #0f0;
+    -webkit-text-fill-color: #000;
   }
   .segments[data-ink]:not(:has(> [data-liquid-anchor])) > button svg {
-    color: #0f0;
+    color: #000;
   }
   .segments[data-ink]:not(:has(> [data-liquid-anchor])) > button::after {
-    /* R and B at 50% tint the glyphs without displacing them on tap. On hold,
+    /* Neutral gray tints the glyphs without displacing them on tap. On hold,
        keep the map at its final height so the growing rim never repeats the glyphs. */
-    background: var(--segment-lens, linear-gradient(#800080, #800080)) center / 100%
+    background: var(--segment-lens, linear-gradient(#808080, #808080)) center / 100%
       calc(var(--segment-h, var(--indicator-h)) + var(--segment-growth)) no-repeat;
-    mix-blend-mode: screen;
   }
   .segments:is([data-indicator], [data-pressing])::after {
     content: '';
@@ -227,8 +228,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  /* The filter reads exact color channels. Fading the SVG or hover background
-     through intermediate colors briefly erases the icon on press. */
+  /* Keep the glyphs black and hover background clear while the filter is active. */
   .segments[data-ink] > button,
   .segments > button :is(svg, svg *) {
     transition-property: opacity !important;
