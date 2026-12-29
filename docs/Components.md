@@ -16,7 +16,7 @@ Install the library from [npm](https://www.npmjs.com/package/@eavilo/ui) in your
 npm install @eavilo/ui
 ```
 
-See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.19`.
+See [Quick start](https://ui.eavilo.com/?lang=en#/guide) for the release archive. Once this version is on npm, you can also run `npm install --save-exact @eavilo/ui@0.3.20`.
 
 ```tsx
 import { createRoot } from 'react-dom/client'
@@ -1098,7 +1098,7 @@ export default function Example() {
 
 Switch between on and off in a compact space.
 
-Name the controlled feature with label. Tap or press Space to toggle, or drag the oval glass thumb past the midpoint and release. A drag calls onChange only on release. Drag back or press Escape to cancel.
+Use label to name what the switch controls. When on, the thumb sits on the right and a short lime line appears on the left. Tap or press Space to toggle. Dragging calls onChange only when you release past the midpoint. Drag back or press Escape to cancel.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -1138,7 +1138,7 @@ export default function Example() {
 
 Align a visible setting name with a switch in an inspector.
 
-Tap the switch, or drag the oval glass thumb right to turn it on and left to turn it off. Release past the midpoint to switch. Drag back or press Escape to cancel. Use Toggle alone if you already have a label.
+Tap the switch or press Space. You can also drag right to turn it on or left to turn it off. Release past the midpoint to switch. Drag back or press Escape to cancel. A short lime line appears to the left of the thumb when on. Use Toggle alone if you already have a label.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

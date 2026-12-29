@@ -271,11 +271,11 @@ export const form: Entry[] = [
       'Switch between on and off in a compact space.',
     ],
     usage: [
-      '用 label 描述控制对象。点按或按空格切换，也可以左右拖动椭圆滑钮。拖过中点后松手，onChange 才会收到新状态。拖回原侧或按 Esc 取消。',
-      'Name the controlled feature with label. Tap or press Space to toggle, or drag the oval glass thumb past the midpoint and release. A drag calls onChange only on release. Drag back or press Escape to cancel.',
+      '用 label 说明开关控制什么。开启时，滑块靠右，左侧显示一条青柠色短线。点按或按空格切换。拖动时，滑块越过中点并松手后才会触发 onChange。拖回原侧或按 Esc 取消。',
+      'Use label to name what the switch controls. When on, the thumb sits on the right and a short lime line appears on the left. Tap or press Space to toggle. Dragging calls onChange only when you release past the midpoint. Drag back or press Escape to cancel.',
     ],
     props: [p.accessible, p.checked, p.changeBool, p.disabled, p.describedBy],
-    keywords: '切换 状态 玻璃 拖动 kaiguan switch on off glass drag',
+    keywords: '切换 状态 青柠 短线 拖动 kaiguan switch on off lime drag',
   },
   {
     name: 'Switch',
@@ -287,8 +287,8 @@ export const form: Entry[] = [
       'Align a visible setting name with a switch in an inspector.',
     ],
     usage: [
-      '点按右侧的开关，或按住椭圆滑钮向右拖动开启、向左拖动关闭。拖过中点后松手生效，拖回原侧或按 Esc 取消。只需要开关时，可直接使用 Toggle。',
-      'Tap the switch, or drag the oval glass thumb right to turn it on and left to turn it off. Release past the midpoint to switch. Drag back or press Escape to cancel. Use Toggle alone if you already have a label.',
+      '点按开关或按空格切换。也可以向右拖动滑块开启，向左拖动关闭。拖过中点后松手生效，拖回原侧或按 Esc 取消。开启时，滑块左侧会出现一条青柠色短线。已有设置名称时，可单独使用 Toggle。',
+      'Tap the switch or press Space. You can also drag right to turn it on or left to turn it off. Release past the midpoint to switch. Drag back or press Escape to cancel. A short lime line appears to the left of the thumb when on. Use Toggle alone if you already have a label.',
     ],
     props: [
       p.label,
@@ -296,7 +296,7 @@ export const form: Entry[] = [
       ['change', '(next: boolean) => void', null, '接收切换后的状态。', 'Receive the next state.'],
       p.describedBy,
     ],
-    keywords: '设置 智能吸附 开关 玻璃 拖动 toggle settings glass drag',
+    keywords: '设置 智能吸附 开关 青柠 短线 拖动 toggle settings lime drag',
     styles: ['fields'],
   },
   {

@@ -1,11 +1,10 @@
-import { useEffect, useRef, type ReactNode, type ButtonHTMLAttributes, type Ref } from 'react'
+import type { ReactNode, ButtonHTMLAttributes, Ref } from 'react'
 import { ChevronDown, Languages, type LucideIcon } from 'lucide-react'
 import { setLocale, useLocale } from '../locale.js'
 import { languages } from '../languages.js'
 import { Select } from './Select.js'
 import { Button } from './Primitives.js'
 import { useSwitchDrag } from './useSwitchDrag.js'
-import { glassLens } from './sliderLens.js'
 export type IconProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   icon: LucideIcon
   label: string
@@ -55,14 +54,6 @@ export function Language({ compact = false }: { compact?: boolean }) {
   )
 }
 
-function prepareSwitchLens(button: HTMLButtonElement) {
-  if (button.style.getPropertyValue('--switch-lens')) return
-  const thumb = button.firstElementChild as HTMLElement
-  const { offsetWidth: width, offsetHeight: height } = thumb
-  if (!width || !height) return
-  button.style.setProperty('--switch-lens', glassLens(button.ownerDocument, width, height))
-}
-
 export function Toggle({
   label,
   checked,
@@ -76,22 +67,11 @@ export function Toggle({
   disabled?: boolean
   'aria-describedby'?: string
 }) {
-  const timer = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearTimeout(timer.current), [])
   const { events, consumed, drag } = useSwitchDrag({
     checked,
     enabled: !disabled,
     onChange,
     parts: (button) => ({ track: button, thumb: button.firstElementChild! }),
-    hold(button) {
-      window.clearTimeout(timer.current)
-      delete button.dataset.pressing
-      prepareSwitchLens(button)
-      button.dataset.held = ''
-    },
-    release(button) {
-      delete button.dataset.held
-    },
   })
   return (
     <button
@@ -108,7 +88,6 @@ export function Toggle({
       }}
       onKeyDown={(e) => {
         if (drag.current && (e.key === ' ' || e.key === 'Enter')) e.preventDefault()
-        else if (e.key === ' ') prepareSwitchLens(e.currentTarget)
       }}
       onClick={(e) => {
         if (e.detail && consumed.current) {
@@ -117,18 +96,11 @@ export function Toggle({
           return
         }
         const button = e.currentTarget
-        // A scripted click can reach a hidden switch even after its lens is cached.
         if (
           !e.isTrusted &&
           (!button.getClientRects().length || getComputedStyle(button).visibility !== 'visible')
         )
           return
-        // The native button owns activation. Keep the lens up for the crossing
-        // even when a tap starts and finishes within one frame.
-        prepareSwitchLens(button)
-        window.clearTimeout(timer.current)
-        button.dataset.pressing = ''
-        timer.current = window.setTimeout(() => delete button.dataset.pressing, 220)
         onChange(!checked)
       }}
     >

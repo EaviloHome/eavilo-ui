@@ -16,8 +16,8 @@ type SwitchDrag = {
   enabled: boolean
   onChange: (on: boolean) => void
   parts: (button: HTMLButtonElement) => { track: HTMLElement; thumb: Element }
-  hold: (button: HTMLButtonElement) => void
-  release: (button: HTMLButtonElement, cancel: boolean) => void
+  hold?: (button: HTMLButtonElement) => void
+  release?: (button: HTMLButtonElement, cancel: boolean) => void
 }
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
@@ -35,7 +35,7 @@ export function useSwitchDrag({ checked, enabled, onChange, parts, hold, release
     delete g.button.dataset.sliding
     g.button.style.removeProperty('--progress')
     if (g.button.hasPointerCapture(g.id)) g.button.releasePointerCapture(g.id)
-    release(g.button, cancel)
+    release?.(g.button, cancel)
   }
   useLayoutEffect(() => () => finish(true), [enabled, checked])
 
@@ -78,7 +78,7 @@ export function useSwitchDrag({ checked, enabled, onChange, parts, hold, release
       },
       { signal: listeners.signal, capture: true },
     )
-    if (enabled) hold(button)
+    if (enabled) hold?.(button)
   }
 
   function move(e: PointerEvent<HTMLButtonElement>, end: boolean) {
